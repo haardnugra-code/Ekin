@@ -495,7 +495,11 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
         spacing: { after: 40 },
         children: [
           new TextRun({
-            text: (inputs.kopEselon1 || 'SEKRETARIAT JENDERAL').toUpperCase(),
+            text: (
+              inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
+                ? inputs.kopEselon1
+                : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)'
+            ).toUpperCase(),
             bold: true,
             size: 22
           })

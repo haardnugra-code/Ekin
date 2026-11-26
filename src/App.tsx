@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, ChangeEvent, Suspense } from '
 import { Menu, Printer, Loader2, Minimize2, FileDown } from 'lucide-react';
 import { ReportInputs, ReportOutputs, ArchiveItem } from './types';
 import { DEFAULT_DASAR_HUKUM, RHK_DATA } from './data/presets';
+import { getOfficialRhkTitle } from './data/thousandCasesMatrix';
 import { DEFAULT_KEMENSOS_LOGO } from './utils/kemensosLogo';
 import { Sidebar } from './components/Sidebar';
 import { ReportPreview } from './components/ReportPreview';
@@ -193,8 +194,8 @@ export default function App() {
     tampilkanNomorHalaman: true,
     formatNomorHalaman: "- {n} -",
     kopInstansiUtama: "KEMENTERIAN SOSIAL REPUBLIK INDONESIA",
-    kopEselon1: "SEKRETARIAT JENDERAL",
-    kopEselon2: "PUSAT PENDIDIKAN PELATIHAN DAN PENGEMBANGAN PROFESI",
+    kopEselon1: "PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)",
+    kopEselon2: "",
     kopUnitKerja: "SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG",
     kopAlamat: "Jl. Komp. Sosial, Km. 5, Kel. Sukabangun, Kec. Sukarami, Kota Palembang, Prov. Sumatera Selatan, Kode Pos 30151, email: srt31palembang@gmail.com"
   };
@@ -261,6 +262,24 @@ export default function App() {
       merged.gayaCoverPenelitian = "penelitian_resmi";
       merged.aktifFiturJurnalIlmiah = true;
       merged.modeLaporanKhusus = true;
+    }
+    // Migrasi Cover Sekretariat Jenderal -> Pusdiklatbangprof
+    if (
+      !merged.kopEselon1 ||
+      merged.kopEselon1.trim().toUpperCase() === "SEKRETARIAT JENDERAL"
+    ) {
+      merged.kopEselon1 = "PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)";
+    }
+    if (
+      merged.kopEselon2 &&
+      merged.kopEselon2.toUpperCase().includes("PUSAT PENDIDIKAN") &&
+      merged.kopEselon1.toUpperCase().includes("PUSAT PENDIDIKAN")
+    ) {
+      merged.kopEselon2 = "";
+    }
+    // Kunci judul laporan agar selalu sesuai dengan judul resmi RHK
+    if (merged.rhk && merged.rhk !== "custom") {
+      merged.judul = getOfficialRhkTitle(merged.rhk, merged.customTitle);
     }
     return merged;
   };
@@ -750,10 +769,15 @@ export default function App() {
 
       const data = await res.json();
 
-      // Otomatis naikkan Nomor Surat & Simpan JSON saat AI selesai generate
+      // Otomatis naikkan Nomor Surat & Simpan JSON saat AI selesai generate (kunci judul RHK)
       const { nextNomorSurat, nextNomorSuratTugas } = incrementAndFormatNomorSurat(inputs);
+      const lockedAiJudul =
+        inputs.rhk && inputs.rhk !== 'custom'
+          ? getOfficialRhkTitle(inputs.rhk, inputs.customTitle)
+          : inputs.customTitle?.trim().toUpperCase() || inputs.judul.trim();
       const updatedInputs: ReportInputs = {
         ...inputs,
+        judul: lockedAiJudul,
         nomorSurat: nextNomorSurat,
         ...(inputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {})
       };
@@ -762,7 +786,7 @@ export default function App() {
       const localSpecial = buildSpecialReportFromProblem(updatedInputs);
       const finalOutputs: ReportOutputs = {
         ...outputs,
-        judul: updatedInputs.judul,
+        judul: lockedAiJudul,
         umum: data.umum || outputs.umum,
         maksud: data.maksud || outputs.maksud,
         tujuan: data.tujuan || outputs.tujuan,
@@ -846,6 +870,7 @@ export default function App() {
         { ...inputs, nomorSurat: nextNomorSurat },
         rawMasalah
       );
+      const lockedBaselineJudul = getOfficialRhkTitle(localSpecial.recommendedRhk, inputs.customTitle);
 
       const baselineInputs: ReportInputs = {
         ...inputs,
@@ -853,7 +878,7 @@ export default function App() {
         ...(inputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {}),
         rhk: localSpecial.recommendedRhk,
         skenario: "",
-        judul: localSpecial.judul,
+        judul: lockedBaselineJudul,
         permasalahan: localSpecial.permasalahan,
         solusi: localSpecial.solusi,
         modeLaporanKhusus:
@@ -862,7 +887,7 @@ export default function App() {
 
       const baselineOutputs: ReportOutputs = {
         ...outputs,
-        judul: localSpecial.judul,
+        judul: lockedBaselineJudul,
         umum: localSpecial.umum,
         maksud: localSpecial.maksud,
         tujuan: localSpecial.tujuan,
@@ -926,8 +951,9 @@ export default function App() {
         }
 
         const data = await res.json();
-        const resolvedRhk = String(data.rhk || localSpecial.recommendedRhk);
-        const resolvedJudul = data.judul || localSpecial.judul;
+        const resolvedRhk = String(data.rhk || data.recommendedRhk || localSpecial.recommendedRhk);
+        // Kunci judul agar selalu sesuai dengan judul resmi RHKnya (jangan diubah)
+        const resolvedJudul = getOfficialRhkTitle(resolvedRhk, inputs.customTitle);
         const resolvedSolusi = data.solusi || localSpecial.solusi;
 
         const finalInputs: ReportInputs = {

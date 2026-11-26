@@ -127,6 +127,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [customJournalTitle, setCustomJournalTitle] = useState<string>('');
   const [customJournalSource, setCustomJournalSource] = useState<string>('');
   const [customJournalQuote, setCustomJournalQuote] = useState<string>('');
+  const [scenarioSearchQuery, setScenarioSearchQuery] = useState<string>('');
 
   const [customTemplates, setCustomTemplates] = useState<CustomRhkTemplate[]>(() => {
     try {
@@ -252,11 +253,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleApplyDiagnosis = (diag: SkpDiagnosisResult) => {
     setInputs((prev) => {
+      const officialJudul = RHK_DATA[diag.recommendedRhk]?.judul || diag.judulRekomendasi;
       const next: ReportInputs = {
         ...prev,
         rhk: diag.recommendedRhk,
         skenario: '',
-        judul: diag.judulRekomendasi,
+        judul: officialJudul,
         permasalahan: prev.permasalahan && prev.permasalahan.trim() ? prev.permasalahan : diag.gambaranKasus,
         solusi: diag.solusiLaporan,
         metodeIntervensiPeksos: diag.metodeIntervensiPeksos,
@@ -277,6 +279,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleRhkChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const rhkVal = e.target.value;
+    setScenarioSearchQuery('');
     if (rhkVal === 'custom') {
       setInputs((prev) => ({
         ...prev,
@@ -330,12 +333,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         : undefined;
 
     setInputs((prev) => {
+      const officialJudul = RHK_DATA[preset.targetRhk]?.judul || preset.judul;
       const next: ReportInputs = {
         ...prev,
         dailyPreset: key,
         rhk: preset.targetRhk,
         skenario: '',
-        judul: preset.judul,
+        judul: officialJudul,
         permasalahan: preset.permasalahan,
         solusi: preset.solusi,
         ...(upacaraName ? { jenisUpacara: upacaraName, aktifFiturUpacara: true } : {})
@@ -1032,26 +1036,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 )}
 
                 {inputs.rhk !== 'custom' && RHK_DATA[inputs.rhk] && (
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
                       <label className="text-xs font-semibold text-slate-700">
                         Skenario Kasus RHK {inputs.rhk}
                       </label>
-                      <span className="text-[11px] text-slate-500 tabular-nums">
-                        {RHK_DATA[inputs.rhk]?.scenarios?.length || 50} opsi
+                      <span className="text-[10.5px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded tabular-nums">
+                        {RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Opsi · 1.002 Persoalan
                       </span>
                     </div>
+                    <input
+                      type="text"
+                      value={scenarioSearchQuery}
+                      onChange={(e) => setScenarioSearchQuery(e.target.value)}
+                      placeholder={`Cari dari ${RHK_DATA[inputs.rhk]?.scenarios?.length || 167} variabel persoalan RHK ${inputs.rhk}...`}
+                      className="w-full text-[11px] px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-slate-800 focus:outline-none focus:border-blue-600 focus:bg-white"
+                    />
                     <select
                       value={inputs.skenario}
                       onChange={handleScenarioChange}
                       className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
                     >
-                      <option value="">— Pilih Skenario Kasus Siap Pakai (50 Opsi / RHK) —</option>
-                      {RHK_DATA[inputs.rhk].scenarios.map((sc, i) => (
-                        <option key={i} value={i}>
-                          {sc.label}
-                        </option>
-                      ))}
+                      <option value="">
+                        — Pilih Variabel Persoalan RHK {inputs.rhk} ({RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Kasus Teori Peksos & Lintas Ilmu) —
+                      </option>
+                      {RHK_DATA[inputs.rhk].scenarios.map((sc, i) => {
+                        if (
+                          scenarioSearchQuery.trim() &&
+                          !`${sc.label} ${sc.p} ${sc.s}`
+                            .toLowerCase()
+                            .includes(scenarioSearchQuery.trim().toLowerCase())
+                        ) {
+                          return null;
+                        }
+                        return (
+                          <option key={i} value={i}>
+                            {sc.label}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
                 )}
@@ -1080,14 +1103,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <option value="kunjungan_ortu">Kunjungan Orang Tua & Konsultasi (→ RHK 3)</option>
                       <option value="kesehatan_anak">Pemantauan Kesehatan & UKS Siswa (→ RHK 2)</option>
                       <option value="konsultasi_perkembangan">Penyelarasan Pola Asuh Keluarga (→ RHK 3)</option>
-                      <option value="shalat">Shalat Berjamaah & Pembinaan Ibadah (→ RHK 1)</option>
-                      <option value="mengaji">Bimbingan Mengaji / Al-Qur'an (→ RHK 1)</option>
+                      <option value="shalat">Shalat Berjamaah & Pembinaan Ibadah (→ RHK 3)</option>
+                      <option value="mengaji">Bimbingan Mengaji / Al-Qur'an (→ RHK 3)</option>
                       <option value="cuci">Mencuci & Merawat Pakaian Mandiri (→ RHK 2)</option>
                       <option value="kamar">Membersihkan & Merapikan Kamar Asrama (→ RHK 2)</option>
                       <option value="belajar">Pendampingan Belajar Mandiri / PR (→ RHK 1)</option>
                       <option value="keseharian">Rutinitas Keseharian & Bangun Pagi (→ RHK 2)</option>
                       <option value="hygiene">Perawatan Diri & Kebersihan / PHBS (→ RHK 2)</option>
-                      <option value="sosialisasi">Sosialisasi & Etika Interaksi Asrama (→ RHK 1)</option>
+                      <option value="sosialisasi">Sosialisasi & Etika Interaksi Asrama (→ RHK 3)</option>
                     </optgroup>
                   </select>
                 </div>
@@ -1129,14 +1152,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Core Inputs: Judul, Permasalahan, Solusi */}
               <div className="pt-3 border-t border-slate-200 space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Judul Laporan / Kegiatan
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Judul Laporan (Sesuai Judul Resmi RHK)
+                    </label>
+                    {inputs.rhk !== 'custom' && (
+                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                        Terkunci Sesuai RHK {inputs.rhk}
+                      </span>
+                    )}
+                  </div>
                   <input
                     type="text"
-                    value={inputs.judul}
-                    onChange={(e) => setInputs((prev) => ({ ...prev, judul: e.target.value }))}
-                    className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-white text-slate-900 focus:outline-none focus:border-blue-600"
+                    value={inputs.rhk !== 'custom' && RHK_DATA[inputs.rhk] ? RHK_DATA[inputs.rhk].judul : inputs.judul}
+                    readOnly={inputs.rhk !== 'custom'}
+                    onChange={(e) => {
+                      if (inputs.rhk === 'custom') {
+                        setInputs((prev) => ({ ...prev, judul: e.target.value }));
+                      }
+                    }}
+                    className={`w-full text-xs p-2.5 border border-slate-200 rounded-lg font-semibold focus:outline-none ${
+                      inputs.rhk !== 'custom'
+                        ? 'bg-slate-100 text-slate-800 cursor-not-allowed'
+                        : 'bg-white text-slate-900 focus:border-blue-600'
+                    }`}
                   />
                 </div>
 
@@ -1631,14 +1670,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       type="text"
                       value={inputs.kopEselon1 ?? ''}
                       onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.target.value }))}
-                      placeholder="Baris 2: Sekretariat Jenderal / Eselon I"
+                      placeholder="Baris 2: PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)"
                       className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
                     />
                     <input
                       type="text"
                       value={inputs.kopEselon2 ?? ''}
                       onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.target.value }))}
-                      placeholder="Baris 3: Pusdiklatbangprof / Eselon II"
+                      placeholder="Baris 3 (Opsional): Eselon II / Keterangan Tambahan"
                       className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
                     />
                     <input

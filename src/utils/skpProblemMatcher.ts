@@ -1,10 +1,11 @@
 import { RHK_DATA } from '../data/presets';
+import { OFFICIAL_RHK_TITLES, getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 
 /**
  * SKP Problem Matcher & Intervention Diagnostic Tool
  * Berdasarkan Tupoksi Jabatan Penata Layanan Operasional / Wali Asuh / Pekerja Sosial
  * di Lingkungan Sekolah Rakyat Terintegrasi Kementerian Sosial Republik Indonesia
- * Mendukung 300 Skenario Kasus (50 Kasus per RHK pada RHK 1 s.d. RHK 6)
+ * Mendukung 1.002 Variabel Persoalan (167 Kasus per RHK pada RHK 1 s.d. RHK 6)
  */
 
 export interface SkpDiagnosisResult {
@@ -115,7 +116,8 @@ export const SAMPLE_PROBLEM_PROMPTS: SampleProblemPrompt[] = [
 
 /**
  * Intelligent Rule-based & Semantic Classifier for SKP Kemensos RI
- * Mencocokkan masalah terhadap 300 Skenario Kasus (50 per RHK) dan kata kunci tupoksi.
+ * Mencocokkan masalah terhadap 1.002 Variabel Persoalan (167 per RHK) dan kata kunci tupoksi.
+ * Judul laporan selalu dikunci pada judul resmi RHK (tidak diubah).
  */
 export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   const text = (masalahText || '').toLowerCase().trim();
@@ -134,29 +136,29 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '1',
       rhkBadge: 'RHK 1 - Bimbingan & Pengajaran Siswa',
-      rhkTitle: 'BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK',
+      rhkTitle: OFFICIAL_RHK_TITLES['1'],
       kategoriTupoksi: 'Penanganan Siswa Tidak Mau Sekolah (School Refusal) & Motivasi Akademik',
       confidenceScore: 98,
       alasanKesesuaian:
         'Penanganan siswa yang menolak berangkat sekolah (school refusal), mogok masuk kelas, atau kehilangan motivasi belajar pagi merupakan tupoksi utama Wali Asuh pada RHK 1 (Bimbingan dan Pengajaran kepada Siswa Peserta Didik).',
-      judulRekomendasi: 'BIMBINGAN DAN PENANGANAN KASUS SISWA TIDAK MAU SEKOLAH (SCHOOL REFUSAL)',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['1'],
       gambaranKasus:
         'Siswa menolak berangkat ke sekolah di pagi hari (mogok sekolah / school refusal), mengunci diri di kamar asrama, dan mengeluhkan kecemasan menghadapi pelajaran maupun dinamika pergaulan di kelas.',
-      metodeIntervensiPeksos: 'Motivational Interviewing (MI) & Graded Exposure Pendampingan Kelas',
+      metodeIntervensiPeksos: 'Motivational Interviewing (MI), CBT Dasar & Graded Exposure Pendampingan Kelas',
       landasanTeori:
-        'Teori Self-Determination (Deci & Ryan) dan Cognitive Behavioral Therapy (CBT) untuk mengidentifikasi akar penghindaran sekolah serta membangun kembali rasa aman dan motivasi intrinsik belajar.',
+        'Integrasi Teori Pekerjaan Sosial Sekolah (Ecological Systems Bronfenbrenner), Teori Self-Determination (Deci & Ryan), Psikologi Pendidikan (Cognitive Behavioral Therapy / CBT), dan Pedagogi Inklusif untuk mengidentifikasi akar penghindaran sekolah serta membangun kembali rasa aman dan motivasi intrinsik belajar.',
       tahapanIntervensi: [
-        '1. Pendekatan empatik dari hati ke hati di kamar asrama tanpa paksaan kasar',
-        '2. Asesmen cepat penyebab penolakan sekolah (kesulitan pelajaran, konflik teman, atau kelelahan)',
-        '3. Koordinasi langsung dengan Wali Kelas dan Guru BK untuk menciptakan sambutan kelas yang ramah',
-        '4. Mengantar siswa secara suportif hingga masuk ke ruang kelas dan memantau adaptasinya'
+        '1. Engagement & Rapport Building empatik menggunakan komunikasi terapeutik OARS di kamar asrama tanpa paksaan kasar',
+        '2. Asesmen biopsikososial & diagnostik pedagogis penyebab penolakan sekolah (kesulitan pelajaran, kecemasan sosial, atau kelelahan)',
+        '3. Case Conference singkat bersama Wali Kelas dan Guru BK untuk menciptakan ekosistem sambutan kelas yang ramah',
+        '4. Implementasi Graded Exposure (mengantar siswa secara suportif hingga masuk ke ruang kelas) dan evaluasi buku log'
       ],
       penyelesaianKonkret:
-        'Mendampingi siswa bersiap pagi, memberikan sarapan hangat, mengantar sampai ke pintu kelas bersama wali kelas, serta mendampingi belajar malam agar tidak tertinggal pelajaran.',
+        'Mendampingi siswa bersiap pagi, memastikan asupan sarapan bergizi, mengantar sampai ke pintu kelas bersama wali kelas, serta mendampingi belajar malam dengan metode scaffolding agar tidak tertinggal pelajaran.',
       solusiLaporan:
-        'Melakukan pendekatan konseling empatik pagi hari (Motivational Interviewing), mengidentifikasi akar penyebab penolakan sekolah bersama wali kelas, memberikan penguatan bertahap (graded exposure), serta mengantar siswa hingga masuk ke ruang kelas dengan rasa aman.',
+        'Melakukan pendekatan konseling empatik pagi hari berbasis Motivational Interviewing dan Cognitive Behavioral Therapy (CBT), melaksanakan asesmen diagnostik lintas keilmuan (Pekerjaan Sosial, Psikologi Pendidikan & Pedagogi) bersama wali kelas, memberikan penguatan bertahap (graded exposure), serta mengantar siswa hingga masuk ke ruang kelas sesuai standar kinerja Pekerja Sosial.',
       rekomendasiTindakLanjut: [
-        'Lakukan evaluasi harian bersama wali kelas terkait kehadiran dan kenyamanan siswa di kelas.',
+        'Lakukan evaluasi harian bersama wali kelas terkait kehadiran dan keberfungsian akademik siswa di kelas.',
         'Pasangkan siswa dengan teman sebangku yang suportif (Study Buddy) untuk berangkat sekolah bersama.'
       ]
     };
@@ -175,27 +177,27 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '1',
       rhkBadge: 'RHK 1 - Bimbingan & Pengajaran Siswa',
-      rhkTitle: 'BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK',
+      rhkTitle: OFFICIAL_RHK_TITLES['1'],
       kategoriTupoksi: 'Pembinaan Kedisiplinan Atribut Seragam Sekolah & Kesiapan Belajar',
       confidenceScore: 97,
       alasanKesesuaian:
         'Pembinaan kerapian dan kelengkapan atribut seragam sekolah (topi, dasi, ikat pinggang, kaos kaki, papan nama) sebelum berangkat belajar maupun upacara merupakan bagian dari bimbingan kedisiplinan siswa pada RHK 1.',
-      judulRekomendasi: 'PEMBINAAN KEDISIPLINAN KELENGKAPAN ATRIBUT SERAGAM SEKOLAH PESERTA DIDIK',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['1'],
       gambaranKasus:
         'Ditemukan siswa yang berangkat sekolah atau mengikuti apel pagi dengan atribut seragam tidak lengkap (tidak memakai topi, dasi, ikat pinggang hitam, kaos kaki sesuai ketentuan, atau papan nama) akibat kurang tertib menyiapkan perlengkapan sejak malam hari.',
-      metodeIntervensiPeksos: 'Self-Management Checklist & Behavioral Contracting',
+      metodeIntervensiPeksos: 'Self-Management Checklist, Behavioral Modification (Kazdin) & Behavioral Contracting',
       landasanTeori:
-        'Teori Manajemen Diri (Bandura) dan Operant Conditioning Skinner melalui pembiasaan kesiapan perlengkapan sekolah malam hari serta inspeksi kerapian terstruktur.',
+        'Integrasi Teori Modifikasi Perilaku Pekerjaan Sosial (Kazdin), Teori Manajemen Diri & Self-Regulation (Bandura), serta Neurosains Fungsi Eksekutif Remaja melalui pembiasaan kesiapan perlengkapan sekolah malam hari dan inspeksi kerapian terstruktur.',
       tahapanIntervensi: [
         '1. Inspeksi barisan apel pagi di halaman asrama sebelum keberangkatan ke sekolah',
         '2. Melengkapi atribut yang tertinggal di lemari kamar dan membimbing cara pemakaian yang rapi',
-        '3. Menerapkan Ceklis Persiapan Seragam Malam Hari (sebelum tidur pukul 21.00 WIB)',
-        '4. Memberikan apresiasi poin ketertiban bagi kamar dengan kelengkapan atribut 100%'
+        '3. Menerapkan Ceklis Persiapan Seragam Malam Hari (Self-Monitoring sebelum tidur pukul 21.00 WIB)',
+        '4. Memberikan penguatan positif (Token Economy) bagi kamar dengan kelengkapan atribut 100%'
       ],
       penyelesaianKonkret:
         'Menyediakan gantungan khusus atribut sekolah (dasi, topi, sabuk) di pintu lemari masing-masing siswa serta memeriksa kesiapan atribut setiap malam seusai belajar mandiri.',
       solusiLaporan:
-        'Melaksanakan inspeksi kerapian seragam pagi sebelum berangkat sekolah, menerapkan metode Self-Management Checklist perlengkapan seragam di lemari sejak malam hari, serta membina kesadaran disiplin tata tertib sekolah.',
+        'Melaksanakan inspeksi kerapian seragam pagi sebelum berangkat sekolah, menerapkan intervensi Pekerjaan Sosial berbasis Behavioral Modification (Kazdin) dan Self-Management Checklist (Psikologi Kognitif-Perilaku Bandura) sejak malam hari, serta membina kesadaran disiplin tata tertib sekolah.',
       rekomendasiTindakLanjut: [
         'Pastikan setiap atribut seragam (topi, dasi, sabuk) telah diberi label nama siswa agar tidak tertukar.',
         'Lakukan pengecekan kesiapan seragam setiap Minggu sore untuk jadwal sekolah sepekan ke depan.'
@@ -215,27 +217,27 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '1',
       rhkBadge: 'RHK 1 - Bimbingan & Pengajaran Siswa',
-      rhkTitle: 'BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK',
+      rhkTitle: OFFICIAL_RHK_TITLES['1'],
       kategoriTupoksi: 'Pembinaan Nasionalisme & Penanganan Siswa Enggan Mengikuti Upacara',
       confidenceScore: 98,
       alasanKesesuaian:
         'Bimbingan kedisiplinan mengikuti upacara bendera, penanaman karakter nasionalisme, dan pengawalan barisan peleton siswa merupakan variabel utama dalam RHK 1.',
-      judulRekomendasi: 'BIMBINGAN KEDISIPLINAN DAN PENANGANAN SISWA ENGGAN MENGIKUTI UPACARA BENDERA',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['1'],
       gambaranKasus:
         'Siswa menolak atau sengaja bersembunyi di kamar asrama/kamar mandi karena tidak mau mengikuti upacara bendera hari Senin dengan alasan malas berdiri lama di lapangan dan kurang memahami makna upacara kebangsaan.',
-      metodeIntervensiPeksos: 'Persuasive Guidance, Civic Psychoeducation & Positive Reinforcement',
+      metodeIntervensiPeksos: 'Persuasive Guidance, Civic Psychoeducation & Behavioral Reinforcement',
       landasanTeori:
-        'Pendekatan Bimbingan Karakter Kebangsaan dan Modifikasi Perilaku untuk menumbuhkan kepatuhan tata tertib, penghormatan terhadap lambang negara, dan ketahanan mental-fisik siswa.',
+        'Integrasi Pekerjaan Sosial Pendidikan, Pedagogi Kewarganegaraan (Civic Character Building), Psikologi Perilaku (Positive Reinforcement), dan Ilmu Kesehatan Masyarakat (kesiapan sarapan & hidrasi sebelum aktivitas lapangan).',
       tahapanIntervensi: [
-        '1. Penyisiran kamar asrama pukul 06.45 WIB dan pendekatan persuasif kepada siswa yang menghindar',
-        '2. Pemeriksaan kondisi fisik (memastikan siswa sudah sarapan dan minum air putih cukup)',
-        '3. Bimbingan nilai nasionalisme, disiplin, dan tanggung jawab sebagai pelajar Sekolah Rakyat',
+        '1. Penyisiran kamar asrama pukul 06.45 WIB dan komunikasi persuasif OARS kepada siswa yang menghindar',
+        '2. Pemeriksaan kondisi fisiologis (memastikan siswa sudah sarapan bergizi dan minum air putih cukup)',
+        '3. Psikoedukasi nilai nasionalisme, disiplin, dan tanggung jawab sebagai pelajar Sekolah Rakyat',
         '4. Pendampingan langsung siswa di barisan peleton upacara hingga selesai dengan tertib'
       ],
       penyelesaianKonkret:
         'Mengajak siswa bergabung ke lapangan upacara secara persuasif, mengawal di dekat barisan, serta melibatkan siswa secara bertahap dalam latihan petugas upacara agar tumbuh rasa bangga.',
       solusiLaporan:
-        'Melakukan pendekatan persuasif dan konseling wawasan kebangsaan, memastikan siswa sudah sarapan dan minum air putih yang cukup, mendampingi langsung siswa menuju barisan peleton, serta memberikan penguatan positif atas kepatuhan mengikuti upacara.',
+        'Melakukan pendekatan konseling persuasif (Motivational Interviewing) dan psikoedukasi wawasan kebangsaan (Pedagogi Karakter), memastikan kesiapan fisiologis sarapan dan hidrasi siswa (Kesehatan Masyarakat), mendampingi langsung siswa menuju barisan peleton, serta memberikan penguatan positif sesuai standar kinerja Pekerja Sosial.',
       rekomendasiTindakLanjut: [
         'Wajibkan seluruh siswa sarapan pagi pukul 06.00 WIB sebelum apel upacara hari Senin.',
         'Kunci pintu kamar asrama selama jam pelaksanaan upacara bendera berlangsung.'
@@ -257,29 +259,29 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '2',
       rhkBadge: 'RHK 2 - Kemandirian Peserta Didik',
-      rhkTitle: 'KEMANDIRIAN PESERTA DIDIK',
+      rhkTitle: OFFICIAL_RHK_TITLES['2'],
       kategoriTupoksi: 'Pemenuhan Kebutuhan Dasar Gizi, Perawatan Diri & Kemandirian Makan (ADL)',
       confidenceScore: 98,
       alasanKesesuaian:
         'Kemandirian makan teratur, pemenuhan asupan nutrisi bergizi, serta perawatan kesehatan tubuh merupakan bagian pokok dari Activities of Daily Living (ADL) dan kemandirian fisik peserta didik pada RHK 2.',
-      judulRekomendasi: 'PENDAMPINGAN PEMENUHAN GIZI DAN PENANGANAN SISWA TIDAK MAU MAKAN DI ASRAMA',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['2'],
       gambaranKasus:
         'Siswa menolak makan pada jam makan asrama (tidak mau makan / mogok makan), membiarkan porsi makanan utuh di nampan, atau hanya mengonsumsi jajanan ringan sehingga berisiko mengalami lemas, maag, dan defisiensi nutrisi.',
-      metodeIntervensiPeksos: 'Biopsychosocial Nutrition Assessment & Supportive Mealtime Accompaniment',
+      metodeIntervensiPeksos: 'Biopsychosocial Nutrition Assessment, Task-Centered Casework & Supportive Mealtime Accompaniment',
       landasanTeori:
-        'Pendekatan Biopsikososial dan Gradual Exposure untuk mengatasi hambatan nafsu makan melalui suasana makan komunal yang hangat, pemeriksaan kesehatan pencernaan, dan edukasi gizi.',
+        'Integrasi Model Biopsikososial (Engel), Task-Centered Model Pekerjaan Sosial (Reid & Epstein), Ilmu Gizi & Kesehatan Masyarakat (Pedoman Gizi Seimbang), serta Psikologi Perilaku (Gradual Exposure) untuk mengatasi hambatan nafsu makan.',
       tahapanIntervensi: [
-        '1. Asesmen penyebab penolakan makan (apakah sariawan/mual, belum terbiasa menu sayur, atau sedang sedih/homesick)',
-        '2. Pendampingan makan secara hangat bersama teman semeja dengan porsi bertahap yang tidak membebani',
-        '3. Psikoedukasi pentingnya gizi seimbang bagi pertumbuhan fisik dan konsentrasi belajar',
-        '4. Koordinasi dengan petugas dapur asrama dan ruang UKS untuk pemberian vitamin penambah nafsu makan'
+        '1. Asesmen biopsikososial penyebab penolakan makan (kesehatan lambung/mulut, faktor sensorik menu, atau suasana hati/homesick)',
+        '2. Pendampingan makan secara hangat di ruang makan komunal dengan porsi bertahap yang terukur',
+        '3. Psikoedukasi Ilmu Gizi Seimbang bagi pertumbuhan fisik dan fungsi kognitif otak',
+        '4. Advokasi kesehatan dan koordinasi dengan petugas dapur asrama serta ruang UKS untuk pemantauan status gizi'
       ],
       penyelesaianKonkret:
         'Menemani siswa makan dengan sabar di ruang makan asrama, menyajikan makanan dalam kondisi hangat, membatasi jajanan instan sebelum jam makan utama, dan memberikan apresiasi saat porsi makan habis.',
       solusiLaporan:
-        'Melakukan asesmen biopsikososial penyebab penolakan makan (faktor selera, kesehatan lambung, atau suasana hati), mendampingi siswa makan secara hangat di ruang makan komunal, memberikan edukasi gizi seimbang, serta berkoordinasi dengan petugas dapur/kesehatan asrama.',
+        'Melakukan asesmen biopsikososial penyebab penolakan makan (Model Biopsikososial Engel & Ilmu Gizi Kesehatan Masyarakat), mendampingi siswa makan secara hangat di ruang makan komunal berbasis Task-Centered Casework (Reid & Epstein), memberikan edukasi gizi seimbang, serta berkoordinasi dengan petugas dapur dan UKS sesuai standar kinerja Pekerja Sosial.',
       rekomendasiTindakLanjut: [
-        'Pantau berat badan dan habiskan porsi makan harian siswa dalam buku log gizi kamar.',
+        'Pantau indeks massa tubuh (IMT) dan ketuntasan porsi makan harian siswa dalam buku log gizi kamar.',
         'Terapkan aturan tidak jajan makanan ringan 1 jam sebelum jadwal makan utama asrama.'
       ],
       subTopikKeluargaKesehatan: 'kesehatan_anak'
@@ -300,35 +302,35 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '2',
       rhkBadge: 'RHK 2 - Kemandirian Peserta Didik',
-      rhkTitle: 'KEMANDIRIAN PESERTA DIDIK',
+      rhkTitle: OFFICIAL_RHK_TITLES['2'],
       kategoriTupoksi: 'Kemandirian Pengelolaan Pakaian & Manajemen Barang Pribadi (ADL)',
       confidenceScore: 98,
       alasanKesesuaian:
         'Keterampilan mencuci, menjemur, mengangkat jemuran, menata lemari, dan menjaga kepemilikan pakaian pribadi merupakan indikator utama Kemandirian Peserta Didik (Activities of Daily Living / ADL) pada RHK 2.',
-      judulRekomendasi: 'PEMBINAAN KEMANDIRIAN MANAJEMEN BARANG PRIBADI DAN PENANGANAN KASUS BAJU HILANG',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['2'],
       gambaranKasus:
         'Siswa melaporkan baju seragam atau pakaian hariannya hilang/tertukar di area jemuran dan lemari kamar asrama akibat belum memberi label nama pada kerah pakaian serta lupa mengangkat jemuran saat sudah kering.',
-      metodeIntervensiPeksos: 'Personal Belongings Self-Management & Name Tagging System',
+      metodeIntervensiPeksos: 'Task-Centered ADL Training, Behavioral Chaining & Name Tagging System',
       landasanTeori:
-        'Pelatihan Keterampilan Hidup Mandiri (Independent Living Skills / ADL) melalui pembentukan kebiasaan terstruktur (Behavioral Chaining) dari mencuci, menjemur berpenjepit, hingga melipat ke lemari pribadi.',
+        'Integrasi Task-Centered Model Pekerjaan Sosial (Reid & Epstein), Pelatihan Keterampilan Hidup Mandiri (Activities of Daily Living / ADL), Psikologi Perilaku (Behavioral Chaining Skinner), dan Manajemen Ergonomi Kamar Asrama.',
       tahapanIntervensi: [
-        '1. Menelusuri area jemuran komunal, keranjang pakaian tak bertuan (lost & found), dan lemari kamar bersama siswa',
-        '2. Menerapkan penulisan label nama permanen (Name Tagging) menggunakan spidol tekstil pada seluruh pakaian siswa',
+        '1. Menelusuri area jemuran komunal, keranjang pakaian temuan (lost & found), dan lemari kamar bersama siswa',
+        '2. Menerapkan sistem pelabelan identitas permanen (Name Tagging System) menggunakan spidol tekstil pada seluruh pakaian siswa',
         '3. Membagikan gantungan baju (hanger) dan penjepit jemuran berlabel nomor kamar',
-        '4. Menetapkan jadwal disiplin angkat dan lipat jemuran setiap sore pukul 16.00 WIB'
+        '4. Menetapkan kontrak tugas harian (Task-Centered) jadwal angkat dan lipat jemuran setiap sore pukul 16.00 WIB'
       ],
       penyelesaianKonkret:
-        'Menemukan kembali pakaian yang tertukar melalui pengecekan bersama antar-kamar, memberi nama pada setiap helai seragam/pakaian, serta melatih siswa mencatat inventaris pakaian di pintu lemarinya.',
+        'Menemukan kembali pakaian yang tertukar melalui pengecekan bersama antar-kamar, memberi nama pada setiap helai seragam/pakaian, serta melatih siswa mencatat kartu inventaris pakaian di pintu lemarinya.',
       solusiLaporan:
-        'Melakukan penelusuran bersama di area jemuran dan kamar asrama, menerapkan sistem pelabelan nama permanen (Name Tagging System) pada seluruh pakaian siswa, menetapkan jadwal angkat jemuran sore, serta melatih tanggung jawab pengelolaan barang pribadi (ADL).',
+        'Melakukan penelusuran bersama di area jemuran dan kamar asrama, menerapkan sistem pelabelan nama permanen (Name Tagging System) pada seluruh pakaian siswa, menetapkan jadwal angkat jemuran sore, serta melatih tanggung jawab pengelolaan barang pribadi berbasis Task-Centered Model (Reid & Epstein) dan Behavioral Chaining (ADL).',
       rekomendasiTindakLanjut: [
         'Sediakan keranjang khusus "Pakaian Temuan Jemuran" di setiap lorong asrama.',
-        'Lakukan inspeksi kerapian lemari dan kelengkapan jumlah seragam setiap hari Sabtu.'
+        'Lakukan inspeksi kerapian lemari dan audit kartu inventaris seragam setiap hari Sabtu.'
       ]
     };
   }
 
-  // 2. Check similarity against all 300 scenarios in RHK_DATA (50 per RHK)
+  // 2. Check similarity against all 1,002 scenarios in RHK_DATA (167 per RHK)
   const words = text
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
@@ -368,14 +370,13 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   }
 
   // Scoring weights for each RHK
-  let score1 = 0; // RHK 1: Bimbingan & Pengajaran Siswa (Akademik, Belajar, Sekolah, Atribut, Upacara)
-  let score2 = 0; // RHK 2: Kemandirian Peserta Didik & ADL (Makan, Baju Hilang, Cuci, Kamar, Bangun Pagi, Kebersihan, Kesehatan/UKS)
-  let score3 = 0; // RHK 3: Bimbingan Aspek Kehidupan (Ibadah, Mengaji, Etika Komunikasi, Kunjungan Ortu, Pola Asuh)
-  let score4 = 0; // RHK 4: Bimbingan Spiritual & Emosional (Kestabilan emosi, marah, trauma, minder, homesick mendalam)
-  let score5 = 0; // RHK 5: Pendampingan ABK / Inklusi
-  let score6 = 0; // RHK 6: Penugasan Direktur / Pelatihan / Dinas Luar
+  let score1 = 0;
+  let score2 = 0;
+  let score3 = 0;
+  let score4 = 0;
+  let score5 = 0;
+  let score6 = 0;
 
-  // RHK 1 Keywords
   const rhk1Keywords = [
     'belajar', 'pr', 'tugas', 'sekolah', 'masuk kelas', 'pelajaran', 'matematika', 'membaca', 'menulis', 'remedial',
     'lambat belajar', 'slow learner', 'konsentrasi', 'inatensi', 'distraksi', 'nilai', 'akademik', 'ujian',
@@ -384,7 +385,6 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     'buku catatan', 'rapor', 'lks', 'buku paket', 'alat tulis', 'menyontek', 'pramuka'
   ];
 
-  // RHK 2 Keywords
   const rhk2Keywords = [
     'makan', 'tidak mau makan', 'mogok makan', 'sayur', 'gizi', 'nasi', 'lapar', 'jajan',
     'baju hilang', 'pakaian hilang', 'tertukar', 'cuci', 'mencuci', 'pakaian', 'baju', 'jemuran', 'setrika',
@@ -396,7 +396,6 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     'uang saku', 'boros'
   ];
 
-  // RHK 3 Keywords
   const rhk3Keywords = [
     'shalat', 'sholat', 'ibadah', 'subuh', 'maghrib', 'isya', 'zuhur', 'ashar', 'musala', 'masjid',
     'berjamaah', 'azan', 'wudhu', 'mengaji', 'qur\'an', 'al-qur\'an', 'iqro', 'tajwid', 'tadarus',
@@ -406,7 +405,6 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     'senioritas', 'aturan asrama', 'jam malam', 'izin keluar', 'ketua kamar', 'kerja bakti'
   ];
 
-  // RHK 4 Keywords
   const rhk4Keywords = [
     'emosi', 'marah', 'amuk', 'tantrum', 'agresif', 'memukul', 'berkelahi', 'menangis', 'sedih',
     'depresi', 'murung', 'menyendiri', 'mengurung diri', 'anxiety', 'cemas', 'panik', 'trauma',
@@ -415,21 +413,18 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     'mimpi buruk', 'putus asa', 'kecewa', 'dendam', 'takut gelap', 'fobia', 'muhasabah'
   ];
 
-  // RHK 5 Keywords
   const rhk5Keywords = [
     'berkebutuhan khusus', 'abk', 'disabilitas', 'difabel', 'tuna rungu', 'tuna netra', 'tuna daksa',
     'tuna grahita', 'autis', 'autisme', 'adhd', 'hiperaktif', 'inklusi', 'wicara', 'bisu', 'tuli',
     'kursi roda', 'tongkat', 'sensorik', 'aksesibilitas', 'disleksia', 'dispraksia', 'ekolalia', 'stimming', 'iep', 'ppi'
   ];
 
-  // RHK 6 Keywords
   const rhk6Keywords = [
     'surat tugas', 'st-', 'penugasan direktur', 'penugasan pimpinan', 'pelatihan', 'diklat', 'bimtek',
     'workshop', 'seminar', 'webinar', 'rapat koordinasi', 'mpls', 'kepanitiaan', 'piket operasional',
     'dinas luar', 'pengganti piket', 'perintah atasan', 'home visit', 'case conference', 'akreditasi', 'audit'
   ];
 
-  // Calculate Matches
   rhk1Keywords.forEach((kw) => {
     if (text.includes(kw)) score1 += kw.length > 5 ? 3 : 2;
   });
@@ -465,7 +460,6 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     if (matched.rhk === '6') score6 += 6;
   }
 
-  // Boost for special indicators
   if (text.includes('upacara') || text.includes('pr') || text.includes('belajar') || text.includes('sekolah') || text.includes('atribut')) score1 += 5;
   if (text.includes('cuci') || text.includes('baju') || text.includes('makan') || text.includes('kamar kotor') || text.includes('demam') || text.includes('sakit') || text.includes('uks')) score2 += 6;
   if (text.includes('shalat') || text.includes('mengaji') || text.includes('kunjungan orang tua') || text.includes('pola asuh')) score3 += 6;
@@ -473,7 +467,6 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   if (text.includes('abk') || text.includes('disabilitas')) score5 += 10;
   if (text.includes('surat tugas') || text.includes('pelatihan')) score6 += 10;
 
-  // Determine Winner
   const scores = [
     { rhk: '1' as const, score: score1 },
     { rhk: '2' as const, score: score2 },
@@ -488,30 +481,30 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
 
   const totalScore = scores.reduce((sum, s) => sum + s.score, 0);
   const confidence = totalScore > 0 ? Math.min(99, Math.max(78, Math.round((scores[0].score / totalScore) * 100) + 20)) : 84;
+  const officialTitle = getOfficialRhkTitle(best);
 
-  // Build specific diagnostic profiles based on target RHK and problem keywords
   if (best === '1') {
     const isUpacara = text.includes('upacara') || text.includes('bendera');
     if (isUpacara) {
       return {
         recommendedRhk: '1',
         rhkBadge: 'RHK 1 - Pengajaran & Pembinaan Siswa',
-        rhkTitle: 'BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK',
+        rhkTitle: officialTitle,
         kategoriTupoksi: 'Pembinaan Kedisiplinan Upacara & Karakter Nasionalisme',
         confidenceScore: confidence,
         alasanKesesuaian: 'Upacara bendera dan pelatihan petugas upacara merupakan instrumen formal pengajaran karakter kebangsaan, kedisiplinan baris-berbaris (PBB), dan kepatuhan tata tertib yang menjadi tugas pokok Wali Asuh dalam RHK 1.',
-        judulRekomendasi: 'BIMBINGAN KEDISIPLINAN DAN KESIAPAN MENTAL UPACARA BENDERA SISWA',
+        judulRekomendasi: officialTitle,
         gambaranKasus: bestScenarioMatch?.rhk === '1' ? bestScenarioMatch.p : 'Siswa mengalami kecemasan performa (stage fright) dan kesulitan konsentrasi barisan akibat kurangnya pembiasaan sikap tegap dan penghayatan nilai patriotisme.',
-        metodeIntervensiPeksos: 'Behavioral Rehearsal (Gladi Resik Terarah) & Desensitisasi Emosi',
-        landasanTeori: 'Teori Modifikasi Perilaku Skinner dan Social Learning Theory Bandura untuk mereduksi kecemasan panggung melalui modeling positif dan penguatan bertahap.',
+        metodeIntervensiPeksos: 'Behavioral Rehearsal (Gladi Resik Terarah), Desensitisasi Kognitif & Civic Pedagogy',
+        landasanTeori: 'Integrasi Teori Modifikasi Perilaku Pekerjaan Sosial (Skinner & Kazdin), Social Learning Theory (Bandura), dan Psikologi Kognitif untuk mereduksi kecemasan panggung melalui modeling positif dan penguatan bertahap.',
         tahapanIntervensi: [
-          '1. Asesmen kecemasan dan kesiapan fisik siswa sebelum upacara',
-          '2. Latihan pernapasan relaksasi (deep breathing) dan afirmasi mental',
-          '3. Gladi kotor dan gladi bersih terarah dengan feedback suportif',
+          '1. Asesmen kecemasan dan kesiapan fisik/hidrasi siswa sebelum upacara',
+          '2. Latihan pernapasan diafragma (autonomic regulation) dan afirmasi mental',
+          '3. Gladi kotor dan gladi bersih terarah dengan umpan balik suportif Peksos',
           '4. Pengawalan langsung di barisan peleton upacara dan evaluasi bersama'
         ],
         penyelesaianKonkret: 'Melakukan pendampingan gladi intensif, menunjuk pendamping sebaya (peer support), serta memberikan apresiasi verbal pasca-upacara untuk meningkatkan self-efficacy.',
-        solusiLaporan: bestScenarioMatch?.rhk === '1' ? bestScenarioMatch.s : 'Melaksanakan bimbingan kesiapan mental dan latihan baris-berbaris terstruktur, mengawal kedisiplinan barisan peleton, serta menanamkan nilai nasionalisme dan ketenangan mental siswa.',
+        solusiLaporan: bestScenarioMatch?.rhk === '1' ? bestScenarioMatch.s : 'Melaksanakan bimbingan kesiapan mental dan latihan baris-berbaris terstruktur berbasis Behavioral Rehearsal (Kazdin) & Social Learning Theory (Bandura), mengawal kedisiplinan barisan peleton, serta menanamkan nilai nasionalisme sesuai standar kinerja Pekerja Sosial.',
         rekomendasiTindakLanjut: [
           'Jadwalkan rotasi petugas upacara secara bertahap agar seluruh siswa memiliki kepercayaan diri.',
           'Lakukan evaluasi briefing singkat setiap hari Senin pagi sebelum bel upacara berbunyi.'
@@ -522,28 +515,26 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '1',
       rhkBadge: 'RHK 1 - Bimbingan & Pengajaran Siswa',
-      rhkTitle: 'BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK',
+      rhkTitle: officialTitle,
       kategoriTupoksi: 'Pendampingan Belajar Mandiri, Kedisiplinan Sekolah & Remedial Akademik',
       confidenceScore: confidence,
       alasanKesesuaian: 'Kendala kehadiran sekolah, kelengkapan atribut, pengerjaan tugas, serta kesulitan memahami materi sekolah berada langsung dalam lingkup tugas bimbingan dan pengajaran (RHK 1) Wali Asuh.',
-      judulRekomendasi: bestScenarioMatch?.rhk === '1'
-        ? `BIMBINGAN DAN PENGAJARAN: ${bestScenarioMatch.label.toUpperCase()}`
-        : 'BIMBINGAN DAN PENDAMPINGAN BELAJAR MANDIRI SERTA KEDISIPLINAN SEKOLAH SISWA',
+      judulRekomendasi: officialTitle,
       gambaranKasus: bestScenarioMatch?.rhk === '1'
         ? bestScenarioMatch.p
         : 'Siswa mengalami beban kognitif (cognitive overload), kesulitan membagi prioritas tugas sekolah, dan rentan mengalami demotivasi belajar saat menghadapi materi yang belum dipahami.',
-      metodeIntervensiPeksos: 'Scaffolding Method & Cognitive Restructuring',
-      landasanTeori: 'Teori Perkembangan Proksimal Vygotsky (Zone of Proximal Development) dan Cognitive Behavioral Therapy (CBT) dasar untuk merestrukturisasi pola pikir penghindaran tugas.',
+      metodeIntervensiPeksos: 'Scaffolding Method (Vygotsky), Behavioral Modification & Ecological Systems Arrangement',
+      landasanTeori: 'Integrasi Teori Pekerjaan Sosial Sekolah (Ecological Systems Bronfenbrenner), Zone of Proximal Development (Vygotsky), Psikologi Pendidikan (Self-Regulated Learning Zimmerman), dan Neurosains Kognitif.',
       tahapanIntervensi: [
-        '1. Identifikasi materi atau kendala sekolah yang menjadi sumber hambatan siswa',
-        '2. Membagi tugas besar menjadi subtugas terukur (chunking & step-by-step)',
-        '3. Memberikan scaffolding (bantuan bertahap yang perlahan dikurangi)',
-        '4. Menetapkan kontrak waktu belajar malam dan persiapan sekolah tanpa distraksi'
+        '1. Asesmen diagnostik materi atau kendala sekolah yang menjadi sumber hambatan siswa',
+        '2. Membagi tugas besar menjadi subtugas terukur (cognitive chunking & step-by-step)',
+        '3. Memberikan scaffolding (bantuan bertahap yang perlahan dikurangi hingga mandiri)',
+        '4. Menetapkan kontrak waktu belajar malam dan persiapan sekolah minim distraksi'
       ],
       penyelesaianKonkret: 'Menyediakan lingkungan belajar tenang di ruang bimbingan asrama, memasangkan siswa dengan tutor sebaya yang berprestasi, dan memberikan token reward atas setiap tugas yang tuntas.',
       solusiLaporan: bestScenarioMatch?.rhk === '1'
         ? bestScenarioMatch.s
-        : 'Menerapkan bimbingan belajar mandiri dengan teknik scaffolding bertahap, menata jadwal belajar malam tanpa distraksi gawai, dan membimbing penyelesaian tugas sekolah secara tuntas.',
+        : 'Menerapkan intervensi Pekerjaan Sosial berbasis Ecological Systems Theory (Bronfenbrenner) dan teknik Scaffolding Pedagogis (Vygotsky), menata jadwal belajar malam bebas distraksi, serta membimbing ketuntasan akademik sesuai standar kinerja Pekerja Sosial.',
       rekomendasiTindakLanjut: [
         'Koordinasikan perkembangan nilai dan catatan kesulitan belajar siswa dengan wali kelas di sekolah.',
         'Sediakan pojok baca dan lembar evaluasi belajar mandiri (study log) di asrama.'
@@ -557,26 +548,26 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
       return {
         recommendedRhk: '2',
         rhkBadge: 'RHK 2 - Kemandirian & Perawatan Diri',
-        rhkTitle: 'KEMANDIRIAN PESERTA DIDIK',
+        rhkTitle: officialTitle,
         kategoriTupoksi: 'Pemantauan Kesehatan, Penanganan UKS & Perawatan Diri',
         confidenceScore: confidence,
         alasanKesesuaian: 'Pemeliharaan kesehatan fisik, tindakan pertolongan pertama di UKS, dan pembiasaan Pola Hidup Bersih Sehat (PHBS) adalah pilar esensial kemandirian fisik peserta didik (RHK 2).',
-        judulRekomendasi: 'PENDAMPINGAN DAN PEMANTAUAN KESEHATAN SERTA PENANGANAN SAKIT SISWA',
+        judulRekomendasi: officialTitle,
         gambaranKasus: bestScenarioMatch?.rhk === '2' ? bestScenarioMatch.p : 'Siswa mengalami penurunan daya tahan tubuh, keletihan fisik, atau keluhan psikosomatis yang memerlukan pemisahan istirahat di ruang UKS guna mencegah transmisi penyakit di lingkungan asrama komunal.',
-        metodeIntervensiPeksos: 'Biopsychosocial Support & Health Advocacy',
-        landasanTeori: 'Model Biopsikososial Engel yang mengintegrasikan penanganan medis dasar, pemulihan ketenangan mental siswa yang cemas saat sakit jauh dari orang tua, dan dukungan sosial asrama.',
+        metodeIntervensiPeksos: 'Biopsychosocial Support (Engel), Health Advocacy & PHBS Casework',
+        landasanTeori: 'Integrasi Model Biopsikososial Pekerjaan Sosial Medis (Engel), Ilmu Kesehatan Masyarakat & Epidemiologi Komunal Asrama (PHBS), serta Psikologi Klinis Anak untuk meredakan kecemasan saat sakit jauh dari keluarga.',
         tahapanIntervensi: [
-          '1. Pemeriksaan tanda vital (suhu tubuh, keluhan fisik, saturasi) di ruang UKS',
-          '2. Tindakan perawatan awal (tirah baring, hidrasi hangat, nutrisi lembut, obat standar)',
-          '3. Eksplorasi kecemasan psikosomatis dan pemberian afirmasi menenangkan',
-          '4. Pemantauan berkala dan rujukan ke Puskesmas/Klinik Pratama bila gejala berlanjut',
+          '1. Pemeriksaan tanda vital (suhu tubuh, keluhan fisik, hidrasi) di ruang UKS',
+          '2. Tindakan perawatan awal (tirah baring, hidrasi hangat, nutrisi lembut, P3K standar)',
+          '3. Asesmen kecemasan psikosomatis dan pemberian komunikasi terapeutik OARS',
+          '4. Advokasi kesehatan dan rujukan ke Puskesmas/Klinik Pratama bila gejala berlanjut',
           '5. Memberikan laporan kondisi transparan kepada orang tua/wali siswa'
         ],
-        penyelesaianKonkret: 'Mengistirahatkan siswa di ruang isolasi UKS ber-SOP, memastikan asupan gizi dan obat teratur, serta mendampingi kepulangan sementara atau rujukan medis jika suhu >38.5°C.',
-        solusiLaporan: bestScenarioMatch?.rhk === '2' ? bestScenarioMatch.s : 'Memberikan pertolongan pertama di ruang UKS asrama, memantau tanda vital secara berkala, menerapkan pendekatan biopsikososial, dan mengoordinasikan rujukan medis dengan fasilitas kesehatan terdekat.',
+        penyelesaianKonkret: 'Mengistirahatkan siswa di ruang isolasi UKS ber-SOP, memastikan asupan gizi dan obat teratur, serta mendampingi rujukan medis jika suhu >38.5°C.',
+        solusiLaporan: bestScenarioMatch?.rhk === '2' ? bestScenarioMatch.s : 'Memberikan pertolongan pertama di ruang UKS asrama, memantau tanda vital secara berkala, menerapkan intervensi Pekerjaan Sosial berbasis Model Biopsikososial (Engel) & Ilmu Kesehatan Masyarakat (PHBS), serta mengoordinasikan rujukan medis dengan fasilitas kesehatan terdekat.',
         rekomendasiTindakLanjut: [
-          'Lakukan disinfeksi berkala di kamar asrama tempat tidur siswa yang sakit.',
-          'Tingkatkan edukasi minum air putih minimal 2 liter/hari dan konsumsi vitamin daya tahan tubuh.'
+          'Lakukan sanitasi dan ventilasi berkala di kamar asrama tempat tidur siswa yang sakit.',
+          'Tingkatkan edukasi minum air putih minimal 2 liter/hari dan konsumsi nutrisi penguat imunitas.'
         ],
         subTopikKeluargaKesehatan: 'kesehatan_anak'
       };
@@ -585,28 +576,26 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '2',
       rhkBadge: 'RHK 2 - Kemandirian Peserta Didik',
-      rhkTitle: 'KEMANDIRIAN PESERTA DIDIK',
+      rhkTitle: officialTitle,
       kategoriTupoksi: 'Pembiasaan ADL (Activities of Daily Living), Pemenuhan Makan, Pengelolaan Pakaian & Kebersihan Kamar',
       confidenceScore: confidence,
       alasanKesesuaian: 'Kemampuan mengurus diri sendiri, makan teratur bergizi, menjaga pakaian agar tidak hilang/tertukar, mencuci baju, merapikan tempat tidur, dan bangun pagi tepat waktu adalah tugas perkembangan kemandirian hidup (ADL) di asrama yang dibina dalam RHK 2.',
-      judulRekomendasi: bestScenarioMatch?.rhk === '2'
-        ? `PEMBINAAN KEMANDIRIAN PESERTA DIDIK: ${bestScenarioMatch.label.toUpperCase()}`
-        : 'PEMBINAAN KEMANDIRIAN MERAWAT PAKAIAN, BARANG PRIBADI DAN KEBERSIHAN KAMAR ASRAMA',
+      judulRekomendasi: officialTitle,
       gambaranKasus: bestScenarioMatch?.rhk === '2'
         ? bestScenarioMatch.p
         : 'Siswa belum terinternalisasi kebiasaan hidup mandiri akibat pola asuh permisif di rumah sebelumnya, sehingga mengalami ketergantungan dalam mengurus pakaian, makanan, dan barang pribadi.',
-      metodeIntervensiPeksos: 'Behavioral Chaining, Self-Monitoring & Token Economy',
-      landasanTeori: 'Prinsip Operant Conditioning Skinner: memecah kebiasaan merawat diri menjadi rantai perilaku kecil (chaining) dan memberikan penguatan positif terukur.',
+      metodeIntervensiPeksos: 'Task-Centered Model (Reid & Epstein), Behavioral Chaining & Self-Monitoring ADL',
+      landasanTeori: 'Integrasi Task-Centered Casework Pekerjaan Sosial (Reid & Epstein), Prinsip Operant Conditioning & Behavioral Chaining (Skinner), Ilmu Kesehatan Lingkungan & Sanitasi (PHBS), serta Neurosains Pembentukan Habituasi.',
       tahapanIntervensi: [
-        '1. Asesmen tingkat kemandirian fungsional siswa (ADL Checklist)',
-        '2. Demonstrasi langsung (modeling) cara mengelola pakaian, makan tertib, dan menata lemari',
-        '3. Penyusunan jadwal piket harian, pelabelan barang pribadi, dan kartu pantau mandiri',
-        '4. Inspeksi kamar harian disertai apresiasi bagi kamar terbersih'
+        '1. Asesmen tingkat kemandirian fungsional siswa menggunakan instrumen ADL Checklist Pusdiklatbangprof',
+        '2. Demonstrasi langsung (modeling & chaining) cara mengelola pakaian, makan tertib, dan menata lemari',
+        '3. Penyusunan kontrak tugas harian (Task-Centered), pelabelan barang pribadi, dan kartu pantau mandiri',
+        '4. Inspeksi sanitasi kamar harian disertai penguatan positif bagi kamar terbersih'
       ],
       penyelesaianKonkret: 'Mendampingi langsung proses perawatan diri dan manajemen barang di asrama, memberikan panduan visual di dinding kamar, dan memberlakukan pembiasaan positif harian.',
       solusiLaporan: bestScenarioMatch?.rhk === '2'
         ? bestScenarioMatch.s
-        : 'Melaksanakan bimbingan keterampilan hidup mandiri melalui demonstrasi pengelolaan pakaian dan kebersihan kamar, serta memberlakukan sistem monitoring harian asrama.',
+        : 'Melaksanakan intervensi Pekerjaan Sosial berbasis Task-Centered Model (Reid & Epstein) dan pelatihan kemandirian Activities of Daily Living (ADL), menerapkan Behavioral Chaining serta standar Kesehatan Lingkungan (PHBS), dan memonitor kemandirian harian siswa di asrama.',
       rekomendasiTindakLanjut: [
         'Terapkan program penghargaan bulanan "Kamar Asrama Teladan" untuk memicu kompetisi positif.',
         'Selaraskan kebiasaan kemandirian ADL saat siswa menjalani masa liburan di rumah.'
@@ -620,26 +609,26 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
       return {
         recommendedRhk: '3',
         rhkBadge: 'RHK 3 - Bimbingan Aspek Kehidupan',
-        rhkTitle: 'BIMBINGAN ASPEK KEHIDUPAN PESERTA DIDIK',
+        rhkTitle: officialTitle,
         kategoriTupoksi: 'Konsultasi Perkembangan & Bimbingan Keluarga (Family Casework)',
         confidenceScore: confidence,
         alasanKesesuaian: 'Hari kunjungan orang tua, mediasi hubungan anak-keluarga, serta penyelarasan pola asuh adalah bagian fundamental dari pembinaan aspek kehidupan sosial dan relasional anak asrama (RHK 3).',
-        judulRekomendasi: 'KUNJUNGAN ORANG TUA DAN KONSULTASI PERKEMBANGAN ADAPTASI PESERTA DIDIK',
+        judulRekomendasi: officialTitle,
         gambaranKasus: bestScenarioMatch?.rhk === '3' ? bestScenarioMatch.p : 'Munculnya dinamika emosional saat pertemuan dan perpisahan dengan keluarga (separation anxiety), serta perlunya menyamakan standar disiplin antara lingkungan rumah dan asrama Sekolah Rakyat.',
-        metodeIntervensiPeksos: 'Family Casework & Mediation dipadukan dengan Parenting Alignment',
-        landasanTeori: 'Teori Sistem Keluarga (Bowen) dan Teori Kelekatan (Bowlby), memposisikan keluarga sebagai mikrosistem utama yang harus selaras dengan makrosistem asrama.',
+        metodeIntervensiPeksos: 'Family Casework, Family Resilience Framework (Walsh) & Parenting Alignment',
+        landasanTeori: 'Integrasi Teori Sistem Keluarga (Bowen & Walsh), Perspektif Person-in-Environment (PIE Pekerjaan Sosial), Teori Kelekatan Psikologi Perkembangan (Bowlby), dan Komunikasi Terapeutik OARS.',
         tahapanIntervensi: [
-          '1. Menyambut orang tua di ruang konsultasi asrama dengan empati (Rapport Building)',
-          '2. Memaparkan catatan perkembangan akademik dan karakter anak secara transparan',
-          '3. Mendengarkan kekhawatiran orang tua dengan teknik active listening (OARS)',
-          '4. Memfasilitasi dialog rekonsiliasi antara anak dan orang tua',
-          '5. Merumuskan kontrak pola asuh bersama (Behavioral Contract) selama anak di asrama/rumah'
+          '1. Menyambut orang tua di ruang konsultasi asrama dengan empati (Engagement & Rapport Building)',
+          '2. Memaparkan rekam perkembangan akademik, ADL, dan karakter anak secara objektif berbasis data',
+          '3. Mendengarkan kekhawatiran orang tua dengan teknik komunikasi terapeutik OARS',
+          '4. Memfasilitasi dialog penguatan kelekatan antara anak dan orang tua',
+          '5. Merumuskan kontrak penyelarasan pola asuh bersama (Parenting Alignment & Behavioral Contract)'
         ],
-        penyelesaianKonkret: 'Memfasilitasi sesi tatap muka berkualitas di jam kunjung resmi, memberikan penguatan psikologis kepada anak pasca-perpisahan, dan membuat grup komunikasi wali asuh-orang tua.',
-        solusiLaporan: bestScenarioMatch?.rhk === '3' ? bestScenarioMatch.s : 'Melaksanakan sesi family casework bersama orang tua dan anak, menyelaraskan ekspektasi pengasuhan demokratis, serta menyepakati kontrak perilaku terpadu demi kenyamanan tumbuh kembang anak di Sekolah Rakyat.',
+        penyelesaianKonkret: 'Memfasilitasi sesi tatap muka berkualitas di jam kunjung resmi, memberikan penguatan psikologis kepada anak pasca-perpisahan, dan memelihara saluran komunikasi wali asuh-orang tua.',
+        solusiLaporan: bestScenarioMatch?.rhk === '3' ? bestScenarioMatch.s : 'Melaksanakan intervensi Pekerjaan Sosial berbasis Family Casework dan Family Systems Theory (Bowen & Walsh), menerapkan komunikasi terapeutik OARS, serta menyepakati kontrak penyelarasan pola asuh (Parenting Alignment) demi keberfungsian sosial anak di Sekolah Rakyat.',
         rekomendasiTindakLanjut: [
-          'Jadwalkan panggilan video terjadwal (video call asrama) 1 kali seminggu untuk memelihara kedekatan emosional.',
-          'Kirimkan laporan rekam jejak mutaba\'ah berkala kepada orang tua secara transparan.'
+          'Jadwalkan panggilan komunikasi keluarga terstruktur akhir pekan untuk memelihara kelekatan emosional.',
+          'Kirimkan laporan perkembangan berkala kepada orang tua secara akuntabel.'
         ],
         subTopikKeluargaKesehatan: 'kunjungan_ortu'
       };
@@ -648,31 +637,29 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '3',
       rhkBadge: 'RHK 3 - Bimbingan Aspek Kehidupan',
-      rhkTitle: 'BIMBINGAN ASPEK KEHIDUPAN PESERTA DIDIK',
+      rhkTitle: officialTitle,
       kategoriTupoksi: 'Pembinaan Ibadah, Nilai Keagamaan & Etika Pergaulan Asrama',
       confidenceScore: confidence,
       alasanKesesuaian: 'Pembiasaan shalat berjamaah, mengaji/tahsin, etika berkomunikasi santun, dan pencegahan perkelahian/ejek-ejekan merupakan inti dari pembinaan aspek spiritual-sosial kehidupan asrama (RHK 3).',
-      judulRekomendasi: bestScenarioMatch?.rhk === '3'
-        ? `BIMBINGAN ASPEK KEHIDUPAN: ${bestScenarioMatch.label.toUpperCase()}`
-        : 'PEMBINAAN KEDISIPLINAN IBADAH BERJAMAAH DAN ETIKA KOMUNIKASI ASRAMA',
+      judulRekomendasi: officialTitle,
       gambaranKasus: bestScenarioMatch?.rhk === '3'
         ? bestScenarioMatch.p
         : 'Siswa mengalami inkonsistensi motivasi spiritual dan minimnya kesadaran tata krama pergaulan antarteman sebaya di asrama, rentan terpicu perselisihan verbal akibat candaan kasar.',
-      metodeIntervensiPeksos: 'Social Group Work & Komunikasi Asertif',
-      landasanTeori: 'Teori Pembelajaran Moral Kohlberg dan Social Group Work Konopka untuk membangun kohesi kelompok asrama yang berakhlak mulia dan saling menghormati.',
+      metodeIntervensiPeksos: 'Social Group Work (Toseland & Rivas), Restorative Circle & Assertive Communication',
+      landasanTeori: 'Integrasi Metode Pekerjaan Sosial dengan Kelompok (Social Group Work Konopka / Toseland & Rivas), Teori Perkembangan Moral (Kohlberg), Sosiologi Mikro Kelompok Sebaya, dan Komunikasi Asertif Nir-Kekerasan.',
       tahapanIntervensi: [
-        '1. Pembiasaan alarm panggilan adzan dan piket pengingat musala',
-        '2. Pendampingan langsung (presence) oleh Wali Asuh dalam shalat berjamaah & halaqah mengaji',
-        '3. Sesi lingkaran asrama (dormitory circle) untuk membedah adab bertutur kata sopan',
-        '4. Mediasi restoratif bila terjadi kesalahpahaman antarsiswa'
+        '1. Pembiasaan disiplin waktu ibadah dan pengaktifan kepengurusan sebaya kamar',
+        '2. Pendampingan langsung (therapeutic presence) oleh Wali Asuh dalam shalat berjamaah & halaqah mengaji',
+        '3. Sesi lingkaran asrama (Social Group Work Circle) untuk membedah adab bertutur kata sopan',
+        '4. Mediasi restoratif (Restorative Justice) bila terjadi kesalahpahaman antarsiswa'
       ],
-      penyelesaianKonkret: 'Menjadwalkan bimbingan mengaji kelompok kecil, membimbing praktik wudhu dan shalat yang benar, serta menerapkan aturan denda kebaikan bila menggunakan kata-kata kasar.',
+      penyelesaianKonkret: 'Menjadwalkan bimbingan mengaji kelompok kecil, membimbing praktik ibadah yang benar, serta menerapkan kesepakatan norma kesantunan kamar secara partisipatif.',
       solusiLaporan: bestScenarioMatch?.rhk === '3'
         ? bestScenarioMatch.s
-        : 'Melakukan pendampingan langsung ibadah shalat berjamaah, membina etika bertutur kata melalui bimbingan kelompok suportif, serta menegakkan norma kesantunan hidup bersama di asrama.',
+        : 'Melakukan intervensi Pekerjaan Sosial berbasis Social Group Work (Toseland & Rivas) dan Teori Perkembangan Moral (Kohlberg), mendampingi ibadah berjamaah, serta membina komunikasi asertif dan kohesivitas sosial di asrama.',
       rekomendasiTindakLanjut: [
-        'Bentuk sistem kakak-adik asuh (mentoring sebaya) untuk saling mengingatkan waktu ibadah.',
-        'Adakan kultum singkat bergilir yang dibawakan oleh siswa sehabis shalat maghrib.'
+        'Bentuk sistem pendamping sebaya (Peer Mentoring) untuk saling mengingatkan waktu ibadah dan adab.',
+        'Adakan sesi refleksi malam (Evening Circle) bergilir di setiap kamar asrama.'
       ]
     };
   }
@@ -681,31 +668,29 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '4',
       rhkBadge: 'RHK 4 - Bimbingan Spiritual & Emosional',
-      rhkTitle: 'BIMBINGAN SPIRITUAL & EMOSIONAL PESERTA DIDIK',
+      rhkTitle: officialTitle,
       kategoriTupoksi: 'Stabilisasi Emosi, Konseling Krisis & Penanganan Homesickness',
       confidenceScore: confidence,
       alasanKesesuaian: 'Masalah ledakan amarah (tantrum), agresi fisik, perasaan minder, depresi, atau kesedihan mendalam akibat rindu keluarga masuk ke dalam ranah bimbingan kesehatan mental & emosional (RHK 4).',
-      judulRekomendasi: bestScenarioMatch?.rhk === '4'
-        ? `BIMBINGAN SPIRITUAL & EMOSIONAL: ${bestScenarioMatch.label.toUpperCase()}`
-        : 'BIMBINGAN REGULASI EMOSI DAN STABILISASI PSIKOLOGIS PESERTA DIDIK',
+      judulRekomendasi: officialTitle,
       gambaranKasus: bestScenarioMatch?.rhk === '4'
         ? bestScenarioMatch.p
-        : 'Siswa memendam trauma masa lalu, mengalami disregulasi emosi (sulit mengendalikan impuls amarah), atau merasa terisolasi secara emosional dari lingkungan asrama.',
-      metodeIntervensiPeksos: 'Client-Centered Counseling & Emotion-Focused Therapy (EFT)',
-      landasanTeori: 'Pendekatan Humanistik Carl Rogers (Unconditional Positive Regard) untuk menyediakan ruang aman psikologis (psychological safety) agar anak mampu mengekspresikan perasaannya tanpa takut dihakimi.',
+        : 'Siswa memendam beban emosional, mengalami disregulasi emosi (sulit mengendalikan impuls amarah/sedih), atau merasa terisolasi secara psikologis di lingkungan asrama.',
+      metodeIntervensiPeksos: 'Trauma-Informed Care (Bath), Psychological First Aid (PFA) & CBT Emotion Regulation',
+      landasanTeori: 'Integrasi Tiga Pilar Trauma-Informed Care Pekerjaan Sosial Klinis (Bath: Safety, Connection, Managing Emotions), Cognitive Behavioral Therapy (Beck), Teori Kelekatan (Bowlby), dan Neurosains Regulasi Sistem Saraf Otonom.',
       tahapanIntervensi: [
-        '1. Menciptakan suasana tenang di ruang konseling (ventilasi emosi dan katarsis)',
-        '2. Mengajarkan teknik grounding 5-4-3-2-1 dan pernapasan diafragma saat emosi memuncak',
-        '3. Mengidentifikasi trigger emosi (pemicu rasa marah/sedih)',
-        '4. Mengubah respon agresif menjadi respon verbal asertif (I-Statement)'
+        '1. Menciptakan ruang aman psikologis (Psychological Safety) dan ventilasi emosi dengan teknik OARS',
+        '2. Melatih teknik grounding sensorik 5-4-3-2-1 dan pernapasan diafragma untuk menenangkan respons amigdala',
+        '3. Mengidentifikasi pemicu emosi (emotional triggers) dan merestrukturisasi distorsi kognitif (CBT)',
+        '4. Menguatkan koping spiritual (spiritual coping) dan dukungan teman sebaya yang hangat'
       ],
-      penyelesaianKonkret: 'Memberikan sesi konseling individu intensif, mengajak siswa jalan santai reflektif di taman asrama, serta menjauhkan dari situasi konflik hingga kondisi mental stabil.',
+      penyelesaianKonkret: 'Memberikan sesi konseling individu intensif, memfasilitasi regulasi diri di pojok tenang (calming corner), serta mendampingi pemulihan suasana hati siswa secara bertahap.',
       solusiLaporan: bestScenarioMatch?.rhk === '4'
         ? bestScenarioMatch.s
-        : 'Melaksanakan konseling humanistik empatik untuk meredakan gejolak emosi, melatih teknik regulasi diri dan relaksasi pikiran, serta mendampingi pemulihan kestabilan mental siswa.',
+        : 'Melaksanakan intervensi Pekerjaan Sosial Klinis berbasis Trauma-Informed Care (Bath), Psychological First Aid (PFA), dan restrukturisasi kognitif-emosi (CBT Beck), disertai teknik regulasi neurosains pernapasan diafragma serta penguatan spiritual untuk memulihkan stabilitas psikososial peserta didik.',
       rekomendasiTindakLanjut: [
         'Pantau grafik suasana hati (mood tracker) harian siswa selama 14 hari ke depan.',
-        'Rujuk ke psikolog klinis / lembaga profesional bila ditemukan tanda-tanda trauma berat atau kecenderungan melukai diri.'
+        'Koordinasikan Case Conference bersama psikolog klinis bila ditemukan indikasi trauma mendalam.'
       ]
     };
   }
@@ -714,31 +699,29 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     return {
       recommendedRhk: '5',
       rhkBadge: 'RHK 5 - Pendampingan Siswa ABK / Inklusi',
-      rhkTitle: 'PENDAMPINGAN SISWA BERKEBUTUHAN KHUSUS',
+      rhkTitle: officialTitle,
       kategoriTupoksi: 'Aksesibilitas, Individualized Support & Edukasi Inklusi Sebaya',
       confidenceScore: confidence,
       alasanKesesuaian: 'Setiap pendampingan khusus bagi siswa dengan disabilitas fisik, sensorik, neurodivergen (ADHD/Autis), atau hambatan perkembangan spesifik merupakan mandat langsung RHK 5.',
-      judulRekomendasi: bestScenarioMatch?.rhk === '5'
-        ? `PENDAMPINGAN SISWA ABK: ${bestScenarioMatch.label.toUpperCase()}`
-        : 'PENDAMPINGAN AKSESIBILITAS DAN ADAPTASI SOSIAL SISWA BERKEBUTUHAN KHUSUS',
+      judulRekomendasi: officialTitle,
       gambaranKasus: bestScenarioMatch?.rhk === '5'
         ? bestScenarioMatch.p
-        : 'Siswa menghadapi hambatan fisik/sensorik dalam mengakses fasilitas asrama dan rentan mengalami eksklusi sosial atau perundungan dari lingkungan sebaya.',
-      metodeIntervensiPeksos: 'Individualized Accommodation Plan & Peer Sensitivity Training',
-      landasanTeori: 'Social Model of Disability yang menekankan bahwa hambatan terbesar bukan pada keterbatasan fisik anak, melainkan ketiadaan akses dan prasangka lingkungan sosial.',
+        : 'Siswa berkebutuhan khusus menghadapi hambatan fisik/sensorik/kognitif dalam mengakses rutinitas asrama dan membutuhkan akomodasi layak serta dukungan lingkungan inklusif.',
+      metodeIntervensiPeksos: 'Strengths-Based Perspective (Saleebey), Individualized Habituation Plan (IHP) & Inclusive Peer Buddy',
+      landasanTeori: 'Integrasi Strengths-Based Perspective Pekerjaan Sosial (Saleebey), Social Model of Disability (Oliver), Pedagogi Pendidikan Khusus & Scaffolding (Vygotsky), serta Prinsip Ergonomi & Integrasi Sensorik.',
       tahapanIntervensi: [
-        '1. Asesmen kebutuhan mobilitas dan akomodasi wajar di lingkungan asrama',
-        '2. Memodifikasi tata letak kamar, tempat tidur, dan kamar mandi agar ramah disabilitas',
-        '3. Psikoedukasi kepekaan inklusi kepada seluruh warga asrama (anti-bullying)',
-        '4. Menunjuk rekan pendamping (buddy system) bergilir untuk membantu aktivitas harian'
+        '1. Asesmen profil fungsional, kekuatan anak, dan kebutuhan akomodasi layak di lingkungan asrama',
+        '2. Penataan aksesibilitas kamar dan penyusunan jadwal visual harian (Individualized Habituation Plan)',
+        '3. Psikoedukasi kepekaan inklusi kepada seluruh warga kamar asrama (zero stigma & anti-bullying)',
+        '4. Penunjukan rekan pendamping inklusif (Inclusive Peer Buddy) dan kolaborasi bersama GPK'
       ],
-      penyelesaianKonkret: 'Memindahkan ranjang siswa ke lantai bawah yang dekat dengan akses pintu dan kamar mandi, serta membimbing siswa lain agar memperlakukan ABK dengan hormat dan setara.',
+      penyelesaianKonkret: 'Memodifikasi tata letak kamar dan media instruksi visual agar ramah ABK, mendampingi latihan kemandirian bertahap (forward chaining), serta membangun budaya sebaya yang suportif.',
       solusiLaporan: bestScenarioMatch?.rhk === '5'
         ? bestScenarioMatch.s
-        : 'Menyusun rencana akomodasi individual, mengoptimalkan aksesibilitas fisik kamar dan asrama, serta menumbuhkan budaya inklusif yang suportif di kalangan sesama siswa.',
+        : 'Menerapkan intervensi Pekerjaan Sosial Inklusif berbasis Strengths-Based Perspective (Saleebey) dan Social Model of Disability, menyusun Individualized Habituation Plan (IHP) dengan metode scaffolding (Vygotsky), serta mengoptimalkan akomodasi layak dan budaya sebaya inklusif di asrama.',
       rekomendasiTindakLanjut: [
-        'Berkala periksa kelayakan alat bantu fisik atau komunikasi siswa.',
-        'Lakukan koordinasi dengan guru pembimbing khusus (GPK) di sekolah.'
+        'Periksa secara berkala efektivitas akomodasi layak dan alat bantu belajar/mobilitas siswa.',
+        'Laksanakan sinkronisasi Program Pembelajaran Individual (PPI/IEP) bersama Guru Pembimbing Khusus (GPK).'
       ]
     };
   }
@@ -747,31 +730,30 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   return {
     recommendedRhk: '6',
     rhkBadge: 'RHK 6 - Penugasan Direktur / Pimpinan',
-    rhkTitle: 'PENUGASAN DIREKTUR / PIMPINAN (SURAT TUGAS)',
-    kategoriTupoksi: 'Pelaksanaan Tugas Kedinasan Lainnya, Pelatihan & Penggantian Piket',
+    rhkTitle: officialTitle,
+    kategoriTupoksi: 'Pelaksanaan Tugas Kedinasan Lainnya, Pelatihan Pusdiklatbangprof & Kolaborasi',
     confidenceScore: confidence,
-    alasanKesesuaian: 'Pelaksanaan kegiatan berdasarkan Surat Tugas resmi dari Direktur/Pimpinan (seperti bimtek, pelatihan teknis, kepanitiaan MPLS, dinas luar) dicatat dalam RHK 6.',
-    judulRekomendasi: bestScenarioMatch?.rhk === '6'
-      ? `PELAKSANAAN PENUGASAN: ${bestScenarioMatch.label.toUpperCase()}`
-      : 'LAPORAN PELAKSANAAN PENUGASAN KEDINASAN DARI DIREKTUR SEKOLAH RAKYAT',
+    alasanKesesuaian: 'Pelaksanaan kegiatan berdasarkan Surat Tugas resmi dari Direktur/Pimpinan (seperti pelatihan Pusdiklatbangprof, bimtek, kepanitiaan, case conference, piket operasional) dicatat dalam RHK 6.',
+    judulRekomendasi: officialTitle,
     gambaranKasus: bestScenarioMatch?.rhk === '6'
       ? bestScenarioMatch.p
-      : 'Pelaksanaan tugas resmi kedinasan di luar jam rutinitas reguler yang membutuhkan akuntabilitas pertanggungjawaban berbasis nomor dan tanggal Surat Tugas.',
-    metodeIntervensiPeksos: 'Professional Competency Enhancement & Task Delegation',
-    landasanTeori: 'Manajemen Pelayanan Publik dan Kode Etik Pekerjaan Sosial dalam menjaga akuntabilitas kinerja aparatur dan pengasuhan berkualitas.',
+      : 'Pelaksanaan tugas resmi kedinasan berdasarkan mandat Surat Tugas Direktur/Pimpinan yang membutuhkan akuntabilitas pertanggungjawaban kinerja dan penerapan tata kelola pelayanan sosial berbasis bukti.',
+    metodeIntervensiPeksos: 'Evidence-Based Social Work Management, Continuous Professional Development (CPD) & Interprofessional Collaboration',
+    landasanTeori: 'Integrasi Manajemen Pelayanan Kesejahteraan Sosial (Suharto), Praktik Pekerjaan Sosial Berbasis Bukti (Evidence-Based Practice Hepworth et al.), Kurikulum Pusdiklatbangprof Kemensos RI, dan Tata Kelola Kinerja ASN (PermenPANRB No. 6/2022 & Permensos No. 8/2022).',
     tahapanIntervensi: [
-      '1. Verifikasi nomor surat tugas, tanggal, dan substansi perintah pimpinan',
-      '2. Pelaksanaan penugasan dengan dedikasi dan standar operasional tinggi',
-      '3. Pendokumentasian bukti dukung (absensi, foto, lembar kerja/modul)',
-      '4. Penyusunan laporan pertanggungjawaban kedinasan resmi'
+      '1. Verifikasi mandat Surat Tugas, sasaran kinerja, dan koordinasi pendelegasian sif asrama',
+      '2. Pelaksanaan penugasan kedinasan/pelatihan dengan standar profesionalisme Pekerja Sosial',
+      '3. Pendokumentasian bukti fisik (analisis 5W+1H, logbook, foto, dan instrumen kerja)',
+      '4. Penyusunan Rencana Aksi Tindak Lanjut (RATL) dan laporan pertanggungjawaban resmi'
     ],
-    penyelesaianKonkret: 'Menuntaskan seluruh indikator penugasan sesuai target waktu, menyusun ringkasan output kerja, dan melaporkan kembali hasil pelaksanaan kepada Direktur.',
+    penyelesaianKonkret: 'Menuntaskan seluruh indikator penugasan sesuai target waktu, menyusun ringkasan Rencana Aksi Tindak Lanjut (RATL), dan mendiseminasikan hasil penugasan untuk peningkatan mutu pengasuhan asrama.',
     solusiLaporan: bestScenarioMatch?.rhk === '6'
       ? bestScenarioMatch.s
-      : 'Melaksanakan penugasan kedinasan dengan penuh tanggung jawab sesuai arahan Surat Tugas pimpinan, mendokumentasikan kegiatan secara tertib, dan menyusun laporan pertanggungjawaban hasil penugasan.',
+      : 'Melaksanakan mandat Surat Tugas Direktur/Pimpinan secara profesional berbasis Evidence-Based Social Work Management dan standar kompetensi Pusdiklatbangprof Kemensos RI, menyusun Rencana Aksi Tindak Lanjut (RATL), serta mendokumentasikan laporan pertanggungjawaban sesuai Permensos RI Nomor 8 Tahun 2022.',
     rekomendasiTindakLanjut: [
-      'Segera lakukan diseminasi ilmu/hasil penugasan kepada rekan sejawat Wali Asuh.',
-      'Arsipkan salinan Surat Tugas dan laporan kegiatan ke dalam folder portofolio e-Kinerja.'
+      'Laksanakan diseminasi ilmu dan hasil penugasan kepada rekan sejawat Wali Asuh melalui forum in-house sharing.',
+      'Arsipkan salinan Surat Tugas dan laporan kegiatan ke dalam portofolio e-Kinerja ASN.'
     ]
   };
 }
+

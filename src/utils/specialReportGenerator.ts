@@ -1,5 +1,6 @@
 import { ReportInputs, ReportOutputs, SpecialReportTableRow } from '../types';
 import { RHK_DATA, DEFAULT_DASAR_HUKUM } from '../data/presets';
+import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import { diagnoseSkpProblem } from './skpProblemMatcher';
 import { generateDynamicRecommendation } from './recommendationGenerator';
 

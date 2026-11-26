@@ -350,26 +350,31 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             {inputs.kopInstansiUtama ?? 'KEMENTERIAN SOSIAL REPUBLIK INDONESIA'}
           </h1>
         )}
-        {(inputs.kopEselon1 ?? 'SEKRETARIAT JENDERAL') && (
+        {(inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
+          ? inputs.kopEselon1
+          : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)') && (
           <h2
             contentEditable
             suppressContentEditableWarning
             onBlur={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.currentTarget.innerText.trim() }))}
-            className="text-[12pt] uppercase leading-snug font-bold cursor-text hover:bg-amber-50 focus:bg-amber-50 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1"
-          >
-            {inputs.kopEselon1 ?? 'SEKRETARIAT JENDERAL'}
-          </h2>
-        )}
-        {(inputs.kopEselon2 ?? 'PUSAT PENDIDIKAN PELATIHAN DAN PENGEMBANGAN PROFESI') && (
-          <h2
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.currentTarget.innerText.trim() }))}
             className="text-[11.5pt] uppercase leading-snug font-bold cursor-text hover:bg-amber-50 focus:bg-amber-50 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1"
           >
-            {inputs.kopEselon2 ?? 'PUSAT PENDIDIKAN PELATIHAN DAN PENGEMBANGAN PROFESI'}
+            {inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
+              ? inputs.kopEselon1
+              : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)'}
           </h2>
         )}
+        {inputs.kopEselon2 &&
+          !inputs.kopEselon2.toUpperCase().includes('PUSAT PENDIDIKAN') && (
+            <h2
+              contentEditable
+              suppressContentEditableWarning
+              onBlur={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.currentTarget.innerText.trim() }))}
+              className="text-[11pt] uppercase leading-snug font-bold cursor-text hover:bg-amber-50 focus:bg-amber-50 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1"
+            >
+              {inputs.kopEselon2}
+            </h2>
+          )}
         {(inputs.kopUnitKerja ?? 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG') && (
           <h2
             contentEditable
@@ -966,17 +971,22 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </div>
             </div>
 
-            {/* BAGIAN BAWAH COVER PENELITIAN: NAMA KEMENTERIAN, UNIT KERJA & TAHUN */}
+            {/* BAGIAN BAWAH COVER PENELITIAN: NAMA KEMENTERIAN, PUSDIKLATBANGPROF, UNIT KERJA & TAHUN */}
             <div className="w-full pt-4 border-t-2 border-black flex flex-col items-center space-y-0.5">
               <p className="text-[12pt] font-bold uppercase tracking-wide">
                 {inputs.kopInstansiUtama || 'KEMENTERIAN SOSIAL REPUBLIK INDONESIA'}
               </p>
               <p className="text-[11pt] font-bold uppercase">
-                {inputs.kopEselon1 || 'SEKRETARIAT JENDERAL'}
+                {inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
+                  ? inputs.kopEselon1
+                  : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)'}
               </p>
-              <p className="text-[10.5pt] font-bold uppercase">
-                {inputs.kopEselon2 || 'PUSAT PENDIDIKAN PELATIHAN DAN PENGEMBANGAN PROFESI'}
-              </p>
+              {inputs.kopEselon2 &&
+                !inputs.kopEselon2.toUpperCase().includes('PUSAT PENDIDIKAN') && (
+                  <p className="text-[10.5pt] font-bold uppercase">
+                    {inputs.kopEselon2}
+                  </p>
+                )}
               <p className="text-[12.5pt] font-bold uppercase mt-0.5">
                 {inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG'}
               </p>

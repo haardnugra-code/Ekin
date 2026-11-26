@@ -1,9 +1,6 @@
 import express from "express";
 import path from "path";
 import dotenv from "dotenv";
-import { generateDynamicRecommendation } from "./src/utils/recommendationGenerator";
-import { diagnoseSkpProblem } from "./src/utils/skpProblemMatcher";
-import { buildSpecialReportFromProblem, generateContextualReferences } from "./src/utils/specialReportGenerator";
 
 dotenv.config();
 
@@ -18,6 +15,30 @@ const PORT = parseInt(getCliArg("--port") || process.env.PORT || "3000", 10);
 const HOST = getCliArg("--host") || process.env.HOST || "0.0.0.0";
 
 app.use(express.json({ limit: "50mb" }));
+
+// Lazy load heavy report utilities so cold startup of Express server on port 3000 is instantaneous
+let reportUtilsPromise: Promise<{
+  diagnoseSkpProblem: typeof import("./src/utils/skpProblemMatcher").diagnoseSkpProblem;
+  buildSpecialReportFromProblem: typeof import("./src/utils/specialReportGenerator").buildSpecialReportFromProblem;
+  generateContextualReferences: typeof import("./src/utils/specialReportGenerator").generateContextualReferences;
+  getOfficialRhkTitle: typeof import("./src/data/thousandCasesMatrix").getOfficialRhkTitle;
+}> | null = null;
+
+function loadReportUtils() {
+  if (!reportUtilsPromise) {
+    reportUtilsPromise = Promise.all([
+      import("./src/utils/skpProblemMatcher"),
+      import("./src/utils/specialReportGenerator"),
+      import("./src/data/thousandCasesMatrix"),
+    ]).then(([matcher, special, matrix]) => ({
+      diagnoseSkpProblem: matcher.diagnoseSkpProblem,
+      buildSpecialReportFromProblem: special.buildSpecialReportFromProblem,
+      generateContextualReferences: special.generateContextualReferences,
+      getOfficialRhkTitle: matrix.getOfficialRhkTitle,
+    }));
+  }
+  return reportUtilsPromise;
+}
 
 // Lazy load @google/genai so cold startup of Express server is instantaneous
 let genaiModulePromise: Promise<typeof import("@google/genai")> | null = null;
@@ -54,6 +75,7 @@ app.get("/api/health", (_req, res) => {
 
 // API endpoint: Perbaiki & Perkaya Referensi Ilmiah + Kajian Teori + Abstrak dengan AI
 app.post("/api/refine-references", async (req, res) => {
+  const { generateContextualReferences } = await loadReportUtils();
   try {
     const { rhk, judul, permasalahan, solusi, unitKerja } = req.body;
     const rawProblem = (permasalahan || "").trim() || "Pendampingan dan pembinaan karakter peserta didik di asrama";
@@ -161,6 +183,7 @@ Tugas Anda adalah menyempurnakan kualitas ilmiah laporan ini setara Jurnal Ilmia
 
 // API endpoint: Tulis Masalah -> AI Buat Laporan Lengkap (Standar & Laporan Khusus Jurnal Ilmiah A-H + Tabel + Referensi APA) untuk seluruh RHK
 app.post("/api/generate-from-problem", async (req, res) => {
+  const { diagnoseSkpProblem, buildSpecialReportFromProblem, getOfficialRhkTitle } = await loadReportUtils();
   try {
     const { masalah, solusi, rhk, tanggal, unitKerja, autoDetectRhk } = req.body;
 
@@ -170,6 +193,7 @@ app.post("/api/generate-from-problem", async (req, res) => {
 
     const diagnosis = diagnoseSkpProblem(masalah);
     const targetRhk = autoDetectRhk !== false ? diagnosis.recommendedRhk : (rhk || diagnosis.recommendedRhk || "1");
+    const lockedOfficialTitle = getOfficialRhkTitle(targetRhk);
 
     const localReport = buildSpecialReportFromProblem(
       {
@@ -177,7 +201,7 @@ app.post("/api/generate-from-problem", async (req, res) => {
         customTitle: "",
         dailyPreset: "",
         skenario: "",
-        judul: diagnosis.judulRekomendasi,
+        judul: lockedOfficialTitle,
         permasalahan: masalah,
         solusi: solusi || diagnosis.solusiLaporan,
         fontJudul: "'Times New Roman', Times, serif",
@@ -218,17 +242,17 @@ Berdasarkan deskripsi permasalahan peserta didik berikut:
 - Permasalahan: "${masalah}"
 - Solusi / Penyelesaian Awal (jika ada): "${solusi || diagnosis.solusiLaporan}"
 - Tanggal Kegiatan: "${tanggal || "30 Juli 2026"}"
-- Kategori RHK Sasaran: RHK ${targetRhk} (1: Bimbingan & Pengajaran Akademik/Upacara, 2: Kemandirian ADL & Kesehatan Anak, 3: Bimbingan Kehidupan Sosial/Ibadah/Kunjungan Ortu, 4: Bimbingan Spiritual & Regulasi Emosi, 5: Pendampingan Siswa Berkebutuhan Khusus/ABK, 6: Penugasan Direktur/Pimpinan/Pelatihan).
+- Kategori RHK Sasaran: RHK ${targetRhk} (Judul Resmi RHK: "${lockedOfficialTitle}").
 
 Tugas Anda adalah menyusun Laporan Lengkap & Profesional bergaya Jurnal Ilmiah Praktik Pekerjaan Sosial Terapan (mencakup Format Standar maupun Format Laporan Khusus Bab A s.d. H beserta Abstrak, Sitasi In-Text APA 7th, Tabel Pelaksanaan Kegiatan, dan Daftar Pustaka Ilmiah):
 1. recommendedRhk: Pilih angka "1", "2", "3", "4", "5", atau "6" yang paling tepat.
-2. judul: Judul resmi laporan ilmiah dalam HURUF KAPITAL.
+2. judul: WAJIB gunakan judul resmi RHK berikut tanpa diubah: "${lockedOfficialTitle}".
 3. permasalahan: Rumusan masalah profesional dan jelas.
-4. solusi: Rumusan intervensi dan penyelesaian Pekerjaan Sosial berbasis bukti (evidence-based practice).
+4. solusi: Rumusan intervensi dan penyelesaian Pekerjaan Sosial berbasis bukti (evidence-based practice), kinerja Peksos, serta lintas keilmuan (Pekerjaan Sosial, Psikologi, Pedagogi, Kesehatan Masyarakat, Sosiologi Keluarga, Neurosains Perilaku).
 5. umum, maksud, tujuan, ruang, kegiatan, hasil, simpulan, saran, rekomendasi, penutup: Narasi laporan standar.
 6. khususAbstrak: Abstrak Ilmiah (130-170 kata) merangkum latar belakang kasus, metode intervensi Peksos, dan hasil perubahan perilaku.
 7. khususKataKunci: 5 kata kunci ilmiah relevan dipisahkan koma.
-8. khususKajianTeori: Kajian literatur & kerangka teori Pekerjaan Sosial lengkap dengan sitasi in-text APA 7th Edition.
+8. khususKajianTeori: Kajian literatur & kerangka teori Pekerjaan Sosial dan lintas keilmuan lengkap dengan sitasi in-text APA 7th Edition.
 9. khususLatarBelakang: Narasi Bab A. Latar Belakang (2 paragraf mendalam dengan sitasi ilmiah APA menghubungkan tupoksi RHK, fenomena masalah anak di asrama, dan urgensi intervensi Peksos).
 10. khususDasarPelaksanaan: Narasi pengantar Bab B. Dasar Pelaksanaan Kegiatan.
 11. khususTujuan: Narasi Bab C. Tujuan Kegiatan (Tujuan Umum & Tujuan Khusus terperinci).
@@ -334,6 +358,8 @@ Tugas Anda adalah menyusun Laporan Lengkap & Profesional bergaya Jurnal Ilmiah P
     }
 
     const aiData = JSON.parse(resultText);
+    const finalRhk = String(aiData.recommendedRhk || targetRhk);
+    const finalOfficialTitle = getOfficialRhkTitle(finalRhk);
     const formattedRows = Array.isArray(aiData.tabelKegiatan)
       ? aiData.tabelKegiatan.map((r: any, idx: number) => ({
           id: `row-${Date.now()}-${idx}`,
@@ -348,6 +374,8 @@ Tugas Anda adalah menyusun Laporan Lengkap & Profesional bergaya Jurnal Ilmiah P
     return res.json({
       ...localReport,
       ...aiData,
+      recommendedRhk: finalRhk,
+      judul: finalOfficialTitle,
       khususReferensi:
         Array.isArray(aiData.khususReferensi) && aiData.khususReferensi.length > 0
           ? aiData.khususReferensi
@@ -399,6 +427,7 @@ Tugas Anda adalah menyusun Laporan Lengkap & Profesional bergaya Jurnal Ilmiah P
 
 // API endpoint for AI report generation/refinement
 app.post("/api/generate-ai", async (req, res) => {
+  const { buildSpecialReportFromProblem } = await loadReportUtils();
   try {
     const { rhk, judul, permasalahan, solusi, tanggal } = req.body;
 
@@ -543,6 +572,7 @@ Susunlah narasi laporan e-Kinerja resmi bergaya Jurnal Ilmiah Praktik Pekerjaan 
 
 // API endpoint for SKP problem matcher, case diagnosis, and intervention planning
 app.post("/api/diagnose-skp", async (req, res) => {
+  const { diagnoseSkpProblem } = await loadReportUtils();
   try {
     const { masalah } = req.body;
     if (!masalah || typeof masalah !== "string" || !masalah.trim()) {

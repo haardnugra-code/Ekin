@@ -1,4 +1,5 @@
 import { DailyPreset, RhkCategory } from "../types";
+import { expandRhkDataToThousandCases, OFFICIAL_RHK_TITLES } from "./thousandCasesMatrix";
 export { TRAINING_MODULES } from "./trainingModules";
 
 export const DEFAULT_DASAR_HUKUM = `Keputusan Sekretaris Jenderal Nomor 1111/1/HM.01.03/4/2026 tentang Perubahan Kedua atas Keputusan Sekretaris Jenderal Nomor 425/1/HM.01.03/2/2026 tentang Penetapan Tenaga Kependidikan di Sekolah Rakyat Tahun Ajaran 2025/2026.`;
@@ -26,123 +27,123 @@ export const DASAR_PELAKSANAAN_LIST = [
 export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tidak_mau_sekolah: {
     targetRhk: "1",
-    judul: "BIMBINGAN DAN PENANGANAN KASUS SISWA TIDAK MAU SEKOLAH (SCHOOL REFUSAL)",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa menolak berangkat ke kelas di pagi hari (mogok sekolah / school refusal), mengunci diri di kamar asrama, dan mengeluhkan keengganan mengikuti pelajaran akibat kecemasan akademik maupun adaptasi sosial di kelas.",
-    solusi: "Melakukan pendekatan konseling empatik pagi hari (Motivational Interviewing), mengidentifikasi akar penyebab penolakan sekolah bersama wali kelas, memberikan penguatan bertahap (graded exposure), serta mengantar siswa hingga masuk ke ruang kelas dengan rasa aman."
+    solusi: "Melakukan pendekatan konseling empatik pagi hari (Motivational Interviewing & CBT), mengidentifikasi akar penyebab penolakan sekolah bersama wali kelas (Psikologi Pendidikan & Pedagogi), memberikan penguatan bertahap (graded exposure), serta mengantar siswa hingga masuk ke ruang kelas sesuai standar kinerja Pekerja Sosial."
   },
   atribut_tidak_lengkap: {
     targetRhk: "1",
-    judul: "PEMBINAAN KEDISIPLINAN KELENGKAPAN ATRIBUT SERAGAM SEKOLAH PESERTA DIDIK",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Ditemukan siswa yang berangkat sekolah dengan atribut seragam tidak lengkap (tidak memakai topi, dasi, ikat pinggang hitam, kaos kaki sesuai ketentuan, atau papan nama) saat apel pagi di asrama.",
-    solusi: "Melaksanakan inspeksi kerapian seragam pagi sebelum berangkat sekolah, menerapkan metode Self-Management Checklist perlengkapan seragam di lemari sejak malam hari, serta membina kesadaran disiplin tata tertib sekolah."
+    solusi: "Melaksanakan inspeksi kerapian seragam pagi sebelum berangkat sekolah, menerapkan metode Self-Management Checklist (Bandura) & Behavioral Modification (Kazdin) perlengkapan seragam di lemari sejak malam hari, serta membina kesadaran disiplin tata tertib sekolah."
   },
   tidak_mau_upacara: {
     targetRhk: "1",
-    judul: "BIMBINGAN KEDISIPLINAN DAN PENANGANAN SISWA ENGGAN MENGIKUTI UPACARA BENDERA",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa menolak atau bersembunyi di kamar asrama/UKS karena tidak mau mengikuti upacara bendera hari Senin dengan alasan malas berdiri lama dan kurang memahami pentingnya upacara kebangsaan.",
-    solusi: "Melakukan pendekatan persuasif dan konseling wawasan kebangsaan, memastikan siswa sudah sarapan dan minum air putih yang cukup, mendampingi langsung siswa menuju barisan peleton, serta memberikan penguatan positif atas kepatuhan mengikuti upacara."
+    solusi: "Melakukan pendekatan persuasif dan psikoedukasi wawasan kebangsaan (Civic Pedagogy), memastikan kesiapan fisiologis sarapan dan hidrasi siswa (Kesehatan Masyarakat), mendampingi langsung siswa menuju barisan peleton, serta memberikan penguatan positif (Positive Reinforcement) atas kepatuhan mengikuti upacara."
   },
   tidak_mau_makan: {
     targetRhk: "2",
-    judul: "PENDAMPINGAN PEMENUHAN GIZI DAN PENANGANAN SISWA TIDAK MAU MAKAN DI ASRAMA",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa menolak makan pada jam makan asrama (tidak mau makan / mogok makan), membiarkan porsi makanan utuh, atau hanya memilih jajanan ringan sehingga berisiko mengalami penurunan daya tahan tubuh dan kekurangan gizi.",
-    solusi: "Melakukan asesmen biopsikososial penyebab penolakan makan (faktor selera, kesehatan lambung, atau suasana hati), mendampingi siswa makan secara hangat di ruang makan komunal, memberikan edukasi gizi seimbang, serta berkoordinasi dengan petugas dapur/kesehatan asrama."
+    solusi: "Melakukan asesmen biopsikososial penyebab penolakan makan (Model Biopsikososial Engel & Ilmu Gizi Kesehatan Masyarakat), mendampingi siswa makan secara hangat di ruang makan komunal (Task-Centered Model), memberikan edukasi gizi seimbang, serta berkoordinasi dengan petugas dapur/kesehatan asrama."
   },
   baju_hilang: {
     targetRhk: "2",
-    judul: "PEMBINAAN KEMANDIRIAN MANAJEMEN BARANG PRIBADI DAN PENANGANAN KASUS BAJU HILANG",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa melaporkan pakaian seragam atau baju hariannya hilang/tertukar di area jemuran dan lemari kamar asrama akibat belum tertib memberi label nama serta lupa mengangkat jemuran tepat waktu.",
-    solusi: "Melakukan penelusuran bersama di area jemuran dan kamar asrama, menerapkan sistem pelabelan nama permanen (Name Tagging System) pada seluruh pakaian siswa, menetapkan jadwal angkat jemuran sore, serta melatih tanggung jawab pengelolaan barang pribadi (ADL)."
+    solusi: "Melakukan penelusuran bersama di area jemuran dan kamar asrama, menerapkan sistem pelabelan nama permanen (Name Tagging System) pada seluruh pakaian siswa, menetapkan jadwal angkat jemuran sore, serta melatih kemandirian pengelolaan barang pribadi berbasis Task-Centered Casework (Reid & Epstein) dan Behavioral Chaining (ADL)."
   },
   shalat: {
     targetRhk: "3",
-    judul: "PEMBINAAN KEDISIPLINAN IBADAH SHALAT BERJAMAAH PESERTA DIDIK",
+    judul: OFFICIAL_RHK_TITLES["3"],
     permasalahan: "Siswa kerap terlambat mengikuti shalat berjamaah di musala/masjid asrama dan menunjukkan kecenderungan menunda-nunda panggilan azan.",
-    solusi: "Melakukan pembiasaan dan bimbingan spiritual secara konsisten melalui pendampingan langsung menjelang waktu shalat, memberikan motivasi keagamaan, serta menetapkan jadwal piket pengingat shalat."
+    solusi: "Melakukan pembiasaan dan bimbingan spiritual secara konsisten melalui metode Social Group Work (Toseland & Rivas) dan Teori Perkembangan Moral (Kohlberg), pendampingan langsung menjelang waktu shalat, motivasi keagamaan, serta penjadwalan piket pengingat shalat."
   },
   mengaji: {
     targetRhk: "3",
-    judul: "BIMBINGAN DAN PENGAJARAN BACA TULIS AL-QUR'AN / MENGAJI",
+    judul: OFFICIAL_RHK_TITLES["3"],
     permasalahan: "Beberapa siswa belum lancar membaca Al-Qur'an/Iqro dan merasa kurang percaya diri saat kegiatan mengaji bersama di asrama.",
-    solusi: "Menerapkan bimbingan mengaji secara privat/kelompok kecil (peer tutoring) dengan metode iqro/tajwid yang suportif, serta memberikan reinforcement positif atas setiap peningkatan siswa."
+    solusi: "Menerapkan bimbingan mengaji secara privat/kelompok kecil (Peer Tutoring & Vygotsky Scaffolding) dengan metode iqro/tajwid yang suportif, serta memberikan penguatan positif (Positive Reinforcement) untuk meningkatkan self-efficacy spiritual siswa."
   },
   cuci: {
     targetRhk: "2",
-    judul: "PEMBINAAN KEMANDIRIAN CUCI DAN MERAWAT PAKAIAN PESERTA DIDIK",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa masih menumpuk pakaian kotor dan bergantung pada orang lain atau pengasuh dalam hal mencuci serta merawat pakaian pribadinya.",
-    solusi: "Melakukan pendampingan dan pelatihan cara mencuci, memeras, serta menjemur pakaian dengan benar melalui metode demonstrasi bertahap (chaining) hingga siswa terbiasa mandiri."
+    solusi: "Melakukan pendampingan dan pelatihan kecakapan hidup (Activities of Daily Living / ADL) cara mencuci, memeras, serta menjemur pakaian dengan benar melalui metode demonstrasi bertahap (Forward Chaining & Task-Centered Model) hingga siswa mandiri."
   },
   kamar: {
     targetRhk: "2",
-    judul: "PEMBINAAN KEMANDIRIAN DAN KEBERSIHAN LINGKUNGAN KAMAR ASRAMA",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa kurang peduli terhadap kerapian tempat tidur, membiarkan barang berserakan, dan enggan melaksanakan piket kebersihan kamar.",
-    solusi: "Mengimplementasikan jadwal piket harian, mengajarkan teknik penataan tempat tidur yang rapi, serta menerapkan kontrol sosial positif kelompok (group contingency) di asrama."
+    solusi: "Mengimplementasikan jadwal piket harian berbasis Task-Centered Casework & Ilmu Kesehatan Lingkungan (PHBS), mengajarkan teknik penataan kamar ergonomis, serta menerapkan kontrol sosial positif kelompok (Group Contingency) di asrama."
   },
   belajar: {
     targetRhk: "1",
-    judul: "BIMBINGAN DAN PENDAMPINGAN BELAJAR MANDIRI / PEKERJAAN RUMAH",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa mengalami kesulitan mengelola waktu belajar malam, mudah terdistraksi, dan bingung menyelesaikan tugas/PR sekolah.",
-    solusi: "Menyediakan suasana belajar kondusif, memberikan metode scaffolding (bantuan bertahap) saat mengerjakan tugas, serta melatih manajemen waktu belajar harian."
+    solusi: "Menyediakan ekosistem belajar kondusif (Ecological Systems Theory Bronfenbrenner), memberikan metode scaffolding kognitif (Vygotsky) saat mengerjakan tugas, serta melatih manajemen waktu belajar harian (Pomodoro & Self-Regulated Learning)."
   },
   keseharian: {
     targetRhk: "2",
-    judul: "PEMBINAAN RUTINITAS KESEHARIAN DAN KEDISIPLINAN BANGUN PAGI",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa sering bangun terlambat di pagi hari yang berdampak pada ketergesaan persiapan sekolah dan terlewatnya jam piket pagi.",
-    solusi: "Melakukan pengaturan jam tidur malam yang disiplin (digital detox malam), pendampingan bangun pagi dengan pendekatan ramah empati, serta edukasi ritme sirkadian tubuh."
+    solusi: "Melakukan pengaturan higienitas tidur malam (Sleep Hygiene & Neurosains Ritme Sirkadian), digital detox malam hari, pendampingan bangun pagi dengan komunikasi empatik Peksos, serta pembentukan habituasi kemandirian pagi (ADL)."
   },
   hygiene: {
     targetRhk: "2",
-    judul: "PEMBINAAN KEMANDIRIAN PERAWATAN DIRI DAN HYGIENE PRIBADI",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa belum terbiasa menjaga kebersihan diri (mandi tidak teratur, lupa sikat gigi, kurang memperhatikan penampilan rapi).",
-    solusi: "Memberikan psikoedukasi kesehatan diri, menyusun checklist perawatan diri harian (self-monitoring), serta memberikan motivasi positif untuk meningkatkan percaya diri."
+    solusi: "Memberikan psikoedukasi kesehatan diri dan Perilaku Hidup Bersih Sehat (PHBS Kesehatan Masyarakat), menyusun ceklis perawatan diri harian (Self-Monitoring ADL), serta memberikan motivasi positif untuk meningkatkan harga diri siswa."
   },
   sosialisasi: {
     targetRhk: "3",
-    judul: "PEMBINAAN ETIKA BERKOMUNIKASI DAN INTERAKSI SOSIAL ASRAMA",
+    judul: OFFICIAL_RHK_TITLES["3"],
     permasalahan: "Siswa kerap terlibat kesalahpahaman saat berinteraksi dengan sesama teman asrama karena nada bicara kasar atau candaan melampaui batas.",
-    solusi: "Melakukan bimbingan kelompok (social group work), melatih keterampilan komunikasi asertif, dan mengajarkan norma tata krama kehidupan bersosialisasi."
+    solusi: "Melakukan intervensi Pekerjaan Sosial dengan Kelompok (Social Group Work), melatih keterampilan komunikasi asertif nir-kekerasan (Non-Violent Communication), dan menginternalisasi norma sosiologis kehidupan berasrama."
   },
   upacara: {
     targetRhk: "1",
-    judul: "BIMBINGAN KEDISIPLINAN DAN KETERTIBAN UPACARA BENDERA HARI SENIN",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa asrama menunjukkan kecenderungan kurang fokus, mengobrol di barisan, dan beberapa atribut seragam upacara (topi/dasi) belum tertib saat upacara bendera.",
-    solusi: "Melakukan pengawalan langsung peleton barisan, melatih konsentrasi sikap tegap PBB, menginspeksi kelengkapan atribut seragam, serta menanamkan nilai nasionalisme dan kepatuhan tata upacara bendera."
+    solusi: "Melakukan pengawalan langsung peleton barisan, menerapkan modifikasi perilaku kedisiplinan (Behavioral Modification), menginspeksi kelengkapan atribut seragam, serta menanamkan nilai nasionalisme dan kepatuhan tata upacara bendera."
   },
   upacara_phbn: {
     targetRhk: "1",
-    judul: "PENDAMPINGAN DAN BIMBINGAN UPACARA PERINGATAN HARI BESAR NASIONAL (PHBN)",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa kurang menghayati makna historis momentum peringatan hari besar nasional dan cenderung pasif saat mengikuti prosesi upacara kenegaraan.",
-    solusi: "Memberikan psikoedukasi wawasan kebangsaan, memandu sikap khidmat saat mengheningkan cipta dan pengibaran Sang Merah Putih, serta menumbuhkan kebanggaan sebagai pelajar pejuang Sekolah Rakyat."
+    solusi: "Memberikan psikoedukasi wawasan kebangsaan dan pedagogi sejarah nasional, memandu sikap khidmat saat mengheningkan cipta dan pengibaran Sang Merah Putih, serta menumbuhkan kebanggaan identitas sosial sebagai pelajar Sekolah Rakyat."
   },
   upacara_petugas: {
     targetRhk: "1",
-    judul: "BIMBINGAN DAN PELATIHAN KESIAPAN MENTAL PETUGAS UPACARA BENDERA SISWA",
+    judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa yang ditunjuk menjadi petugas upacara (pemimpin upacara, pengibar bendera, pembaca UUD 1945) mengalami kegugupan (stage fright) dan keraguan tempo baris-berbaris.",
-    solusi: "Melakukan gladi bersih simulasi intensif, melatih teknik pernapasan dan visualisasi positif untuk meredakan kecemasan panggung, serta membangun self-efficacy dan kekompakan tim petugas."
+    solusi: "Melakukan gladi bersih simulasi intensif (Behavioral Rehearsal), melatih teknik pernapasan regulasi otonom dan restrukturisasi kognitif (CBT) untuk meredakan kecemasan panggung, serta membangun self-efficacy (Bandura) tim petugas."
   },
   kunjungan_ortu: {
     targetRhk: "3",
-    judul: "KUNJUNGAN ORANG TUA DAN KONSULTASI PERKEMBANGAN ADAPTASI PESERTA DIDIK",
+    judul: OFFICIAL_RHK_TITLES["3"],
     permasalahan: "Orang tua berkunjung ke asrama untuk mengetahui perkembangan belajar dan penyesuaian perilaku anak, di mana siswa sempat mengalami kecemasan perpisahan (separation anxiety) dan perbedaan persepsi pola asuh antara keluarga dan asrama.",
-    solusi: "Melaksanakan bimbingan kasus keluarga (Family Casework & Mediation), memaparkan catatan perkembangan anak secara objektif dengan pendekatan Person-in-Environment (PIE), serta menyepakati komitmen pola asuh kolaboratif (Parenting Alignment) demi kenyamanan anak di Sekolah Rakyat."
+    solusi: "Melaksanakan bimbingan kasus keluarga (Family Casework & Family Systems Theory Bowen), memaparkan catatan perkembangan anak secara objektif dengan pendekatan Person-in-Environment (PIE), serta menyepakati penyelarasan pola asuh (Parenting Alignment) demi keberfungsian sosial anak."
   },
   kesehatan_anak: {
     targetRhk: "2",
-    judul: "PENDAMPINGAN DAN PEMANTAUAN KESEHATAN SERTA PERAWATAN DIRI PESERTA DIDIK",
+    judul: OFFICIAL_RHK_TITLES["2"],
     permasalahan: "Siswa asrama mengalami keluhan kesehatan fisik (demam/pusing/kelelahan psikosomatis) serta belum optimal dalam menerapkan pola hidup bersih, sehat, dan higiene mandiri.",
-    solusi: "Memberikan pertolongan pertama dan observasi di ruang UKS, menerapkan intervensi dukungan biopsikososial (Biopsychosocial Support & Health Advocacy), berkoordinasi dengan tenaga medis/Puskesmas, serta mengedukasi Pola Hidup Bersih dan Sehat (PHBS)."
+    solusi: "Memberikan pertolongan pertama dan observasi tanda vital di ruang UKS, menerapkan intervensi dukungan biopsikososial (Biopsychosocial Model Engel & Health Advocacy), berkoordinasi dengan tenaga medis/Puskesmas, serta mengedukasi PHBS."
   },
   konsultasi_perkembangan: {
     targetRhk: "3",
-    judul: "KONSULTASI PERKEMBANGAN AKADEMIK, KEMANDIRIAN, DAN KARAKTER ANAK BERSAMA ORANG TUA",
+    judul: OFFICIAL_RHK_TITLES["3"],
     permasalahan: "Dibutuhkan penyelarasan evaluasi perkembangan belajar, kemandirian harian (ADL), serta dinamika emosional anak antara lingkungan asrama dan ekspektasi orang tua siswa.",
-    solusi: "Mengadakan sesi konsultasi tatap muka menggunakan teknik komunikasi terapeutik OARS, memaparkan rekam jejak pengasuhan, menyusun kontrak perilaku bersama (Behavioral Contract), dan merumuskan rencana tindak lanjut pengasuhan terintegrasi."
+    solusi: "Mengadakan sesi konsultasi tatap muka menggunakan teknik komunikasi terapeutik OARS (Motivational Interviewing), memaparkan rekam jejak pengasuhan berbasis bukti (Evidence-Based Social Work), menyusun kontrak perilaku bersama (Behavioral Contract), dan merumuskan tindak lanjut pengasuhan terintegrasi."
   }
 };
 
-export const RHK_DATA: Record<string, RhkCategory> = {
+const RAW_RHK_DATA: Record<string, RhkCategory> = {
   "1": {
-    judul: "BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK",
+    judul: OFFICIAL_RHK_TITLES["1"],
     scenarios: [
       { label: "Opsi 1: Kesulitan fokus & distraktibilitas tinggi", p: "Siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi).", s: "Menerapkan pendekatan modifikasi perilaku (Behavioral) dengan teknik token economy, serta menata lingkungan belajar minim distraksi (Ecological Perspective)." },
       { label: "Opsi 2: Lambat memahami materi (Slow Learner)", p: "Siswa mengalami kelambatan kognitif dalam memahami instruksi atau materi pelajaran yang berdampak pada penurunan rasa percaya diri akademik.", s: "Melakukan casework individu dengan teknik scaffolding, memberikan intervensi remedial teaching, dan pendekatan person-in-environment bersama pihak sekolah." },
@@ -472,6 +473,8 @@ export const RHK_DATA: Record<string, RhkCategory> = {
     ]
   }
 };
+
+export const RHK_DATA: Record<string, RhkCategory> = expandRhkDataToThousandCases(RAW_RHK_DATA);
 
 export interface PeksosInterventionGuide {
   id: string;
