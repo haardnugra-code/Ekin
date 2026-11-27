@@ -128,6 +128,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [customJournalSource, setCustomJournalSource] = useState<string>('');
   const [customJournalQuote, setCustomJournalQuote] = useState<string>('');
   const [scenarioSearchQuery, setScenarioSearchQuery] = useState<string>('');
+  const [templateSearchQuery, setTemplateSearchQuery] = useState<string>('');
+  const [openProblemCat, setOpenProblemCat] = useState<string>('bangun_tidur');
+  const [openFormSections, setOpenFormSections] = useState<Record<string, boolean>>({
+    kategori_masalah: true,
+    editor_laporan: true,
+    ai_cepat: false,
+    cover_jurnal_tnd: false,
+    nomor_json_fitur: true,
+    id_surat_pejabat: true,
+    id_logo_kop: false,
+    id_ttd_margin: false
+  });
+
+  const toggleFormSection = (sectionKey: string) => {
+    setOpenFormSections((prev) => ({
+      ...prev,
+      [sectionKey]: !prev[sectionKey]
+    }));
+  };
+
+  const setAllFormSections = (expanded: boolean) => {
+    setOpenFormSections({
+      kategori_masalah: expanded,
+      editor_laporan: expanded,
+      ai_cepat: expanded,
+      cover_jurnal_tnd: expanded,
+      nomor_json_fitur: expanded,
+      id_surat_pejabat: expanded,
+      id_logo_kop: expanded,
+      id_ttd_margin: expanded
+    });
+  };
 
   const [customTemplates, setCustomTemplates] = useState<CustomRhkTemplate[]>(() => {
     try {
@@ -315,8 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const handleDailyPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const key = e.target.value;
+  const applyDailyPresetKey = (key: string) => {
     if (!key || !DAILY_PRESETS[key]) {
       setInputs((prev) => ({ ...prev, dailyPreset: '' }));
       return;
@@ -359,6 +390,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       return next;
     });
+  };
+
+  const handleDailyPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    applyDailyPresetKey(e.target.value);
   };
 
   const handleDatePickerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -526,785 +561,1406 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
           {/* TAB 1: ISI & RHK */}
           {activeTab === 'isi' && (
-            <div className="space-y-4">
-              {/* Switch Tombol Laporan Khusus + Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2) */}
-              <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/80 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="block text-xs font-bold text-slate-900">
-                      Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2)
-                    </span>
-                    <span className="block text-[10.5px] text-slate-500 leading-tight mt-0.5">
-                      Hal. 1 Cover Penelitian · Hal. 2 Daftar Isi & Abstrak · Hal. 3+ Isi Laporan
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={inputs.tampilkanCoverPenelitian !== false}
-                    onClick={() =>
-                      setInputs((prev) => ({
-                        ...prev,
-                        tampilkanCoverPenelitian: prev.tampilkanCoverPenelitian === false ? true : false
-                      }))
-                    }
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none ${
-                      inputs.tampilkanCoverPenelitian !== false ? 'bg-blue-600' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
-                        inputs.tampilkanCoverPenelitian !== false ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {inputs.tampilkanCoverPenelitian !== false && (
-                  <div className="grid grid-cols-1 gap-1.5 pt-1 border-t border-slate-200/80">
-                    <label className="text-[10.5px] font-semibold text-slate-700">
-                      Pilihan Gaya Cover Penelitian (Halaman 1):
-                    </label>
-                    <select
-                      value={inputs.gayaCoverPenelitian || 'penelitian_resmi'}
-                      onChange={(e) =>
-                        setInputs((prev) => ({
-                          ...prev,
-                          gayaCoverPenelitian: e.target.value as ReportInputs['gayaCoverPenelitian']
-                        }))
-                      }
-                      className="w-full text-[11px] p-1.5 border border-slate-200 rounded-md bg-white text-slate-900 font-semibold cursor-pointer"
-                    >
-                      <option value="penelitian_resmi">
-                        Cover Penelitian & Kajian Ilmiah Resmi (Standar Kemensos RI)
-                      </option>
-                      <option value="akademis_modern">
-                        Cover Karya Tulis Ilmiah & Jurnal Terapan (Akademis Modern)
-                      </option>
-                      <option value="kedinasan_klasik">
-                        Cover Naskah Dinas Bingkai Ganda (Klasik Formal)
-                      </option>
-                    </select>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-200/80">
-                  <span className="text-slate-600 font-medium">
-                    Format Bab:{' '}
-                    <strong className={inputs.modeLaporanKhusus ? 'text-blue-700' : 'text-slate-800'}>
-                      {inputs.modeLaporanKhusus ? 'BAB A–G + TABEL KEGIATAN' : 'BAB STANDAR (A–F)'}
-                    </strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInputs((prev) => ({
-                        ...prev,
-                        modeLaporanKhusus: !prev.modeLaporanKhusus
-                      }))
-                    }
-                    className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer"
-                  >
-                    {inputs.modeLaporanKhusus ? 'Ubah ke Bab A–F →' : 'Ubah ke Bab A–G + Tabel →'}
-                  </button>
-                </div>
-              </div>
-
-              {/* FITUR TAMBAHAN: JURNAL ILMIAH & KAJIAN LITERATUR PEKERJAAN SOSIAL */}
-              <div className="p-3 rounded-lg border border-indigo-200 bg-indigo-50/40 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-indigo-600 shrink-0" />
-                    <div>
-                      <span className="block text-xs font-bold text-slate-900">
-                        Fitur Jurnal Ilmiah & Kajian Literatur
-                      </span>
-                      <span className="block text-[10.5px] text-slate-500 leading-tight">
-                        Abstrak, Kata Kunci, Tinjauan Pustaka, Pembahasan Ilmiah & Daftar Pustaka APA
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={inputs.aktifFiturJurnalIlmiah !== false}
-                    onClick={() => {
-                      const nextVal = inputs.aktifFiturJurnalIlmiah === false ? true : false;
-                      setInputs((prev) => ({
-                        ...prev,
-                        aktifFiturJurnalIlmiah: nextVal
-                      }));
-                      if (showToast) {
-                        showToast(
-                          nextVal
-                            ? 'Fitur Jurnal Ilmiah & Kajian Literatur diaktifkan!'
-                            : 'Fitur Jurnal Ilmiah dinonaktifkan.',
-                          nextVal ? 'success' : 'info'
-                        );
-                      }
-                    }}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none ${
-                      inputs.aktifFiturJurnalIlmiah !== false ? 'bg-indigo-600' : 'bg-slate-300'
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
-                        inputs.aktifFiturJurnalIlmiah !== false ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {inputs.aktifFiturJurnalIlmiah !== false && (
-                  <div className="space-y-2 pt-1.5 border-t border-indigo-200/70">
-                    <div>
-                      <label className="block text-[10.5px] font-semibold text-slate-700 mb-1">
-                        Pilih Preset Kutipan Jurnal Ilmiah & Teori Peksos:
-                      </label>
-                      <select
-                        defaultValue=""
-                        onChange={(e) => {
-                          const preset = SCIENTIFIC_JOURNAL_PRESETS.find((p) => p.id === e.target.value);
-                          if (!preset) return;
-                          if (setOutputs) {
-                            setOutputs((prev) => {
-                              const currentRefs = Array.isArray(prev.khususReferensi) ? prev.khususReferensi : [];
-                              const updatedRefs = currentRefs.includes(preset.sitasiApa)
-                                ? currentRefs
-                                : [preset.sitasiApa, ...currentRefs];
-                              return {
-                                ...prev,
-                                khususKajianTeori: `${preset.kutipanTeori}\n\n${prev.khususKajianTeori || ''}`.trim(),
-                                khususReferensi: updatedRefs
-                              };
-                            });
-                          }
-                          if (showToast) {
-                            showToast(`Jurnal "${preset.penulisTahun}" ditambahkan ke Kajian Teori & Daftar Pustaka!`, 'success');
-                          }
-                          e.target.value = '';
-                        }}
-                        className="w-full text-[11px] p-1.5 border border-indigo-200 rounded-md bg-white text-slate-900 font-medium cursor-pointer"
-                      >
-                        <option value="">— + Sisipkan Kutipan Jurnal Ilmiah Sesuai RHK —</option>
-                        {SCIENTIFIC_JOURNAL_PRESETS.map((jp) => (
-                          <option key={jp.id} value={jp.id}>
-                            {jp.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const scholarly = generateContextualReferences(
-                            inputs.rhk || '1',
-                            inputs.permasalahan || '',
-                            inputs.solusi || '',
-                            inputs.kopUnitKerja
-                          );
-                          if (setOutputs) {
-                            setOutputs((prev) => ({
-                              ...prev,
-                              khususAbstrak: scholarly.abstrak,
-                              khususKataKunci: scholarly.kataKunci,
-                              khususKajianTeori: scholarly.kajianTeori,
-                              khususReferensi: scholarly.referensi
-                            }));
-                          }
-                          if (showToast) {
-                            showToast('Kajian Jurnal Ilmiah, Abstrak & Daftar Pustaka berhasil diperbarui sesuai masalah!', 'success');
-                          }
-                        }}
-                        className="flex-1 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <Sparkles className="w-3 h-3 shrink-0" />
-                        <span>Susun Kajian Jurnal Otomatis</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowAddJournalForm(!showAddJournalForm)}
-                        className="py-1.5 px-2.5 bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 rounded-md font-semibold text-[11px] flex items-center gap-1 cursor-pointer shrink-0"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Tambah Jurnal</span>
-                      </button>
-                    </div>
-
-                    {showAddJournalForm && (
-                      <div className="p-2.5 rounded-md bg-white border border-indigo-200 space-y-2">
-                        <span className="block text-[10.5px] font-bold text-indigo-950">
-                          Tambah Referensi & Kutipan Jurnal Ilmiah Baru
-                        </span>
-                        <input
-                          type="text"
-                          value={customJournalAuthor}
-                          onChange={(e) => setCustomJournalAuthor(e.target.value)}
-                          placeholder="Penulis & Tahun (cth: Suharto, E., 2024)"
-                          className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
-                        />
-                        <input
-                          type="text"
-                          value={customJournalTitle}
-                          onChange={(e) => setCustomJournalTitle(e.target.value)}
-                          placeholder="Judul Artikel Jurnal / Penelitian Ilmiah"
-                          className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
-                        />
-                        <input
-                          type="text"
-                          value={customJournalSource}
-                          onChange={(e) => setCustomJournalSource(e.target.value)}
-                          placeholder="Nama Jurnal, Vol(No), Halaman (cth: Sosio Konsepsia, 14(2), 90-102)"
-                          className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
-                        />
-                        <textarea
-                          rows={2}
-                          value={customJournalQuote}
-                          onChange={(e) => setCustomJournalQuote(e.target.value)}
-                          placeholder="Ringkasan temuan / kutipan teori jurnal untuk dimasukkan ke bab kajian..."
-                          className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!customJournalAuthor.trim() && !customJournalTitle.trim()) {
-                              if (showToast) showToast('Isi minimal Penulis/Tahun dan Judul Jurnal.', 'error');
-                              return;
-                            }
-                            const apaCitation = `${customJournalAuthor.trim() || 'Penulis. (2025)'}. ${customJournalTitle.trim() || 'Judul kajian ilmiah pekerjaan sosial'}. ${customJournalSource.trim() || 'Jurnal Kesejahteraan Sosial Kemensos RI'}.`;
-                            if (setOutputs) {
-                              setOutputs((prev) => {
-                                const currentRefs = Array.isArray(prev.khususReferensi) ? prev.khususReferensi : [];
-                                const nextTheory = customJournalQuote.trim()
-                                  ? `${prev.khususKajianTeori || ''}\n\nMerujuk pada penelitian ${customJournalAuthor.trim() || 'terdahulu'} mengenai "${customJournalTitle.trim()}", dijelaskan bahwa: ${customJournalQuote.trim()}`.trim()
-                                  : prev.khususKajianTeori;
-                                return {
-                                  ...prev,
-                                  khususKajianTeori: nextTheory,
-                                  khususReferensi: [apaCitation, ...currentRefs]
-                                };
-                              });
-                            }
-                            setCustomJournalAuthor('');
-                            setCustomJournalTitle('');
-                            setCustomJournalSource('');
-                            setCustomJournalQuote('');
-                            setShowAddJournalForm(false);
-                            if (showToast) {
-                              showToast('Referensi & kutipan jurnal ilmiah berhasil ditambahkan ke laporan!', 'success');
-                            }
-                          }}
-                          className="w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded font-semibold text-[11px] cursor-pointer"
-                        >
-                          + Masukkan ke Bab Kajian & Daftar Pustaka
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Standar Tata Naskah Dinas (Permensos RI Nomor 8 Tahun 2022) */}
-              <div className="p-3 rounded-lg border border-slate-200 bg-white space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="block text-xs font-bold text-slate-900">
-                      Tata Naskah Dinas (Permensos No. 8/2022)
-                    </span>
-                    <span className="block text-[10.5px] text-slate-500 mt-0.5">
-                      Huruf {inputs.fontIsi?.includes('Arial') ? 'Arial' : inputs.fontIsi?.includes('Bookman') ? 'Bookman Old Style' : inputs.fontIsi?.includes('Times') ? 'Times New Roman' : 'Calibri'} {inputs.sizeIsi || '12pt'} · Margin A:{inputs.marginTop || '2cm'} B:{inputs.marginBottom || '2.5cm'} Ki:{inputs.marginLeft || '3cm'} Ka:{inputs.marginRight || '2cm'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('identitas');
-                      setShowTypoEditor(true);
-                    }}
-                    className="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-blue-700 cursor-pointer shrink-0"
-                  >
-                    Atur Margin & Huruf
-                  </button>
-                </div>
-                <select
-                  value={inputs.standarTnd || 'permensos_8_2022'}
-                  onChange={(e) => {
-                    const val = e.target.value as ReportInputs['standarTnd'];
-                    if (val === 'permensos_8_2022') {
-                      setInputs((prev) => ({
-                        ...prev,
-                        standarTnd: 'permensos_8_2022',
-                        fontIsi: 'Arial, sans-serif',
-                        fontJudul: 'Arial, sans-serif',
-                        sizeIsi: '12pt',
-                        sizeJudul: '12pt',
-                        lineHeight: '1.5',
-                        marginTop: '2cm',
-                        marginBottom: '2.5cm',
-                        marginLeft: '3cm',
-                        marginRight: '2cm',
-                        paperSize: 'A4'
-                      }));
-                      if (showToast) {
-                        showToast('Standar Permensos No. 8 Tahun 2022 diterapkan (Arial 12pt, Margin 2 / 2,5 / 3 / 2 cm).', 'success');
-                      }
-                    } else if (val === 'produk_hukum') {
-                      setInputs((prev) => ({
-                        ...prev,
-                        standarTnd: 'produk_hukum',
-                        fontIsi: "'Bookman Old Style', Georgia, serif",
-                        fontJudul: "'Bookman Old Style', Georgia, serif",
-                        sizeIsi: '12pt',
-                        sizeJudul: '12pt',
-                        lineHeight: '1.5',
-                        marginTop: '2cm',
-                        marginBottom: '2.5cm',
-                        marginLeft: '3cm',
-                        marginRight: '2cm',
-                        paperSize: 'A4'
-                      }));
-                      if (showToast) {
-                        showToast('Standar Produk Hukum Kemensos diterapkan (Bookman Old Style 12pt).', 'info');
-                      }
-                    } else if (val === 'klasik_tnr') {
-                      setInputs((prev) => ({
-                        ...prev,
-                        standarTnd: 'klasik_tnr',
-                        fontIsi: "'Times New Roman', Times, serif",
-                        fontJudul: "'Times New Roman', Times, serif",
-                        sizeIsi: '12pt',
-                        sizeJudul: '14pt',
-                        lineHeight: '1.5',
-                        marginTop: '2cm',
-                        marginBottom: '2.5cm',
-                        marginLeft: '3cm',
-                        marginRight: '2cm',
-                        paperSize: 'A4'
-                      }));
-                      if (showToast) {
-                        showToast('Format Klasik Times New Roman 12pt diterapkan.', 'info');
-                      }
-                    } else {
-                      setInputs((prev) => ({ ...prev, standarTnd: 'custom' }));
-                      setActiveTab('identitas');
-                      setShowTypoEditor(true);
-                    }
-                  }}
-                  className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-900 font-medium focus:outline-none focus:border-blue-600 cursor-pointer"
-                >
-                  <option value="permensos_8_2022">
-                    Permensos No. 8 Tahun 2022 — Arial 12pt & Margin Resmi (2 / 2,5 / 3 / 2 cm)
-                  </option>
-                  <option value="produk_hukum">
-                    Permensos No. 8 Tahun 2022 (Produk Hukum) — Bookman Old Style 12pt
-                  </option>
-                  <option value="klasik_tnr">
-                    Format Klasik — Times New Roman 12pt (Margin 2 / 2,5 / 3 / 2 cm)
-                  </option>
-                  <option value="custom">
-                    Kustom — Pilih Sendiri Huruf, Ukuran & Margin Kertas
-                  </option>
-                </select>
-              </div>
-
-              {/* Fitur Tulis Masalah -> AI Buat Laporan Sesuai Masalah & Penyelesaian */}
-              <div className="p-3 rounded-lg border border-blue-200 bg-blue-50/40 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span>Tulis Masalah → AI Buat Laporan</span>
-                  </label>
-                  <span className="text-[10px] font-semibold text-blue-700 bg-blue-100/80 px-1.5 py-0.5 rounded">
-                    Semua RHK 1–6
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-600 leading-snug">
-                  Ketik masalah siswa/kegiatan di bawah, AI otomatis menentukan RHK, solusi intervensi Peksos, Bab A–G, dan Tabel Kegiatan:
-                </p>
-                <textarea
-                  rows={2}
-                  value={quickProblemInput}
-                  onChange={(e) => setQuickProblemInput(e.target.value)}
-                  placeholder="Contoh: Siswa rindu rumah (homesick) dan menangis malam hari di kamar asrama..."
-                  className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
-                />
+            <div className="space-y-3">
+              {/* Top Quick Action Bar + Expand/Collapse All Controls */}
+              <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
-                    disabled={isAiGenerating}
-                    onClick={() => {
-                      const textToUse = quickProblemInput.trim() || inputs.permasalahan;
-                      if (onGenerateFromProblem) {
-                        onGenerateFromProblem(textToUse, true);
-                      }
-                    }}
-                    className="py-2 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    onClick={() => setShowDiagnosisModal(true)}
+                    className="py-2 px-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    {isAiGenerating ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                        <span>Menyusun...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                        <span>AI → Laporan Khusus</span>
-                      </>
-                    )}
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>Diagnosis SKP</span>
                   </button>
-                  <button
-                    type="button"
-                    disabled={isAiGenerating}
-                    onClick={() => {
-                      const textToUse = quickProblemInput.trim() || inputs.permasalahan;
-                      if (onGenerateFromProblem) {
-                        onGenerateFromProblem(textToUse, false);
-                      }
-                    }}
-                    className="py-2 px-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <Wand2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span>AI → Sesuai Mode</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Quick Actions: Diagnosis SKP & Pustaka RHK */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowDiagnosisModal(true)}
-                  className="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span>Diagnosis SKP</span>
-                </button>
-                {onOpenPustakaRhk && (
-                  <button
-                    type="button"
-                    onClick={onOpenPustakaRhk}
-                    className="py-2 px-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <BookMarked className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span>Pustaka RHK</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Kategori RHK & Skenario */}
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Kategori RHK Utama
-                  </label>
-                  <select
-                    value={inputs.rhk}
-                    onChange={handleRhkChange}
-                    className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-600 cursor-pointer"
-                  >
-                    <option value="1">RHK 1 — Bimbingan & Pengajaran Siswa</option>
-                    <option value="2">RHK 2 — Kemandirian Peserta Didik</option>
-                    <option value="3">RHK 3 — Bimbingan Aspek Kehidupan</option>
-                    <option value="4">RHK 4 — Bimbingan Spiritual & Emosional</option>
-                    <option value="5">RHK 5 — Pendampingan Siswa ABK</option>
-                    <option value="6">RHK 6 — Penugasan Direktur / Pimpinan</option>
-                    <option value="custom">Custom RHK (Input Manual)</option>
-                  </select>
-                </div>
-
-                {inputs.rhk === 'custom' && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Judul Custom RHK
-                    </label>
-                    <input
-                      type="text"
-                      value={inputs.customTitle}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setInputs((prev) => ({
-                          ...prev,
-                          customTitle: val,
-                          judul: val.trim().toUpperCase() || 'BIMBINGAN KHUSUS / CUSTOM'
-                        }));
-                      }}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-blue-600"
-                      placeholder="Contoh: Bimbingan Karakter & Etika Harian"
-                    />
-                  </div>
-                )}
-
-                {inputs.rhk !== 'custom' && RHK_DATA[inputs.rhk] && (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-slate-700">
-                        Skenario Kasus RHK {inputs.rhk}
-                      </label>
-                      <span className="text-[10.5px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded tabular-nums">
-                        {RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Opsi · 1.002 Persoalan
-                      </span>
-                    </div>
-                    <input
-                      type="text"
-                      value={scenarioSearchQuery}
-                      onChange={(e) => setScenarioSearchQuery(e.target.value)}
-                      placeholder={`Cari dari ${RHK_DATA[inputs.rhk]?.scenarios?.length || 167} variabel persoalan RHK ${inputs.rhk}...`}
-                      className="w-full text-[11px] px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-slate-800 focus:outline-none focus:border-blue-600 focus:bg-white"
-                    />
-                    <select
-                      value={inputs.skenario}
-                      onChange={handleScenarioChange}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                  {onOpenPustakaRhk && (
+                    <button
+                      type="button"
+                      onClick={onOpenPustakaRhk}
+                      className="py-2 px-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <option value="">
-                        — Pilih Variabel Persoalan RHK {inputs.rhk} ({RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Kasus Teori Peksos & Lintas Ilmu) —
-                      </option>
-                      {RHK_DATA[inputs.rhk].scenarios.map((sc, i) => {
-                        if (
-                          scenarioSearchQuery.trim() &&
-                          !`${sc.label} ${sc.p} ${sc.s}`
-                            .toLowerCase()
-                            .includes(scenarioSearchQuery.trim().toLowerCase())
-                        ) {
-                          return null;
-                        }
-                        return (
-                          <option key={i} value={i}>
-                            {sc.label}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-slate-800">
-                      ⭐ Template RHK (125 Variasi Masalah + Solusi & Mekanisme)
-                    </label>
-                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">
-                      125 TEMPLATE RHK
-                    </span>
-                  </div>
-                  <select
-                    value={inputs.dailyPreset}
-                    onChange={handleDailyPresetChange}
-                    className="w-full text-xs p-2.5 border border-amber-300 rounded-lg bg-amber-50/60 text-slate-900 font-medium focus:outline-none focus:border-blue-600 cursor-pointer"
-                  >
-                    <option value="">— Pilih Template RHK (125 Variasi: Bangun Tidur, Sholat, Makan, Minggat/Bolos, Merokok & Asrama) —</option>
-                    <optgroup label="⏰ [TEMPLATE RHK] Variasi Permasalahan Bangun Tidur (22 Variasi + Mekanisme)">
-                      {Object.entries(DAILY_PRESETS)
-                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'bangun_tidur')
-                        .map(([key, p]) => (
-                          <option key={key} value={key}>
-                            {p.label || p.judul}
-                          </option>
-                        ))}
-                    </optgroup>
-                    <optgroup label="🕌 [TEMPLATE RHK] Variasi Permasalahan Sholat & Ibadah (22 Variasi + Mekanisme)">
-                      {Object.entries(DAILY_PRESETS)
-                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'sholat')
-                        .map(([key, p]) => (
-                          <option key={key} value={key}>
-                            {p.label || p.judul}
-                          </option>
-                        ))}
-                    </optgroup>
-                    <optgroup label="🍽️ [TEMPLATE RHK] Variasi Permasalahan Makan & Gizi (22 Variasi + Mekanisme)">
-                      {Object.entries(DAILY_PRESETS)
-                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'makan')
-                        .map(([key, p]) => (
-                          <option key={key} value={key}>
-                            {p.label || p.judul}
-                          </option>
-                        ))}
-                    </optgroup>
-                    <optgroup label="🏃 [TEMPLATE RHK] Variasi Minggat / Bolos Keluar Asrama & Sekolah (22 Variasi + Mekanisme)">
-                      {Object.entries(DAILY_PRESETS)
-                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'minggat_bolos')
-                        .map(([key, p]) => (
-                          <option key={key} value={key}>
-                            {p.label || p.judul}
-                          </option>
-                        ))}
-                    </optgroup>
-                    <optgroup label="🚭 [TEMPLATE RHK] Variasi Permasalahan Merokok, Vape & KTR (22 Variasi + Mekanisme)">
-                      {Object.entries(DAILY_PRESETS)
-                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'merokok')
-                        .map(([key, p]) => (
-                          <option key={key} value={key}>
-                            {p.label || p.judul}
-                          </option>
-                        ))}
-                    </optgroup>
-                    <optgroup label="🏠 [TEMPLATE RHK] Variasi Permasalahan Asrama Lainnya: Kebersihan, Konflik, Homesick & Atribut (15 Variasi + Mekanisme)">
-                      {Object.entries(DAILY_PRESETS)
-                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'asrama_lainnya')
-                        .map(([key, p]) => (
-                          <option key={key} value={key}>
-                            {p.label || p.judul}
-                          </option>
-                        ))}
-                    </optgroup>
-                    <optgroup label="Kasus Sering Terjadi Lainnya (Otomatis Tentukan RHK)">
-                      <option value="tidak_mau_makan">Kasus: Tidak Mau Makan / Mogok Makan di Asrama (→ RHK 2)</option>
-                      <option value="tidak_mau_sekolah">Kasus: Tidak Mau Sekolah / Mogok Masuk Kelas (→ RHK 1)</option>
-                      <option value="baju_hilang">Kasus: Baju Hilang / Pakaian Tertukar di Jemuran (→ RHK 2)</option>
-                      <option value="atribut_tidak_lengkap">Kasus: Atribut Sekolah Tidak Lengkap (Topi/Dasi/Sabuk) (→ RHK 1)</option>
-                      <option value="tidak_mau_upacara">Kasus: Tidak Mau Upacara / Sembunyi di Kamar (→ RHK 1)</option>
-                    </optgroup>
-                    <optgroup label="Kegiatan Rutin & Pembinaan">
-                      <option value="upacara">Upacara Bendera Hari Senin (→ RHK 1)</option>
-                      <option value="upacara_phbn">Upacara Hari Besar Nasional / PHBN (→ RHK 1)</option>
-                      <option value="upacara_petugas">Pelatihan Petugas Upacara Siswa (→ RHK 1)</option>
-                      <option value="kunjungan_ortu">Kunjungan Orang Tua & Konsultasi (→ RHK 3)</option>
-                      <option value="kesehatan_anak">Pemantauan Kesehatan & UKS Siswa (→ RHK 2)</option>
-                      <option value="konsultasi_perkembangan">Penyelarasan Pola Asuh Keluarga (→ RHK 3)</option>
-                      <option value="shalat">Shalat Berjamaah & Pembinaan Ibadah (→ RHK 3)</option>
-                      <option value="mengaji">Bimbingan Mengaji / Al-Qur'an (→ RHK 3)</option>
-                      <option value="cuci">Mencuci & Merawat Pakaian Mandiri (→ RHK 2)</option>
-                      <option value="kamar">Membersihkan & Merapikan Kamar Asrama (→ RHK 2)</option>
-                      <option value="belajar">Pendampingan Belajar Mandiri / PR (→ RHK 1)</option>
-                      <option value="keseharian">Rutinitas Keseharian & Bangun Pagi (→ RHK 2)</option>
-                      <option value="hygiene">Perawatan Diri & Kebersihan / PHBS (→ RHK 2)</option>
-                      <option value="sosialisasi">Sosialisasi & Etika Interaksi Asrama (→ RHK 3)</option>
-                    </optgroup>
-                  </select>
-
-                  {inputs.dailyPreset && DAILY_PRESETS[inputs.dailyPreset]?.isTemplateRhk && (
-                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5 text-[11px]">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-amber-950">
-                          {DAILY_PRESETS[inputs.dailyPreset].label}
-                        </span>
-                        <span className="text-[10px] font-bold bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded shrink-0">
-                          RHK {DAILY_PRESETS[inputs.dailyPreset].targetRhk}
-                        </span>
-                      </div>
-                      {DAILY_PRESETS[inputs.dailyPreset].mekanisme && (
-                        <div className="space-y-1 pt-1 border-t border-amber-200/80">
-                          <span className="font-bold text-slate-800 block text-[10.5px]">
-                            ⚙️ Mekanisme yang Dilakukan (5 Tahap Intervensi Peksos):
-                          </span>
-                          <ul className="space-y-0.5 text-slate-700 leading-snug">
-                            {DAILY_PRESETS[inputs.dailyPreset].mekanisme!.map((m, idx) => (
-                              <li key={idx} className="text-[10.5px]">
-                                {m}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+                      <BookMarked className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <span>Pustaka RHK</span>
+                    </button>
                   )}
                 </div>
 
-                {customTemplates.length > 0 && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Template Kustom Tersimpan ({customTemplates.length})
-                    </label>
-                    <select
-                      defaultValue=""
-                      onChange={(e) => {
-                        const found = customTemplates.find((t) => t.id === e.target.value);
-                        if (found) {
-                          setInputs((prev) => ({
-                            ...prev,
-                            rhk: found.targetRhk || '1',
-                            judul: RHK_DATA[found.targetRhk]?.judul || found.judul || 'TEMPLATE RHK KUSTOM',
-                            permasalahan: found.permasalahan,
-                            solusi: found.solusi,
-                            skenario: '',
-                            dailyPreset: ''
-                          }));
-                        }
-                      }}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-800 cursor-pointer"
+                <div className="flex items-center justify-between px-1 text-[10.5px] text-slate-500">
+                  <span className="font-semibold text-slate-700">
+                    Navigasi Grup Formulir (Accordion)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setAllFormSections(true)}
+                      className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer"
                     >
-                      <option value="">— Pilih Template Kustom —</option>
-                      {customTemplates.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.judul} (RHK {t.targetRhk || '1'})
-                        </option>
-                      ))}
-                    </select>
+                      Buka Semua
+                    </button>
+                    <span className="text-slate-300">•</span>
+                    <button
+                      type="button"
+                      onClick={() => setAllFormSections(false)}
+                      className="text-slate-600 hover:text-slate-900 font-semibold cursor-pointer"
+                    >
+                      Ringkas Semua
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* =====================================================================
+                  ACCORDION 1: KATEGORI RHK, 125+ TEMPLATE MASALAH ASRAMA & 1.002 SKENARIO
+                 ===================================================================== */}
+              <div className="rounded-xl border border-amber-300/90 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('kategori_masalah')}
+                  aria-expanded={openFormSections.kategori_masalah}
+                  className="w-full px-3 py-2.5 bg-gradient-to-r from-amber-50 via-amber-50/70 to-white hover:from-amber-100/70 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-amber-500 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Kategori RHK & 125+ Masalah Asrama
+                      </span>
+                      <span className="block text-[10px] text-slate-600 truncate">
+                        RHK {inputs.rhk} · 125 Template Asrama + 1.002 Variabel Kasus
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">
+                      RHK {inputs.rhk}
+                    </span>
+                    {openFormSections.kategori_masalah ? (
+                      <ChevronUp className="w-4 h-4 text-slate-600" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-slate-600" />
+                    )}
+                  </div>
+                </button>
+
+                {openFormSections.kategori_masalah && (
+                  <div className="p-3 border-t border-amber-200/70 space-y-3 bg-white">
+                    {/* Pilihan Kategori RHK 1-6 */}
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Kategori RHK Utama
+                      </label>
+                      <select
+                        value={inputs.rhk}
+                        onChange={handleRhkChange}
+                        className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 text-slate-900 font-semibold focus:outline-none focus:border-blue-600 cursor-pointer"
+                      >
+                        <option value="1">RHK 1 — Bimbingan & Pengajaran Siswa</option>
+                        <option value="2">RHK 2 — Kemandirian Peserta Didik</option>
+                        <option value="3">RHK 3 — Bimbingan Aspek Kehidupan</option>
+                        <option value="4">RHK 4 — Bimbingan Spiritual & Emosional</option>
+                        <option value="5">RHK 5 — Pendampingan Siswa ABK</option>
+                        <option value="6">RHK 6 — Penugasan Direktur / Pimpinan</option>
+                        <option value="custom">Custom RHK (Input Manual)</option>
+                      </select>
+                    </div>
+
+                    {inputs.rhk === 'custom' && (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Judul Custom RHK
+                        </label>
+                        <input
+                          type="text"
+                          value={inputs.customTitle}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setInputs((prev) => ({
+                              ...prev,
+                              customTitle: val,
+                              judul: val.trim().toUpperCase() || 'BIMBINGAN KHUSUS / CUSTOM'
+                            }));
+                          }}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-blue-600"
+                          placeholder="Contoh: Bimbingan Karakter & Etika Harian"
+                        />
+                      </div>
+                    )}
+
+                    {/* SUB-ACCORDION KATEGORI MASALAH ASRAMA (125 TEMPLATE RHK + 19 KASUS RUTIN) */}
+                    <div className="p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2">
+                      <div className="flex items-center justify-between gap-1">
+                        <label className="text-xs font-bold text-slate-900">
+                          ⭐ Accordion Kategori Masalah Asrama
+                        </label>
+                        <span className="text-[9.5px] font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded">
+                          125 Template + 19 Rutin
+                        </span>
+                      </div>
+
+                      {/* Pencarian Cepat Masalah Asrama */}
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={templateSearchQuery}
+                          onChange={(e) => setTemplateSearchQuery(e.target.value)}
+                          placeholder="Cari masalah (cth: bangun tidur, sholat, makan, bolos, rokok)..."
+                          className="w-full text-[11px] px-2.5 py-1.5 pr-7 border border-amber-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600"
+                        />
+                        {templateSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setTemplateSearchQuery('')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            title="Bersihkan pencarian"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Hasil Pencarian Cepat bila user mengetik kata kunci */}
+                      {templateSearchQuery.trim() ? (
+                        <div className="max-h-52 overflow-y-auto space-y-1 pr-0.5">
+                          {Object.entries(DAILY_PRESETS)
+                            .filter(([, p]) =>
+                              `${p.label || ''} ${p.judul} ${p.permasalahan} ${p.solusi}`
+                                .toLowerCase()
+                                .includes(templateSearchQuery.trim().toLowerCase())
+                            )
+                            .map(([key, p]) => {
+                              const isSelected = inputs.dailyPreset === key;
+                              return (
+                                <button
+                                  key={key}
+                                  type="button"
+                                  onClick={() => applyDailyPresetKey(key)}
+                                  className={`w-full text-left p-2 rounded-lg border text-[11px] transition-colors cursor-pointer flex items-start justify-between gap-1.5 ${
+                                    isSelected
+                                      ? 'bg-amber-600 text-white border-amber-700 font-semibold'
+                                      : 'bg-white hover:bg-amber-100/60 text-slate-800 border-amber-200'
+                                  }`}
+                                >
+                                  <span className="leading-snug line-clamp-2">
+                                    {p.label || p.judul}
+                                  </span>
+                                  <span
+                                    className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                                      isSelected
+                                        ? 'bg-white text-amber-900'
+                                        : 'bg-amber-100 text-amber-900'
+                                    }`}
+                                  >
+                                    RHK {p.targetRhk}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                        </div>
+                      ) : (
+                        /* Daftar 7 Sub-Accordion Kategori Masalah Asrama */
+                        <div className="space-y-1.5">
+                          {[
+                            {
+                              id: 'bangun_tidur',
+                              title: '⏰ Bangun Tidur & Disiplin Pagi',
+                              badge: '22 Kasus',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'bangun_tidur')
+                            },
+                            {
+                              id: 'sholat',
+                              title: '🕌 Sholat Berjamaah & Ibadah',
+                              badge: '22 Kasus',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'sholat')
+                            },
+                            {
+                              id: 'makan',
+                              title: '🍽️ Makan, Gizi & Ruang Makan',
+                              badge: '22 Kasus',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'makan')
+                            },
+                            {
+                              id: 'minggat_bolos',
+                              title: '🏃 Minggat, Bolos & Keluar Asrama',
+                              badge: '22 Kasus',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'minggat_bolos')
+                            },
+                            {
+                              id: 'merokok',
+                              title: '🚭 Merokok, Vape & Pelanggaran KTR',
+                              badge: '22 Kasus',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'merokok')
+                            },
+                            {
+                              id: 'asrama_lainnya',
+                              title: '🏠 Kebersihan, Konflik, Homesick & UKS',
+                              badge: '15 Kasus',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'asrama_lainnya')
+                            },
+                            {
+                              id: 'rutin_harian',
+                              title: '📋 Kasus Harian & Rutinitas Pembinaan',
+                              badge: '19 Preset',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                !p.isTemplateRhk
+                            }
+                          ].map((cat) => {
+                            const items = Object.entries(DAILY_PRESETS).filter(cat.filterFn);
+                            const isOpenCat = openProblemCat === cat.id;
+                            const hasSelectedInCat = items.some(([k]) => k === inputs.dailyPreset);
+
+                            return (
+                              <div
+                                key={cat.id}
+                                className={`rounded-lg border transition-colors overflow-hidden ${
+                                  hasSelectedInCat
+                                    ? 'border-amber-500 bg-white'
+                                    : 'border-amber-200/90 bg-white/90'
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOpenProblemCat((prev) => (prev === cat.id ? '' : cat.id))
+                                  }
+                                  className="w-full px-2.5 py-2 flex items-center justify-between gap-1.5 text-left hover:bg-amber-50/80 transition-colors cursor-pointer"
+                                >
+                                  <span className="text-[11px] font-bold text-slate-800 truncate">
+                                    {cat.title}
+                                  </span>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {hasSelectedInCat && (
+                                      <span className="w-2 h-2 rounded-full bg-amber-500" />
+                                    )}
+                                    <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 tabular-nums">
+                                      {cat.badge}
+                                    </span>
+                                    {isOpenCat ? (
+                                      <ChevronUp className="w-3.5 h-3.5 text-slate-500" />
+                                    ) : (
+                                      <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                                    )}
+                                  </div>
+                                </button>
+
+                                {isOpenCat && (
+                                  <div className="p-1.5 border-t border-amber-100 bg-amber-50/20 max-h-48 overflow-y-auto space-y-1">
+                                    {items.map(([key, p]) => {
+                                      const isSelected = inputs.dailyPreset === key;
+                                      const shortLabel = (p.label || p.judul).replace(
+                                        /^\[TEMPLATE RHK \d+\]\s*/i,
+                                        ''
+                                      );
+                                      return (
+                                        <button
+                                          key={key}
+                                          type="button"
+                                          onClick={() => applyDailyPresetKey(key)}
+                                          className={`w-full text-left px-2 py-1.5 rounded-md text-[11px] transition-colors cursor-pointer flex items-start justify-between gap-1.5 ${
+                                            isSelected
+                                              ? 'bg-amber-600 text-white font-semibold shadow-2xs'
+                                              : 'bg-white hover:bg-amber-100/70 text-slate-800 border border-slate-200/80'
+                                          }`}
+                                        >
+                                          <span className="leading-snug">{shortLabel}</span>
+                                          <span
+                                            className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                                              isSelected
+                                                ? 'bg-white text-amber-900'
+                                                : 'bg-amber-100 text-amber-900'
+                                            }`}
+                                          >
+                                            RHK {p.targetRhk}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Dropdown Cepat (Tetap Tersedia bagi pengguna yang ingin pilih via Select) */}
+                      <div className="pt-1">
+                        <select
+                          value={inputs.dailyPreset}
+                          onChange={handleDailyPresetChange}
+                          className="w-full text-[11px] p-2 border border-amber-300 rounded-lg bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-600 cursor-pointer"
+                        >
+                          <option value="">
+                            — Atau Pilih Cepat via Dropdown (125 Template RHK & Rutin) —
+                          </option>
+                          <optgroup label="⏰ [TEMPLATE RHK] Variasi Permasalahan Bangun Tidur (22 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'bangun_tidur')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
+                          <optgroup label="🕌 [TEMPLATE RHK] Variasi Permasalahan Sholat & Ibadah (22 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'sholat')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
+                          <optgroup label="🍽️ [TEMPLATE RHK] Variasi Permasalahan Makan & Gizi (22 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'makan')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
+                          <optgroup label="🏃 [TEMPLATE RHK] Variasi Minggat / Bolos Keluar Asrama & Sekolah (22 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'minggat_bolos')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
+                          <optgroup label="🚭 [TEMPLATE RHK] Variasi Permasalahan Merokok, Vape & KTR (22 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'merokok')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
+                          <optgroup label="🏠 [TEMPLATE RHK] Variasi Permasalahan Asrama Lainnya (15 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'asrama_lainnya')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
+                          <optgroup label="Kasus Sering Terjadi & Rutinitas Pembinaan (19 Preset)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => !p.isTemplateRhk)
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul} (→ RHK {p.targetRhk})
+                                </option>
+                              ))}
+                          </optgroup>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Skenario Kasus 1.002 Variabel Persoalan per RHK */}
+                    {inputs.rhk !== 'custom' && RHK_DATA[inputs.rhk] && (
+                      <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-semibold text-slate-800">
+                            📚 Bank Skenario RHK {inputs.rhk}
+                          </label>
+                          <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded tabular-nums">
+                            {RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Kasus · 1.002 Total
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          value={scenarioSearchQuery}
+                          onChange={(e) => setScenarioSearchQuery(e.target.value)}
+                          placeholder={`Cari dari ${RHK_DATA[inputs.rhk]?.scenarios?.length || 167} variabel persoalan RHK ${inputs.rhk}...`}
+                          className="w-full text-[11px] px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600"
+                        />
+                        <select
+                          value={inputs.skenario}
+                          onChange={handleScenarioChange}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                        >
+                          <option value="">
+                            — Pilih Variabel Persoalan RHK {inputs.rhk} ({RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Kasus Teori Peksos) —
+                          </option>
+                          {RHK_DATA[inputs.rhk].scenarios.map((sc, i) => {
+                            if (
+                              scenarioSearchQuery.trim() &&
+                              !`${sc.label} ${sc.p} ${sc.s}`
+                                .toLowerCase()
+                                .includes(scenarioSearchQuery.trim().toLowerCase())
+                            ) {
+                              return null;
+                            }
+                            return (
+                              <option key={i} value={i}>
+                                {sc.label}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    )}
+
+                    {customTemplates.length > 0 && (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Template Kustom Tersimpan ({customTemplates.length})
+                        </label>
+                        <select
+                          defaultValue=""
+                          onChange={(e) => {
+                            const found = customTemplates.find((t) => t.id === e.target.value);
+                            if (found) {
+                              setInputs((prev) => ({
+                                ...prev,
+                                rhk: found.targetRhk || '1',
+                                judul:
+                                  RHK_DATA[found.targetRhk]?.judul ||
+                                  found.judul ||
+                                  'TEMPLATE RHK KUSTOM',
+                                permasalahan: found.permasalahan,
+                                solusi: found.solusi,
+                                skenario: '',
+                                dailyPreset: ''
+                              }));
+                            }
+                          }}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-800 cursor-pointer"
+                        >
+                          <option value="">— Pilih Template Kustom —</option>
+                          {customTemplates.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.judul} (RHK {t.targetRhk || '1'})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
 
-              {/* Core Inputs: Judul, Permasalahan, Solusi */}
-              <div className="pt-3 border-t border-slate-200 space-y-3">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Judul Laporan (Sesuai Judul Resmi RHK)
-                    </label>
-                    {inputs.rhk !== 'custom' && (
-                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                        Terkunci Sesuai RHK {inputs.rhk}
+              {/* =====================================================================
+                  ACCORDION 2: EDITOR UTAMA LAPORAN (JUDUL RHK, PERMASALAHAN, SOLUSI & MEKANISME)
+                 ===================================================================== */}
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('editor_laporan')}
+                  aria-expanded={openFormSections.editor_laporan}
+                  className="w-full px-3 py-2.5 bg-slate-50/90 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-blue-600 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      2
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Detail Masalah, Solusi & Mekanisme Peksos
                       </span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        Judul Resmi RHK {inputs.rhk} · Narasi Masalah & Intervensi
+                      </span>
+                    </div>
+                  </div>
+                  {openFormSections.editor_laporan ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </button>
+
+                {openFormSections.editor_laporan && (
+                  <div className="p-3 border-t border-slate-200 space-y-3 bg-white">
+                    {inputs.dailyPreset && DAILY_PRESETS[inputs.dailyPreset]?.isTemplateRhk && (
+                      <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-bold text-amber-950 leading-snug">
+                            {DAILY_PRESETS[inputs.dailyPreset].label}
+                          </span>
+                          <span className="text-[10px] font-bold bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded shrink-0">
+                            RHK {DAILY_PRESETS[inputs.dailyPreset].targetRhk}
+                          </span>
+                        </div>
+                        {DAILY_PRESETS[inputs.dailyPreset].mekanisme && (
+                          <div className="space-y-1 pt-1 border-t border-amber-200/80">
+                            <span className="font-bold text-slate-800 block text-[10.5px]">
+                              ⚙️ Mekanisme yang Dilakukan (5 Tahap Intervensi Peksos):
+                            </span>
+                            <ul className="space-y-0.5 text-slate-700 leading-snug">
+                              {DAILY_PRESETS[inputs.dailyPreset].mekanisme!.map((m, idx) => (
+                                <li key={idx} className="text-[10.5px]">
+                                  {m}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-xs font-semibold text-slate-700">
+                          Judul Laporan (Sesuai Judul Resmi RHK)
+                        </label>
+                        {inputs.rhk !== 'custom' && (
+                          <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                            Terkunci Sesuai RHK {inputs.rhk}
+                          </span>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={
+                          inputs.rhk !== 'custom' && RHK_DATA[inputs.rhk]
+                            ? RHK_DATA[inputs.rhk].judul
+                            : inputs.judul
+                        }
+                        readOnly={inputs.rhk !== 'custom'}
+                        onChange={(e) => {
+                          if (inputs.rhk === 'custom') {
+                            setInputs((prev) => ({ ...prev, judul: e.target.value }));
+                          }
+                        }}
+                        className={`w-full text-xs p-2.5 border border-slate-200 rounded-lg font-semibold focus:outline-none ${
+                          inputs.rhk !== 'custom'
+                            ? 'bg-slate-100 text-slate-800 cursor-not-allowed'
+                            : 'bg-white text-slate-900 focus:border-blue-600'
+                        }`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-semibold text-slate-700">
+                          Permasalahan / Dinamika Lapangan
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShowDiagnosisModal(true)}
+                          className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                        >
+                          Analisis Masalah →
+                        </button>
+                      </div>
+                      <textarea
+                        rows={3}
+                        value={inputs.permasalahan}
+                        onChange={(e) =>
+                          setInputs((prev) => ({ ...prev, permasalahan: e.target.value }))
+                        }
+                        className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Solusi / Intervensi Pekerjaan Sosial
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={inputs.solusi}
+                        onChange={(e) =>
+                          setInputs((prev) => ({ ...prev, solusi: e.target.value }))
+                        }
+                        className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* =====================================================================
+                  ACCORDION 3: TULIS MASALAH -> AI BUAT LAPORAN OTOMATIS
+                 ===================================================================== */}
+              <div className="rounded-xl border border-blue-200 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('ai_cepat')}
+                  aria-expanded={openFormSections.ai_cepat}
+                  className="w-full px-3 py-2.5 bg-blue-50/50 hover:bg-blue-50 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-indigo-600 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      3
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Tulis Masalah Bebas → AI Susun Laporan
+                      </span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        Deteksi otomatis RHK 1–6, Bab A–G & Tabel Kegiatan
+                      </span>
+                    </div>
+                  </div>
+                  {openFormSections.ai_cepat ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </button>
+
+                {openFormSections.ai_cepat && (
+                  <div className="p-3 border-t border-blue-200/70 bg-blue-50/20 space-y-2.5">
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      Ketik masalah siswa/kegiatan di bawah, AI otomatis menentukan RHK, solusi intervensi Peksos, Bab A–G, dan Tabel Kegiatan:
+                    </p>
+                    <textarea
+                      rows={2}
+                      value={quickProblemInput}
+                      onChange={(e) => setQuickProblemInput(e.target.value)}
+                      placeholder="Contoh: Siswa rindu rumah (homesick) dan menangis malam hari di kamar asrama..."
+                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
+                    />
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isAiGenerating}
+                        onClick={() => {
+                          const textToUse = quickProblemInput.trim() || inputs.permasalahan;
+                          if (onGenerateFromProblem) {
+                            onGenerateFromProblem(textToUse, true);
+                          }
+                        }}
+                        className="py-2 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {isAiGenerating ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                            <span>Menyusun...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                            <span>AI → Laporan Khusus</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isAiGenerating}
+                        onClick={() => {
+                          const textToUse = quickProblemInput.trim() || inputs.permasalahan;
+                          if (onGenerateFromProblem) {
+                            onGenerateFromProblem(textToUse, false);
+                          }
+                        }}
+                        className="py-2 px-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Wand2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <span>AI → Sesuai Mode</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* =====================================================================
+                  ACCORDION 4: COVER PUSDIKLATBANGPROF, JURNAL ILMIAH & TATA NASKAH DINAS
+                 ===================================================================== */}
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('cover_jurnal_tnd')}
+                  aria-expanded={openFormSections.cover_jurnal_tnd}
+                  className="w-full px-3 py-2.5 bg-slate-50/90 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-slate-700 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      4
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Cover, Jurnal Ilmiah & Tata Naskah Dinas
+                      </span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        Cover {inputs.tampilkanCoverPenelitian !== false ? 'ON' : 'OFF'} · Jurnal{' '}
+                        {inputs.aktifFiturJurnalIlmiah !== false ? 'ON' : 'OFF'} · Permensos 8/2022
+                      </span>
+                    </div>
+                  </div>
+                  {openFormSections.cover_jurnal_tnd ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </button>
+
+                {openFormSections.cover_jurnal_tnd && (
+                  <div className="p-3 border-t border-slate-200 space-y-3 bg-white">
+                    {/* Switch Tombol Laporan Khusus + Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2) */}
+                    <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/80 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="block text-xs font-bold text-slate-900">
+                            Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2)
+                          </span>
+                          <span className="block text-[10.5px] text-slate-500 leading-tight mt-0.5">
+                            Hal. 1 Cover PUSDIKLATBANGPROF · Hal. 2 Daftar Isi Justify
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={inputs.tampilkanCoverPenelitian !== false}
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              tampilkanCoverPenelitian:
+                                prev.tampilkanCoverPenelitian === false ? true : false
+                            }))
+                          }
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none ${
+                            inputs.tampilkanCoverPenelitian !== false
+                              ? 'bg-blue-600'
+                              : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
+                              inputs.tampilkanCoverPenelitian !== false
+                                ? 'translate-x-5'
+                                : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {inputs.tampilkanCoverPenelitian !== false && (
+                        <div className="grid grid-cols-1 gap-1.5 pt-1 border-t border-slate-200/80">
+                          <label className="text-[10.5px] font-semibold text-slate-700">
+                            Pilihan Gaya Cover Penelitian (Halaman 1):
+                          </label>
+                          <select
+                            value={inputs.gayaCoverPenelitian || 'penelitian_resmi'}
+                            onChange={(e) =>
+                              setInputs((prev) => ({
+                                ...prev,
+                                gayaCoverPenelitian: e.target
+                                  .value as ReportInputs['gayaCoverPenelitian']
+                              }))
+                            }
+                            className="w-full text-[11px] p-1.5 border border-slate-200 rounded-md bg-white text-slate-900 font-semibold cursor-pointer"
+                          >
+                            <option value="penelitian_resmi">
+                              Cover Penelitian & Kajian Ilmiah Resmi (Standar Kemensos RI)
+                            </option>
+                            <option value="akademis_modern">
+                              Cover Karya Tulis Ilmiah & Jurnal Terapan (Akademis Modern)
+                            </option>
+                            <option value="kedinasan_klasik">
+                              Cover Naskah Dinas Bingkai Ganda (Klasik Formal)
+                            </option>
+                          </select>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-200/80">
+                        <span className="text-slate-600 font-medium">
+                          Format Bab:{' '}
+                          <strong
+                            className={
+                              inputs.modeLaporanKhusus ? 'text-blue-700' : 'text-slate-800'
+                            }
+                          >
+                            {inputs.modeLaporanKhusus
+                              ? 'BAB A–G + TABEL KEGIATAN'
+                              : 'BAB STANDAR (A–F)'}
+                          </strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              modeLaporanKhusus: !prev.modeLaporanKhusus
+                            }))
+                          }
+                          className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer"
+                        >
+                          {inputs.modeLaporanKhusus
+                            ? 'Ubah ke Bab A–F →'
+                            : 'Ubah ke Bab A–G + Tabel →'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* FITUR TAMBAHAN: JURNAL ILMIAH & KAJIAN LITERATUR PEKERJAAN SOSIAL */}
+                    <div className="p-2.5 rounded-lg border border-indigo-200 bg-indigo-50/40 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <div>
+                            <span className="block text-xs font-bold text-slate-900">
+                              Fitur Jurnal Ilmiah & Kajian Literatur
+                            </span>
+                            <span className="block text-[10.5px] text-slate-500 leading-tight">
+                              Abstrak, Kata Kunci, Tinjauan Pustaka & Sitasi APA
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={inputs.aktifFiturJurnalIlmiah !== false}
+                          onClick={() => {
+                            const nextVal =
+                              inputs.aktifFiturJurnalIlmiah === false ? true : false;
+                            setInputs((prev) => ({
+                              ...prev,
+                              aktifFiturJurnalIlmiah: nextVal
+                            }));
+                            if (showToast) {
+                              showToast(
+                                nextVal
+                                  ? 'Fitur Jurnal Ilmiah & Kajian Literatur diaktifkan!'
+                                  : 'Fitur Jurnal Ilmiah dinonaktifkan.',
+                                nextVal ? 'success' : 'info'
+                              );
+                            }
+                          }}
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none ${
+                            inputs.aktifFiturJurnalIlmiah !== false
+                              ? 'bg-indigo-600'
+                              : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
+                              inputs.aktifFiturJurnalIlmiah !== false
+                                ? 'translate-x-5'
+                                : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {inputs.aktifFiturJurnalIlmiah !== false && (
+                        <div className="space-y-2 pt-1.5 border-t border-indigo-200/70">
+                          <div>
+                            <label className="block text-[10.5px] font-semibold text-slate-700 mb-1">
+                              Pilih Preset Kutipan Jurnal Ilmiah & Teori Peksos:
+                            </label>
+                            <select
+                              defaultValue=""
+                              onChange={(e) => {
+                                const preset = SCIENTIFIC_JOURNAL_PRESETS.find(
+                                  (p) => p.id === e.target.value
+                                );
+                                if (!preset) return;
+                                if (setOutputs) {
+                                  setOutputs((prev) => {
+                                    const currentRefs = Array.isArray(prev.khususReferensi)
+                                      ? prev.khususReferensi
+                                      : [];
+                                    const updatedRefs = currentRefs.includes(preset.sitasiApa)
+                                      ? currentRefs
+                                      : [preset.sitasiApa, ...currentRefs];
+                                    return {
+                                      ...prev,
+                                      khususKajianTeori: `${preset.kutipanTeori}\n\n${
+                                        prev.khususKajianTeori || ''
+                                      }`.trim(),
+                                      khususReferensi: updatedRefs
+                                    };
+                                  });
+                                }
+                                if (showToast) {
+                                  showToast(
+                                    `Jurnal "${preset.penulisTahun}" ditambahkan ke Kajian Teori & Daftar Pustaka!`,
+                                    'success'
+                                  );
+                                }
+                                e.target.value = '';
+                              }}
+                              className="w-full text-[11px] p-1.5 border border-indigo-200 rounded-md bg-white text-slate-900 font-medium cursor-pointer"
+                            >
+                              <option value="">
+                                — + Sisipkan Kutipan Jurnal Ilmiah Sesuai RHK —
+                              </option>
+                              {SCIENTIFIC_JOURNAL_PRESETS.map((jp) => (
+                                <option key={jp.id} value={jp.id}>
+                                  {jp.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const scholarly = generateContextualReferences(
+                                  inputs.rhk || '1',
+                                  inputs.permasalahan || '',
+                                  inputs.solusi || '',
+                                  inputs.kopUnitKerja
+                                );
+                                if (setOutputs) {
+                                  setOutputs((prev) => ({
+                                    ...prev,
+                                    khususAbstrak: scholarly.abstrak,
+                                    khususKataKunci: scholarly.kataKunci,
+                                    khususKajianTeori: scholarly.kajianTeori,
+                                    khususReferensi: scholarly.referensi
+                                  }));
+                                }
+                                if (showToast) {
+                                  showToast(
+                                    'Kajian Jurnal Ilmiah, Abstrak & Daftar Pustaka berhasil diperbarui sesuai masalah!',
+                                    'success'
+                                  );
+                                }
+                              }}
+                              className="flex-1 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <Sparkles className="w-3 h-3 shrink-0" />
+                              <span>Susun Kajian Jurnal Otomatis</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowAddJournalForm(!showAddJournalForm)}
+                              className="py-1.5 px-2.5 bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 rounded-md font-semibold text-[11px] flex items-center gap-1 cursor-pointer shrink-0"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>Tambah Jurnal</span>
+                            </button>
+                          </div>
+
+                          {showAddJournalForm && (
+                            <div className="p-2.5 rounded-md bg-white border border-indigo-200 space-y-2">
+                              <span className="block text-[10.5px] font-bold text-indigo-950">
+                                Tambah Referensi & Kutipan Jurnal Ilmiah Baru
+                              </span>
+                              <input
+                                type="text"
+                                value={customJournalAuthor}
+                                onChange={(e) => setCustomJournalAuthor(e.target.value)}
+                                placeholder="Penulis & Tahun (cth: Suharto, E., 2024)"
+                                className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
+                              />
+                              <input
+                                type="text"
+                                value={customJournalTitle}
+                                onChange={(e) => setCustomJournalTitle(e.target.value)}
+                                placeholder="Judul Artikel Jurnal / Penelitian Ilmiah"
+                                className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
+                              />
+                              <input
+                                type="text"
+                                value={customJournalSource}
+                                onChange={(e) => setCustomJournalSource(e.target.value)}
+                                placeholder="Nama Jurnal, Vol(No), Hal (cth: Sosio Konsepsia, 14(2))"
+                                className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
+                              />
+                              <textarea
+                                rows={2}
+                                value={customJournalQuote}
+                                onChange={(e) => setCustomJournalQuote(e.target.value)}
+                                placeholder="Ringkasan temuan / kutipan teori jurnal..."
+                                className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (
+                                    !customJournalAuthor.trim() &&
+                                    !customJournalTitle.trim()
+                                  ) {
+                                    if (showToast)
+                                      showToast(
+                                        'Isi minimal Penulis/Tahun dan Judul Jurnal.',
+                                        'error'
+                                      );
+                                    return;
+                                  }
+                                  const apaCitation = `${
+                                    customJournalAuthor.trim() || 'Penulis. (2025)'
+                                  }. ${
+                                    customJournalTitle.trim() ||
+                                    'Judul kajian ilmiah pekerjaan sosial'
+                                  }. ${
+                                    customJournalSource.trim() ||
+                                    'Jurnal Kesejahteraan Sosial Kemensos RI'
+                                  }.`;
+                                  if (setOutputs) {
+                                    setOutputs((prev) => {
+                                      const currentRefs = Array.isArray(prev.khususReferensi)
+                                        ? prev.khususReferensi
+                                        : [];
+                                      const nextTheory = customJournalQuote.trim()
+                                        ? `${
+                                            prev.khususKajianTeori || ''
+                                          }\n\nMerujuk pada penelitian ${
+                                            customJournalAuthor.trim() || 'terdahulu'
+                                          } mengenai "${customJournalTitle.trim()}", dijelaskan bahwa: ${customJournalQuote.trim()}`.trim()
+                                        : prev.khususKajianTeori;
+                                      return {
+                                        ...prev,
+                                        khususKajianTeori: nextTheory,
+                                        khususReferensi: [apaCitation, ...currentRefs]
+                                      };
+                                    });
+                                  }
+                                  setCustomJournalAuthor('');
+                                  setCustomJournalTitle('');
+                                  setCustomJournalSource('');
+                                  setCustomJournalQuote('');
+                                  setShowAddJournalForm(false);
+                                  if (showToast) {
+                                    showToast(
+                                      'Referensi & kutipan jurnal ilmiah berhasil ditambahkan ke laporan!',
+                                      'success'
+                                    );
+                                  }
+                                }}
+                                className="w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded font-semibold text-[11px] cursor-pointer"
+                              >
+                                + Masukkan ke Bab Kajian & Daftar Pustaka
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Standar Tata Naskah Dinas (Permensos RI Nomor 8 Tahun 2022) */}
+                    <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="block text-xs font-bold text-slate-900">
+                            Tata Naskah Dinas (Permensos No. 8/2022)
+                          </span>
+                          <span className="block text-[10.5px] text-slate-500 mt-0.5">
+                            Huruf{' '}
+                            {inputs.fontIsi?.includes('Arial')
+                              ? 'Arial'
+                              : inputs.fontIsi?.includes('Bookman')
+                              ? 'Bookman Old Style'
+                              : inputs.fontIsi?.includes('Times')
+                              ? 'Times New Roman'
+                              : 'Calibri'}{' '}
+                            {inputs.sizeIsi || '12pt'} · Margin A:{inputs.marginTop || '2cm'} B:
+                            {inputs.marginBottom || '2.5cm'} Ki:{inputs.marginLeft || '3cm'} Ka:
+                            {inputs.marginRight || '2cm'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveTab('identitas');
+                            setShowTypoEditor(true);
+                            setOpenFormSections((prev) => ({ ...prev, id_ttd_margin: true }));
+                          }}
+                          className="px-2 py-1 rounded border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-blue-700 cursor-pointer shrink-0"
+                        >
+                          Atur Margin
+                        </button>
+                      </div>
+                      <select
+                        value={inputs.standarTnd || 'permensos_8_2022'}
+                        onChange={(e) => {
+                          const val = e.target.value as ReportInputs['standarTnd'];
+                          if (val === 'permensos_8_2022') {
+                            setInputs((prev) => ({
+                              ...prev,
+                              standarTnd: 'permensos_8_2022',
+                              fontIsi: 'Arial, sans-serif',
+                              fontJudul: 'Arial, sans-serif',
+                              sizeIsi: '12pt',
+                              sizeJudul: '12pt',
+                              lineHeight: '1.5',
+                              marginTop: '2cm',
+                              marginBottom: '2.5cm',
+                              marginLeft: '3cm',
+                              marginRight: '2cm',
+                              paperSize: 'A4'
+                            }));
+                            if (showToast) {
+                              showToast(
+                                'Standar Permensos No. 8 Tahun 2022 diterapkan (Arial 12pt, Margin 2 / 2,5 / 3 / 2 cm).',
+                                'success'
+                              );
+                            }
+                          } else if (val === 'produk_hukum') {
+                            setInputs((prev) => ({
+                              ...prev,
+                              standarTnd: 'produk_hukum',
+                              fontIsi: "'Bookman Old Style', Georgia, serif",
+                              fontJudul: "'Bookman Old Style', Georgia, serif",
+                              sizeIsi: '12pt',
+                              sizeJudul: '12pt',
+                              lineHeight: '1.5',
+                              marginTop: '2cm',
+                              marginBottom: '2.5cm',
+                              marginLeft: '3cm',
+                              marginRight: '2cm',
+                              paperSize: 'A4'
+                            }));
+                            if (showToast) {
+                              showToast(
+                                'Standar Produk Hukum Kemensos diterapkan (Bookman Old Style 12pt).',
+                                'info'
+                              );
+                            }
+                          } else if (val === 'klasik_tnr') {
+                            setInputs((prev) => ({
+                              ...prev,
+                              standarTnd: 'klasik_tnr',
+                              fontIsi: "'Times New Roman', Times, serif",
+                              fontJudul: "'Times New Roman', Times, serif",
+                              sizeIsi: '12pt',
+                              sizeJudul: '14pt',
+                              lineHeight: '1.5',
+                              marginTop: '2cm',
+                              marginBottom: '2.5cm',
+                              marginLeft: '3cm',
+                              marginRight: '2cm',
+                              paperSize: 'A4'
+                            }));
+                            if (showToast) {
+                              showToast(
+                                'Format Klasik Times New Roman 12pt diterapkan.',
+                                'info'
+                              );
+                            }
+                          } else {
+                            setInputs((prev) => ({ ...prev, standarTnd: 'custom' }));
+                            setActiveTab('identitas');
+                            setShowTypoEditor(true);
+                            setOpenFormSections((prev) => ({ ...prev, id_ttd_margin: true }));
+                          }
+                        }}
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-600 cursor-pointer"
+                      >
+                        <option value="permensos_8_2022">
+                          Permensos No. 8 Tahun 2022 — Arial 12pt & Margin Resmi (2 / 2,5 / 3 / 2 cm)
+                        </option>
+                        <option value="produk_hukum">
+                          Permensos No. 8 Tahun 2022 (Produk Hukum) — Bookman Old Style 12pt
+                        </option>
+                        <option value="klasik_tnr">
+                          Format Klasik — Times New Roman 12pt (Margin 2 / 2,5 / 3 / 2 cm)
+                        </option>
+                        <option value="custom">
+                          Kustom — Pilih Sendiri Huruf, Ukuran & Margin Kertas
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* =====================================================================
+                  ACCORDION 5: NOMOR SURAT OTOMATIS (+1), AUTO-SIMPAN JSON & VARIABEL KHUSUS
+                 ===================================================================== */}
+              <div className="rounded-xl border border-emerald-200 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('nomor_json_fitur')}
+                  aria-expanded={openFormSections.nomor_json_fitur}
+                  className="w-full px-3 py-2.5 bg-emerald-50/60 hover:bg-emerald-50 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-emerald-600 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      5
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Nomor Surat (+1), Auto-JSON & Fitur Khusus
+                      </span>
+                      <span className="block text-[10px] text-emerald-800 font-mono truncate">
+                        {inputs.nomorSurat || 'B-104/SRT.31/PLM/07/2026'} · {archives.length} JSON
+                      </span>
+                    </div>
+                  </div>
+                  {openFormSections.nomor_json_fitur ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </button>
+
+                {openFormSections.nomor_json_fitur && (
+                  <div className="p-3 border-t border-emerald-200/70 space-y-3 bg-white">
+                    <div className="p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/60 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="block text-[11px] font-bold text-emerald-950">
+                            Nomor Surat & Auto-Simpan JSON Aktif
+                          </span>
+                          <span className="block text-[10px] text-emerald-800 font-mono mt-0.5">
+                            No. Saat Ini: {inputs.nomorSurat || 'B-104/SRT.31/PLM/07/2026'} (+1 tiap Generate)
+                          </span>
+                        </div>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9.5px] font-bold shrink-0 tabular-nums">
+                          {archives.length} JSON Tersimpan
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-emerald-200/80">
+                        <label className="flex items-center gap-1.5 text-[10.5px] font-medium text-emerald-900 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={autoDownloadJson}
+                            onChange={(e) => {
+                              const next = e.target.checked;
+                              setAutoDownloadJson(next);
+                              try {
+                                localStorage.setItem(
+                                  'peksos_auto_download_json',
+                                  next ? 'true' : 'false'
+                                );
+                              } catch {}
+                              if (showToast) {
+                                showToast(
+                                  next
+                                    ? 'Unduh file .JSON otomatis setiap Generate: AKTIF'
+                                    : 'Data tetap tersimpan otomatis di Arsip JSON (tanpa unduh file otomatis).',
+                                  'info'
+                                );
+                              }
+                            }}
+                            className="rounded text-emerald-600 focus:ring-0"
+                          />
+                          <span>Auto-unduh file .json tiap Generate</span>
+                        </label>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (outputs) {
+                              const snapshot: ArchiveItem = {
+                                ...inputs,
+                                ...outputs,
+                                id: Date.now(),
+                                timestamp: new Date().toLocaleDateString('id-ID', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })
+                              };
+                              downloadReportJsonFile(snapshot, 'Laporan_JSON');
+                              if (showToast) {
+                                showToast(
+                                  `File JSON (${inputs.nomorSurat}) berhasil diunduh!`,
+                                  'success'
+                                );
+                              }
+                            } else if (onExportArchivesJson) {
+                              onExportArchivesJson();
+                            }
+                          }}
+                          className="px-2 py-1 rounded bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                          title="Unduh laporan ini dalam format file .json"
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>Unduh .JSON</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Compact Special Features Summary -> Opens SettingsModal */}
+                    {onOpenSettings && (
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-xs font-semibold text-slate-700">
+                            Fitur Variabel Khusus ({activeSpecialCount} Aktif)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={onOpenSettings}
+                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
+                          >
+                            <Settings className="w-3.5 h-3.5" />
+                            <span>Pengaturan ON/OFF</span>
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                          <button
+                            type="button"
+                            onClick={onOpenSettings}
+                            className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
+                              inputs.aktifFiturUpacara
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="truncate">Upacara</span>
+                            <span className="font-mono text-[10px] font-semibold">
+                              {inputs.aktifFiturUpacara ? 'ON' : 'OFF'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={onOpenSettings}
+                            className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
+                              inputs.aktifFiturKunjungan
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="truncate">Kunjungan Ortu</span>
+                            <span className="font-mono text-[10px] font-semibold">
+                              {inputs.aktifFiturKunjungan ? 'ON' : 'OFF'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={onOpenSettings}
+                            className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
+                              inputs.sertakanDetailSuratTugas
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="truncate">Surat Tugas</span>
+                            <span className="font-mono text-[10px] font-semibold">
+                              {inputs.sertakanDetailSuratTugas ? 'ON' : 'OFF'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={onOpenSettings}
+                            className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
+                              inputs.aktifFiturPelatihan
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="truncate">Modul Diklat</span>
+                            <span className="font-mono text-[10px] font-semibold">
+                              {inputs.aktifFiturPelatihan ? 'ON' : 'OFF'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
-                  <input
-                    type="text"
-                    value={inputs.rhk !== 'custom' && RHK_DATA[inputs.rhk] ? RHK_DATA[inputs.rhk].judul : inputs.judul}
-                    readOnly={inputs.rhk !== 'custom'}
-                    onChange={(e) => {
-                      if (inputs.rhk === 'custom') {
-                        setInputs((prev) => ({ ...prev, judul: e.target.value }));
-                      }
-                    }}
-                    className={`w-full text-xs p-2.5 border border-slate-200 rounded-lg font-semibold focus:outline-none ${
-                      inputs.rhk !== 'custom'
-                        ? 'bg-slate-100 text-slate-800 cursor-not-allowed'
-                        : 'bg-white text-slate-900 focus:border-blue-600'
-                    }`}
-                  />
-                </div>
+                )}
+              </div>
 
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-semibold text-slate-700">
-                      Permasalahan / Dinamika Lapangan
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setShowDiagnosisModal(true)}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
-                    >
-                      Analisis Masalah →
-                    </button>
-                  </div>
-                  <textarea
-                    rows={3}
-                    value={inputs.permasalahan}
-                    onChange={(e) => setInputs((prev) => ({ ...prev, permasalahan: e.target.value }))}
-                    className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Solusi / Intervensi Pekerjaan Sosial
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={inputs.solusi}
-                    onChange={(e) => setInputs((prev) => ({ ...prev, solusi: e.target.value }))}
-                    className="w-full text-xs p-2.5 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
-                  />
-                </div>
-
-                {/* Primary Generate Buttons */}
-                <div className="grid grid-cols-2 gap-2 pt-1">
+              {/* Primary Generate Buttons & Draft Controls (Always Visible at Bottom of Tab 1) */}
+              <div className="pt-2 border-t border-slate-200 space-y-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={onGenerateReport}
-                    className="py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-2xs"
                   >
                     <Wand2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Susun Laporan</span>
@@ -1313,7 +1969,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     type="button"
                     onClick={onGenerateAI}
                     disabled={isAiGenerating}
-                    className="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0 shadow-2xs"
                   >
                     {isAiGenerating ? (
                       <>
@@ -1329,515 +1985,453 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </button>
                 </div>
 
-                {/* Status Nomor Surat Otomatis (+1 Setiap Generate) & Auto-Save JSON */}
-                <div className="p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/60 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <span className="block text-[11px] font-bold text-emerald-950">
-                        Nomor Surat & Auto-Simpan JSON Aktif
-                      </span>
-                      <span className="block text-[10px] text-emerald-800 font-mono mt-0.5">
-                        No. Saat Ini: {inputs.nomorSurat || 'B-104/SRT.31/PLM/07/2026'} (Otomatis +1 setiap Generate)
-                      </span>
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9.5px] font-bold shrink-0 tabular-nums">
-                      {archives.length} JSON Tersimpan
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-emerald-200/80">
-                    <label className="flex items-center gap-1.5 text-[10.5px] font-medium text-emerald-900 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={autoDownloadJson}
-                        onChange={(e) => {
-                          const next = e.target.checked;
-                          setAutoDownloadJson(next);
-                          try {
-                            localStorage.setItem('peksos_auto_download_json', next ? 'true' : 'false');
-                          } catch {}
-                          if (showToast) {
-                            showToast(
-                              next
-                                ? 'Unduh file .JSON otomatis setiap Generate: AKTIF'
-                                : 'Data tetap tersimpan otomatis di Arsip JSON (tanpa unduh file otomatis).',
-                              'info'
-                            );
-                          }
-                        }}
-                        className="rounded text-emerald-600 focus:ring-0"
-                      />
-                      <span>Auto-unduh file .json tiap Generate</span>
-                    </label>
-
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span className="truncate tabular-nums">
+                    {lastAutosaveTime
+                      ? `Draf tersimpan ${lastAutosaveTime}`
+                      : 'Penyimpanan otomatis aktif'}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => {
-                        if (outputs) {
-                          const snapshot: ArchiveItem = {
-                            ...inputs,
-                            ...outputs,
-                            id: Date.now(),
-                            timestamp: new Date().toLocaleDateString('id-ID', {
-                              day: 'numeric',
-                              month: 'short',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })
-                          };
-                          downloadReportJsonFile(snapshot, 'Laporan_JSON');
-                          if (showToast) {
-                            showToast(`File JSON (${inputs.nomorSurat}) berhasil diunduh!`, 'success');
-                          }
-                        } else if (onExportArchivesJson) {
-                          onExportArchivesJson();
-                        }
-                      }}
-                      className="px-2 py-1 rounded bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
-                      title="Unduh laporan ini dalam format file .json"
+                      onClick={onManualDraftSave}
+                      className="px-2 py-1 rounded border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium flex items-center gap-1 cursor-pointer"
                     >
-                      <Download className="w-3 h-3" />
-                      <span>Unduh .JSON</span>
+                      <Save className="w-3 h-3" />
+                      <span>Simpan</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onResetDraft}
+                      className="px-2 py-1 rounded border border-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-600 font-medium flex items-center gap-1 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset</span>
                     </button>
                   </div>
-                </div>
-              </div>
-
-              {/* Compact Special Features Summary -> Opens SettingsModal */}
-              {onOpenSettings && (
-                <div className="pt-3 border-t border-slate-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-700">
-                      Fitur Variabel Khusus ({activeSpecialCount} Aktif)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
-                    >
-                      <Settings className="w-3.5 h-3.5" />
-                      <span>Pengaturan ON/OFF</span>
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
-                        inputs.aktifFiturUpacara
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span className="truncate">Upacara</span>
-                      <span className="font-mono text-[10px] font-semibold">
-                        {inputs.aktifFiturUpacara ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
-                        inputs.aktifFiturKunjungan
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span className="truncate">Kunjungan Ortu</span>
-                      <span className="font-mono text-[10px] font-semibold">
-                        {inputs.aktifFiturKunjungan ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
-                        inputs.sertakanDetailSuratTugas
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span className="truncate">Surat Tugas</span>
-                      <span className="font-mono text-[10px] font-semibold">
-                        {inputs.sertakanDetailSuratTugas ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className={`px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
-                        inputs.aktifFiturPelatihan
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span className="truncate">Modul Diklat</span>
-                      <span className="font-mono text-[10px] font-semibold">
-                        {inputs.aktifFiturPelatihan ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Draft Save / Reset Controls */}
-              <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span className="truncate tabular-nums">
-                  {lastAutosaveTime ? `Draf tersimpan ${lastAutosaveTime}` : 'Penyimpanan otomatis aktif'}
-                </span>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={onManualDraftSave}
-                    className="px-2 py-1 rounded border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium flex items-center gap-1 cursor-pointer"
-                  >
-                    <Save className="w-3 h-3" />
-                    <span>Simpan</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onResetDraft}
-                    className="px-2 py-1 rounded border border-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-600 font-medium flex items-center gap-1 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>Reset</span>
-                  </button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* TAB 2: SURAT, KOP & IDENTITAS */}
+          {/* TAB 2: SURAT, KOP & IDENTITAS (ACCORDION GROUPED) */}
           {activeTab === 'identitas' && (
-            <div className="space-y-4">
-              {/* Nomor Surat & Penandatangan */}
-              <div className="space-y-3">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-semibold text-slate-700">Nomor Surat Laporan</label>
-                    <button
-                      type="button"
-                      onClick={() => setShowSuratSettings(!showSuratSettings)}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
-                    >
-                      <Sliders className="w-3 h-3" />
-                      <span>{showSuratSettings ? 'Tutup Format' : 'Format Otomatis'}</span>
-                    </button>
+            <div className="space-y-3">
+              {/* ACCORDION A: NOMOR SURAT, TANGGAL & IDENTITAS WALI ASUH */}
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('id_surat_pejabat')}
+                  aria-expanded={openFormSections.id_surat_pejabat}
+                  className="w-full px-3 py-2.5 bg-slate-50/90 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-blue-600 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Nomor Surat, Tanggal & Identitas Wali Asuh
+                      </span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        {inputs.nama || 'Nama Pejabat'} · {inputs.nomorSurat}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex gap-1.5">
-                    <input
-                      type="text"
-                      value={inputs.nomorSurat || ''}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, nomorSurat: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg font-mono bg-white tabular-nums"
-                      placeholder="B-104/SRT.31/PLM/07/2026"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextSeq = suratSeq + 1;
-                        setSuratSeq(nextSeq);
-                        const computed = formatSuratNumber(nextSeq, suratPattern, inputs.tanggalPicker);
-                        setInputs((prev) => ({ ...prev, nomorSurat: computed }));
-                      }}
-                      className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-lg text-xs flex items-center gap-1 border border-slate-200 cursor-pointer shrink-0 tabular-nums"
-                      title="Naikkan nomor urut (+1)"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>+1</span>
-                    </button>
-                  </div>
+                  {openFormSections.id_surat_pejabat ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </button>
 
-                  {showSuratSettings && (
-                    <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-slate-700">Pola Nomor Otomatis</span>
-                        <label className="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={isAutoSuratEnabled}
-                            onChange={(e) => setIsAutoSuratEnabled(e.target.checked)}
-                            className="rounded text-blue-600"
-                          />
-                          <span>Auto-Sync Tanggal</span>
-                        </label>
+                {openFormSections.id_surat_pejabat && (
+                  <div className="p-3 border-t border-slate-200 space-y-3 bg-white">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-semibold text-slate-700">Nomor Surat Laporan</label>
+                        <button
+                          type="button"
+                          onClick={() => setShowSuratSettings(!showSuratSettings)}
+                          className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Sliders className="w-3 h-3" />
+                          <span>{showSuratSettings ? 'Tutup Format' : 'Format Otomatis'}</span>
+                        </button>
                       </div>
-                      <select
-                        value={suratPattern}
-                        onChange={(e) => setSuratPattern(e.target.value)}
-                        className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white font-mono"
-                      >
-                        <option value="B-{XXX}/SRT.31/PLM/{MM}/{YYYY}">B-104/SRT.31/PLM/07/2026</option>
-                        <option value="B-{XXX}/SRT.31/PLM/{ROMAN}/{YYYY}">B-104/SRT.31/PLM/VII/2026</option>
-                        <option value="LAP-{XXX}/SRT.31/{MM}/{YYYY}">LAP-104/SRT.31/07/2026</option>
-                      </select>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-slate-600">Nomor Urut Saat Ini:</span>
+                      <div className="flex gap-1.5">
                         <input
-                          type="number"
-                          value={suratSeq}
-                          onChange={(e) => setSuratSeq(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                          className="w-20 text-center font-mono text-xs p-1 border border-slate-200 rounded bg-white tabular-nums"
+                          type="text"
+                          value={inputs.nomorSurat || ''}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, nomorSurat: e.target.value }))}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg font-mono bg-white tabular-nums"
+                          placeholder="B-104/SRT.31/PLM/07/2026"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextSeq = suratSeq + 1;
+                            setSuratSeq(nextSeq);
+                            const computed = formatSuratNumber(nextSeq, suratPattern, inputs.tanggalPicker);
+                            setInputs((prev) => ({ ...prev, nomorSurat: computed }));
+                          }}
+                          className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-lg text-xs flex items-center gap-1 border border-slate-200 cursor-pointer shrink-0 tabular-nums"
+                          title="Naikkan nomor urut (+1)"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>+1</span>
+                        </button>
+                      </div>
+
+                      {showSuratSettings && (
+                        <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold text-slate-700">Pola Nomor Otomatis</span>
+                            <label className="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={isAutoSuratEnabled}
+                                onChange={(e) => setIsAutoSuratEnabled(e.target.checked)}
+                                className="rounded text-blue-600"
+                              />
+                              <span>Auto-Sync Tanggal</span>
+                            </label>
+                          </div>
+                          <select
+                            value={suratPattern}
+                            onChange={(e) => setSuratPattern(e.target.value)}
+                            className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white font-mono"
+                          >
+                            <option value="B-{XXX}/SRT.31/PLM/{MM}/{YYYY}">B-104/SRT.31/PLM/07/2026</option>
+                            <option value="B-{XXX}/SRT.31/PLM/{ROMAN}/{YYYY}">B-104/SRT.31/PLM/VII/2026</option>
+                            <option value="LAP-{XXX}/SRT.31/{MM}/{YYYY}">LAP-104/SRT.31/07/2026</option>
+                          </select>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] text-slate-600">Nomor Urut Saat Ini:</span>
+                            <input
+                              type="number"
+                              value={suratSeq}
+                              onChange={(e) => setSuratSeq(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                              className="w-20 text-center font-mono text-xs p-1 border border-slate-200 rounded bg-white tabular-nums"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Tempat</label>
+                        <input
+                          type="text"
+                          value={inputs.tempat}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, tempat: e.target.value }))}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                          placeholder="Palembang"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Pilih Tanggal</label>
+                        <input
+                          type="date"
+                          value={inputs.tanggalPicker}
+                          onChange={handleDatePickerChange}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white cursor-pointer tabular-nums"
                         />
                       </div>
                     </div>
-                  )}
-                </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Tempat</label>
-                    <input
-                      type="text"
-                      value={inputs.tempat}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, tempat: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
-                      placeholder="Palembang"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Pilih Tanggal</label>
-                    <input
-                      type="date"
-                      value={inputs.tanggalPicker}
-                      onChange={handleDatePickerChange}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white cursor-pointer tabular-nums"
-                    />
-                  </div>
-                </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Teks Tanggal Laporan
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.tanggal}
+                        onChange={(e) => setInputs((prev) => ({ ...prev, tanggal: e.target.value }))}
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Teks Tanggal Laporan
-                  </label>
-                  <input
-                    type="text"
-                    value={inputs.tanggal}
-                    onChange={(e) => setInputs((prev) => ({ ...prev, tanggal: e.target.value }))}
-                    className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Asuh</label>
-                    <input
-                      type="text"
-                      value={inputs.nama}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, nama: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
-                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Asuh</label>
+                        <input
+                          type="text"
+                          value={inputs.nama}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, nama: e.target.value }))}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">NIP / NI PPPK</label>
+                        <input
+                          type="text"
+                          value={inputs.nip}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, nip: e.target.value }))}
+                          className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">NIP / NI PPPK</label>
-                    <input
-                      type="text"
-                      value={inputs.nip}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, nip: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
-                    />
-                  </div>
-                </div>
+                )}
               </div>
 
-              {/* Logo Kop Surat (1 Logo / 2 Logo) */}
-              <div className="pt-3 border-t border-slate-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700">Logo Kop Surat</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInputs((prev) => ({
-                        ...prev,
-                        logoSrc: prev.logo2Src || DEFAULT_KEMENSOS_LOGO,
-                        logo2Src: prev.logoSrc || DEFAULT_KEMENSOS_LOGO,
-                        showLogo2: true
-                      }));
-                      if (showToast) showToast('Posisi Logo Kiri & Kanan ditukar.', 'info');
-                    }}
-                    className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
-                  >
-                    Tukar Kiri/Kanan
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => setInputs((prev) => ({ ...prev, showLogo2: false }))}
-                    className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                      !inputs.showLogo2 ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
-                    }`}
-                  >
-                    1 Logo (Kiri)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInputs((prev) => ({
-                        ...prev,
-                        showLogo2: true,
-                        logo2Src: prev.logo2Src || DEFAULT_KEMENSOS_LOGO
-                      }))
-                    }
-                    className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                      inputs.showLogo2 ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
-                    }`}
-                  >
-                    2 Logo (Kiri & Kanan)
-                  </button>
-                </div>
-
-                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-slate-700">Logo 1 (Kiri)</span>
-                    <button
-                      type="button"
-                      onClick={() => setInputs((prev) => ({ ...prev, logoSrc: DEFAULT_KEMENSOS_LOGO }))}
-                      className="text-[11px] text-blue-600 hover:underline cursor-pointer"
-                    >
-                      Reset Default
-                    </button>
+              {/* ACCORDION B: LOGO & TEKS KOP SURAT (PUSDIKLATBANGPROF) */}
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => toggleFormSection('id_logo_kop')}
+                  aria-expanded={openFormSections.id_logo_kop}
+                  className="w-full px-3 py-2.5 bg-slate-50/90 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-amber-500 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      2
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Logo & Teks Kop Surat (PUSDIKLATBANGPROF)
+                      </span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        {inputs.showLogo2 ? '2 Logo (Kiri & Kanan)' : '1 Logo (Kiri)'} · {inputs.kopUnitKerja}
+                      </span>
+                    </div>
                   </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleImageUpload('logoSrc', e)}
-                    disabled={uploadingState['logoSrc']}
-                    className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
-                  />
-                </div>
+                  {openFormSections.id_logo_kop ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </button>
 
-                {inputs.showLogo2 && (
-                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                {openFormSections.id_logo_kop && (
+                  <div className="p-3 border-t border-slate-200 space-y-3 bg-white">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-slate-700">Logo 2 (Kanan)</span>
+                      <span className="text-xs font-semibold text-slate-700">Logo Kop Surat</span>
                       <button
                         type="button"
-                        onClick={() => setInputs((prev) => ({ ...prev, logo2Src: DEFAULT_KEMENSOS_LOGO }))}
-                        className="text-[11px] text-blue-600 hover:underline cursor-pointer"
+                        onClick={() => {
+                          setInputs((prev) => ({
+                            ...prev,
+                            logoSrc: prev.logo2Src || DEFAULT_KEMENSOS_LOGO,
+                            logo2Src: prev.logoSrc || DEFAULT_KEMENSOS_LOGO,
+                            showLogo2: true
+                          }));
+                          if (showToast) showToast('Posisi Logo Kiri & Kanan ditukar.', 'info');
+                        }}
+                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
                       >
-                        Reset Default
+                        Tukar Kiri/Kanan
                       </button>
                     </div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleImageUpload('logo2Src', e)}
-                      disabled={uploadingState['logo2Src']}
-                      className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
-                    />
-                  </div>
-                )}
 
-                {/* Collapsible Teks Kop Surat */}
-                <button
-                  type="button"
-                  onClick={() => setShowKopEditor(!showKopEditor)}
-                  className="w-full py-2 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Edit Teks Kop Surat & Alamat Instansi</span>
-                  </span>
-                  {showKopEditor ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
+                    <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+                      <button
+                        type="button"
+                        onClick={() => setInputs((prev) => ({ ...prev, showLogo2: false }))}
+                        className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                          !inputs.showLogo2 ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                        }`}
+                      >
+                        1 Logo (Kiri)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            showLogo2: true,
+                            logo2Src: prev.logo2Src || DEFAULT_KEMENSOS_LOGO
+                          }))
+                        }
+                        className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                          inputs.showLogo2 ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                        }`}
+                      >
+                        2 Logo (Kiri & Kanan)
+                      </button>
+                    </div>
 
-                {showKopEditor && (
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                    <input
-                      type="text"
-                      value={inputs.kopInstansiUtama ?? ''}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kopInstansiUtama: e.target.value }))}
-                      placeholder="Baris 1: Kementerian / Instansi"
-                      className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
-                    />
-                    <input
-                      type="text"
-                      value={inputs.kopEselon1 ?? ''}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.target.value }))}
-                      placeholder="Baris 2: PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)"
-                      className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
-                    />
-                    <input
-                      type="text"
-                      value={inputs.kopEselon2 ?? ''}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.target.value }))}
-                      placeholder="Baris 3 (Opsional): Eselon II / Keterangan Tambahan"
-                      className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
-                    />
-                    <input
-                      type="text"
-                      value={inputs.kopUnitKerja ?? ''}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kopUnitKerja: e.target.value }))}
-                      placeholder="Baris 4: Sekolah Rakyat Terintegrasi 31 Palembang"
-                      className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
-                    />
-                    <textarea
-                      rows={2}
-                      value={inputs.kopAlamat ?? ''}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kopAlamat: e.target.value }))}
-                      placeholder="Alamat Lengkap Instansi"
-                      className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
-                    />
+                    <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-slate-700">Logo 1 (Kiri)</span>
+                        <button
+                          type="button"
+                          onClick={() => setInputs((prev) => ({ ...prev, logoSrc: DEFAULT_KEMENSOS_LOGO }))}
+                          className="text-[11px] text-blue-600 hover:underline cursor-pointer"
+                        >
+                          Reset Default
+                        </button>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageUpload('logoSrc', e)}
+                        disabled={uploadingState['logoSrc']}
+                        className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
+                      />
+                    </div>
+
+                    {inputs.showLogo2 && (
+                      <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-semibold text-slate-700">Logo 2 (Kanan)</span>
+                          <button
+                            type="button"
+                            onClick={() => setInputs((prev) => ({ ...prev, logo2Src: DEFAULT_KEMENSOS_LOGO }))}
+                            className="text-[11px] text-blue-600 hover:underline cursor-pointer"
+                          >
+                            Reset Default
+                          </button>
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleImageUpload('logo2Src', e)}
+                          disabled={uploadingState['logo2Src']}
+                          className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
+                        />
+                      </div>
+                    )}
+
+                    {/* Collapsible Teks Kop Surat */}
+                    <button
+                      type="button"
+                      onClick={() => setShowKopEditor(!showKopEditor)}
+                      className="w-full py-2 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Edit Teks Kop Surat & Alamat Instansi</span>
+                      </span>
+                      {showKopEditor ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+
+                    {showKopEditor && (
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                        <input
+                          type="text"
+                          value={inputs.kopInstansiUtama ?? ''}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, kopInstansiUtama: e.target.value }))}
+                          placeholder="Baris 1: Kementerian / Instansi"
+                          className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
+                        />
+                        <input
+                          type="text"
+                          value={inputs.kopEselon1 ?? ''}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.target.value }))}
+                          placeholder="Baris 2: PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)"
+                          className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
+                        />
+                        <input
+                          type="text"
+                          value={inputs.kopEselon2 ?? ''}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.target.value }))}
+                          placeholder="Baris 3 (Opsional): Eselon II / Keterangan Tambahan"
+                          className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
+                        />
+                        <input
+                          type="text"
+                          value={inputs.kopUnitKerja ?? ''}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, kopUnitKerja: e.target.value }))}
+                          placeholder="Baris 4: Sekolah Rakyat Terintegrasi 31 Palembang"
+                          className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
+                        />
+                        <textarea
+                          rows={2}
+                          value={inputs.kopAlamat ?? ''}
+                          onChange={(e) => setInputs((prev) => ({ ...prev, kopAlamat: e.target.value }))}
+                          placeholder="Alamat Lengkap Instansi"
+                          className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
 
-              {/* Tanda Tangan & QR Code */}
-              <div className="pt-3 border-t border-slate-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <QrCode className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Tanda Tangan & QR Digital</span>
-                  </span>
-                  {onGenerateQr && (
-                    <button
-                      type="button"
-                      onClick={onGenerateQr}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
-                    >
-                      Perbarui QR Otomatis
-                    </button>
-                  )}
-                </div>
-
-                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-slate-700">Upload Tanda Tangan Basah (Opsional)</span>
-                    {inputs.ttdSrc && (
-                      <button
-                        type="button"
-                        onClick={() => setInputs((prev) => ({ ...prev, ttdSrc: '' }))}
-                        className="text-[11px] text-red-600 hover:underline cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    )}
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleImageUpload('ttdSrc', e)}
-                    className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
-                  />
-                </div>
-
-                {/* Collapsible Tipografi, Margin & Tata Naskah Dinas (Permensos No. 8 Tahun 2022) */}
+              {/* ACCORDION C: TANDA TANGAN, QR DIGITAL & MARGIN HURUF (PERMENSOS 8/2022) */}
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
                 <button
                   type="button"
-                  onClick={() => setShowTypoEditor(!showTypoEditor)}
-                  className="w-full py-2 px-3 bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 rounded-lg flex items-center justify-between text-xs font-semibold text-slate-900 cursor-pointer"
+                  onClick={() => toggleFormSection('id_ttd_margin')}
+                  aria-expanded={openFormSections.id_ttd_margin}
+                  className="w-full px-3 py-2.5 bg-slate-50/90 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-1.5">
-                    <Type className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Margin & Huruf (Permensos No. 8 Tahun 2022)</span>
-                  </span>
-                  {showTypoEditor ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-slate-700 text-white font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                      3
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-slate-900 truncate">
+                        Tanda Tangan, QR Digital & Margin Huruf
+                      </span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        Standar Permensos No. 8 Tahun 2022 · TTD & QR
+                      </span>
+                    </div>
+                  </div>
+                  {openFormSections.id_ttd_margin ? (
+                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
                 </button>
 
-                {showTypoEditor && (
+                {openFormSections.id_ttd_margin && (
+                  <div className="p-3 border-t border-slate-200 space-y-3 bg-white">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                        <QrCode className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Tanda Tangan & QR Digital</span>
+                      </span>
+                      {onGenerateQr && (
+                        <button
+                          type="button"
+                          onClick={onGenerateQr}
+                          className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                        >
+                          Perbarui QR Otomatis
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-slate-700">Upload Tanda Tangan Basah (Opsional)</span>
+                        {inputs.ttdSrc && (
+                          <button
+                            type="button"
+                            onClick={() => setInputs((prev) => ({ ...prev, ttdSrc: '' }))}
+                            className="text-[11px] text-red-600 hover:underline cursor-pointer"
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageUpload('ttdSrc', e)}
+                        className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
+                      />
+                    </div>
+
+                    {/* Collapsible Tipografi, Margin & Tata Naskah Dinas (Permensos No. 8 Tahun 2022) */}
+                    <button
+                      type="button"
+                      onClick={() => setShowTypoEditor(!showTypoEditor)}
+                      className="w-full py-2 px-3 bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 rounded-lg flex items-center justify-between text-xs font-semibold text-slate-900 cursor-pointer"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <Type className="w-3.5 h-3.5 text-blue-600" />
+                        <span>Margin & Huruf (Permensos No. 8 Tahun 2022)</span>
+                      </span>
+                      {showTypoEditor ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+
+                    {showTypoEditor && (
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
                     {/* Preset Standar Tata Naskah Dinas */}
                     <div>
@@ -2131,6 +2725,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </select>
                       </div>
                     </div>
+                  </div>
+                )}
                   </div>
                 )}
               </div>
