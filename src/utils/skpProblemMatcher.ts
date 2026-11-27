@@ -35,10 +35,34 @@ export interface SampleProblemPrompt {
 
 export const SAMPLE_PROBLEM_PROMPTS: SampleProblemPrompt[] = [
   {
-    id: 'tidak_mau_makan',
-    tag: '🍽️ Tidak Mau Makan (RHK 2)',
+    id: 'tpl_bangun_tidur',
+    tag: '⏰ [TEMPLATE RHK 2] Bangun Tidur',
     kategori: 'RHK 2',
-    masalah: 'Siswa menolak makan (tidak mau makan / mogok makan) saat jadwal makan di ruang makan asrama dan membiarkan porsi makanannya utuh sehingga berisiko lemas dan kekurangan gizi.'
+    masalah: '[TEMPLATE RHK 2] Siswa sulit dibangunkan pagi hari pukul 04.30 WIB, sering menarik selimut dan tidur kembali setelah dibangunkan akibat begadang mengobrol larut malam di kamar asrama.'
+  },
+  {
+    id: 'tpl_sholat',
+    tag: '🕌 [TEMPLATE RHK 3] Sholat & Ibadah',
+    kategori: 'RHK 3',
+    masalah: '[TEMPLATE RHK 3] Siswa sering terlambat mengikuti sholat fardhu berjamaah di musala, menunda panggilan azan, atau bersembunyi di kamar mandi saat waktu sholat Subuh dan Maghrib.'
+  },
+  {
+    id: 'tpl_makan',
+    tag: '🍽️ [TEMPLATE RHK 2] Permasalahan Makan',
+    kategori: 'RHK 2',
+    masalah: '[TEMPLATE RHK 2] Siswa menolak makan (mogok makan) atau pilih-pilih makanan (picky eater) menolak sayur dan lauk bergizi di ruang makan asrama serta lebih memilih jajanan instan.'
+  },
+  {
+    id: 'tpl_minggat',
+    tag: '🏃 [TEMPLATE RHK 3] Minggat / Bolos Asrama',
+    kategori: 'RHK 3',
+    masalah: '[TEMPLATE RHK 3] Siswa kedapatan minggat atau bolos keluar area asrama tanpa izin wali asuh (memanjat pagar belakang / menyelinap keluar saat jam malam atau jam istirahat).'
+  },
+  {
+    id: 'tpl_merokok',
+    tag: '🚭 [TEMPLATE RHK 3] Merokok di Asrama',
+    kategori: 'RHK 3',
+    masalah: '[TEMPLATE RHK 3] Siswa kedapatan merokok sembunyi-sembunyi di kamar mandi belakang asrama dan menyimpan bungkusan rokok/vape serta korek api di dalam lemari kamar.'
   },
   {
     id: 'tidak_mau_sekolah',
@@ -63,12 +87,6 @@ export const SAMPLE_PROBLEM_PROMPTS: SampleProblemPrompt[] = [
     tag: '🇮🇩 Tidak Mau Upacara (RHK 1)',
     kategori: 'RHK 1',
     masalah: 'Siswa tidak mau mengikuti upacara bendera hari Senin dan bersembunyi di kamar asrama karena malas berbaris di lapangan.'
-  },
-  {
-    id: 'shalat_bolos',
-    tag: '🕌 Ibadah & Kedisiplinan (RHK 3)',
-    kategori: 'RHK 3',
-    masalah: 'Siswa sering bersembunyi di kamar mandi atau pura-pura tidur saat waktu shalat subuh dan maghrib berjamaah, menunjukkan keengganan beribadah dan membantah saat ditegur pengasuh.'
   },
   {
     id: 'kamar_kumuh',
@@ -116,11 +134,182 @@ export const SAMPLE_PROBLEM_PROMPTS: SampleProblemPrompt[] = [
 
 /**
  * Intelligent Rule-based & Semantic Classifier for SKP Kemensos RI
- * Mencocokkan masalah terhadap 1.002 Variabel Persoalan (167 per RHK) dan kata kunci tupoksi.
+ * Mencocokkan masalah terhadap 1.002 Variabel Persoalan (167 per RHK) dan 20 Template RHK Utama.
  * Judul laporan selalu dikunci pada judul resmi RHK (tidak diubah).
  */
 export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   const text = (masalahText || '').toLowerCase().trim();
+
+  // 0. Direct Matchers for the 5 Core [TEMPLATE RHK] Categories:
+  // Template RHK: MEROKOK -> RHK 3
+  if (
+    text.includes('merokok') ||
+    text.includes('rokok') ||
+    text.includes('vape') ||
+    text.includes('korek api') ||
+    text.includes('puntung') ||
+    text.includes('tembakau')
+  ) {
+    return {
+      recommendedRhk: '3',
+      rhkBadge: 'TEMPLATE RHK 3 - Bimbingan Aspek Kehidupan',
+      rhkTitle: OFFICIAL_RHK_TITLES['3'],
+      kategoriTupoksi: '[TEMPLATE RHK 3] Penanganan Kasus Merokok / Vape & Penegakan Kawasan Tanpa Rokok (KTR)',
+      confidenceScore: 99,
+      alasanKesesuaian:
+        'Penanganan perilaku merokok, penyimpanan rokok/vape/korek api di kamar, serta pembinaan kepatuhan tata tertib Kawasan Tanpa Rokok (KTR) merupakan tupoksi pembinaan disiplin dan aspek kehidupan sosial-kesehatan peserta didik pada RHK 3.',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['3'],
+      gambaranKasus:
+        '[TEMPLATE RHK 3 — PERMASALAHAN MEROKOK] Siswa kedapatan merokok secara sembunyi-sembunyi di kamar mandi/belakang asrama atau menyimpan rokok, vape, dan korek api di lemari kamar akibat pengaruh konformitas teman sebaya dan pelampiasan stres.',
+      metodeIntervensiPeksos: 'Motivational Interviewing (Miller & Rollnick), CBT Smoking Cessation, Refusal Skills Training & KTR Enforcement',
+      landasanTeori:
+        'Integrasi Teori Pekerjaan Sosial Klinis (Motivational Interviewing & Social Group Work), Cognitive Behavioral Therapy (CBT Cessation & Assertiveness Refusal Training), serta Ilmu Kesehatan Masyarakat (Kawasan Tanpa Rokok & Bahaya Adiksi Nikotin Remaja).',
+      tahapanIntervensi: [
+        '1. Mekanisme Tahap 1 (Penindakan & Pengamanan Bukti): Mengamankan siswa secara tegas-humanis, menyita rokok/vape/korek api, dan mencatat dalam Berita Acara Pembinaan',
+        '2. Mekanisme Tahap 2 (Asesmen & Motivational Interviewing): Menggali sumber perolehan rokok, jaringan sebaya, dan pemicu stres tanpa memicu sikap defensif',
+        '3. Mekanisme Tahap 3 (Psikoedukasi Kesehatan & Latihan Asertif): Mengedukasi bahaya klinis nikotin/tar serta melatih keterampilan menolak ajakan merokok (Refusal Skills)',
+        '4. Mekanisme Tahap 4 (Kontrak Perilaku & Konsekuensi Restoratif): Menandatangani Surat Perjanjian Bebas Rokok disertai sanksi edukatif kebersihan lingkungan asrama',
+        '5. Mekanisme Tahap 5 (Sidak Berkala & Koordinasi Orang Tua): Memperketat pemeriksaan barang di gerbang, sidak kamar mandi/lemari, dan koordinasi dengan orang tua'
+      ],
+      penyelesaianKonkret:
+        'Menyita barang bukti rokok/korek api, memberikan konseling berhenti merokok dan substitusi koping sehat (olahraga sore), menandatangani kontrak perilaku, serta mengawasi titik rawan asrama.',
+      solusiLaporan:
+        'Melaksanakan intervensi Pekerjaan Sosial berbasis Motivational Interviewing, Cognitive Behavioral Therapy (CBT Cessation), dan Penegakan Kawasan Tanpa Rokok (KTR). Mekanisme yang dilakukan: (1) Penindakan langsung & penyitaan barang bukti rokok/vape/korek api; (2) Asesmen diagnostik sumber rokok & pemicu konformitas sebaya; (3) Psikoedukasi bahaya merokok & pelatihan menolak ajakan negatif (Refusal Skills); (4) Penandatanganan Kontrak Perilaku & sanksi restoratif edukatif; (5) Patroli sidak titik rawan & koordinasi pengawasan bersama orang tua.',
+      rekomendasiTindakLanjut: [
+        'Lakukan inspeksi mendadak (sidak) lemari kamar dan area kamar mandi belakang secara berkala.',
+        'Koordinasikan dengan petugas keamanan gerbang dan warung sekitar untuk mencegah akses pembelian rokok oleh siswa.'
+      ]
+    };
+  }
+
+  // Template RHK: MINGGAT / BOLOS KELUAR ASRAMA -> RHK 3
+  if (
+    text.includes('minggat') ||
+    text.includes('kabur') ||
+    text.includes('bolos keluar asrama') ||
+    text.includes('keluar asrama tanpa izin') ||
+    text.includes('panjat pagar') ||
+    text.includes('lompat pagar') ||
+    text.includes('keluyuran') ||
+    text.includes('menyelinap keluar')
+  ) {
+    return {
+      recommendedRhk: '3',
+      rhkBadge: 'TEMPLATE RHK 3 - Bimbingan Aspek Kehidupan',
+      rhkTitle: OFFICIAL_RHK_TITLES['3'],
+      kategoriTupoksi: '[TEMPLATE RHK 3] Penanganan Kasus Minggat / Bolos Keluar Asrama Tanpa Izin & Mitigasi Keamanan',
+      confidenceScore: 99,
+      alasanKesesuaian:
+        'Penanganan siswa yang minggat, kabur, atau membolos keluar area asrama tanpa prosedur izin resmi menyangkut pembinaan disiplin kehidupan berasrama, perlindungan keselamatan anak, dan mediasi psikososial pada RHK 3.',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['3'],
+      gambaranKasus:
+        '[TEMPLATE RHK 3 — PERMASALAHAN MINGGAT / BOLOS KELUAR ASRAMA] Siswa kedapatan minggat atau keluar meninggalkan area asrama tanpa izin wali asuh (menyelinap keluar gerbang/memanjat pagar saat jam malam atau jam istirahat) akibat dorongan teman sebaya, kejenuhan, atau homesickness.',
+      metodeIntervensiPeksos: 'Crisis Intervention, Reality Therapy (Glasser), Restorative Discipline & Family-Dormitory Alignment',
+      landasanTeori:
+        'Integrasi Intervensi Krisis Pekerjaan Sosial (Roberts), Reality Therapy (WDEP Glasser), Perspektif Ekologis Keamanan Asrama (PIE), serta Family Casework untuk menangani akar dorongan minggat dan menegakkan prosedur perizinan (Gate Pass System).',
+      tahapanIntervensi: [
+        '1. Mekanisme Tahap 1 (Deteksi Cepat & Penjemputan): Melakukan bed-check/audit presensi, berkoordinasi dengan Satpam & orang tua, serta menjemput siswa kembali ke asrama dengan aman',
+        '2. Mekanisme Tahap 2 (Pemeriksaan Fisik & Wawancara Krisis): Memastikan kondisi keselamatan fisik siswa dan menggali motif/kronologi keluar asrama melalui komunikasi empatik OARS',
+        '3. Mekanisme Tahap 3 (Konseling Reality Therapy & Edukasi Risiko): Membimbing siswa mengevaluasi bahaya keselamatan di luar asrama serta memahami SOP Kartu Izin Keluar (Exit Pass)',
+        '4. Mekanisme Tahap 4 (Kontrak Perilaku & Pembinaan Restoratif): Menandatangani Kontrak Perilaku Disiplin Asrama disertai wajib lapor harian kepada wali asuh',
+        '5. Mekanisme Tahap 5 (Penguatan Dukungan Sebaya & Patroli Keamanan): Memasang pendamping sebaya (buddy system), menyalurkan energi ke olahraga sore, dan memperketat pengawasan gerbang/pagar'
+      ],
+      penyelesaianKonkret:
+        'Menjemput dan mengamankan siswa kembali ke asrama, melakukan konseling akar masalah (homesick/pengaruh sebaya), memberlakukan kontrak disiplin dan wajib lapor, serta memperketat SOP izin keluar di pos Satpam.',
+      solusiLaporan:
+        'Melaksanakan intervensi Pekerjaan Sosial berbasis Crisis Intervention, Reality Therapy (Glasser), dan Restorative Discipline. Mekanisme yang dilakukan: (1) Deteksi cepat melalui apel malam/presensi, koordinasi Satpam/keluarga, dan penjemputan siswa; (2) Pemeriksaan kondisi fisik & asesmen motif keluar asrama; (3) Konseling kesadaran risiko keselamatan & penegakan SOP Kartu Izin Keluar; (4) Penandatanganan Kontrak Perilaku & wajib lapor harian; (5) Penguatan buddy system kamar serta patroli keamanan area perbatasan asrama.',
+      rekomendasiTindakLanjut: [
+        'Terapkan wajib Kartu Izin Keluar Asrama (Exit Pass) bertanda tangan Wali Asuh yang diverifikasi Satpam gerbang.',
+        'Jadwalkan kegiatan olahraga dan rekreasi terarah di dalam asrama untuk mencegah kejenuhan siswa.'
+      ]
+    };
+  }
+
+  // Template RHK: BANGUN TIDUR -> RHK 2
+  if (
+    text.includes('bangun tidur') ||
+    text.includes('sulit bangun') ||
+    text.includes('susah bangun') ||
+    text.includes('bangun pagi') ||
+    text.includes('bangun kesiangan') ||
+    text.includes('terlambat bangun') ||
+    text.includes('tidur lagi') ||
+    text.includes('begadang')
+  ) {
+    return {
+      recommendedRhk: '2',
+      rhkBadge: 'TEMPLATE RHK 2 - Kemandirian Peserta Didik',
+      rhkTitle: OFFICIAL_RHK_TITLES['2'],
+      kategoriTupoksi: '[TEMPLATE RHK 2] Pembiasaan Disiplin Bangun Tidur Pagi, Sleep Hygiene & Kemandirian Rutinitas Pagi (ADL)',
+      confidenceScore: 99,
+      alasanKesesuaian:
+        'Kedisiplinan bangun tidur tepat waktu pukul 04.30 WIB, manajemen higienitas tidur malam (sleep hygiene), serta kemandirian merapikan tempat tidur dan persiapan pagi merupakan indikator inti Kemandirian Peserta Didik (ADL) pada RHK 2.',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['2'],
+      gambaranKasus:
+        '[TEMPLATE RHK 2 — PERMASALAHAN BANGUN TIDUR] Siswa sulit dibangunkan pada pukul 04.30 WIB, sering menarik selimut dan tidur kembali setelah dibangunkan, atau bangun kesiangan akibat begadang mengobrol larut malam di kamar asrama sehingga menghambat persiapan pagi.',
+      metodeIntervensiPeksos: 'Task-Centered ADL Model (Reid & Epstein), Sleep Hygiene Regulation, Behavioral Chaining & Wake-Up Buddy System',
+      landasanTeori:
+        'Integrasi Task-Centered Casework Pekerjaan Sosial (Reid & Epstein), Modifikasi Perilaku Rantai Kebiasaan (Behavioral Chaining Skinner), serta Neurosains Ritme Sirkadian & Higienitas Tidur Remaja (Sleep Hygiene).',
+      tahapanIntervensi: [
+        '1. Mekanisme Tahap 1 (Deteksi & Asesmen Pola Tidur): Memetakan penyebab sulit bangun pagi (kebiasaan begadang mengobrol, kelelahan fisik, atau disregulasi jam biologis)',
+        '2. Mekanisme Tahap 2 (Pembangungan Persuasif Bertahap Pukul 04.30 WIB): Menyalakan lampu kamar, membuka ventilasi udara, menyapa siswa secara humanis, dan memastikan siswa duduk/berdiri meninggalkan kasur',
+        '3. Mekanisme Tahap 3 (Aktivasi Rantai ADL Pagi): Mengarahkan siswa langsung mencuci muka/berwudhu dan menerapkan disiplin "2 Menit Merapikan Tempat Tidur & Lipat Selimut"',
+        '4. Mekanisme Tahap 4 (Penertiban Jam Malam & Wake-Up Buddy): Menegakkan aturan matikan lampu (lights-out) pukul 21.30 WIB dan menunjuk teman sekamar sebagai pendamping bangun pagi',
+        '5. Mekanisme Tahap 5 (Monitoring Kartu Kendali Pagi): Mencatat waktu bangun dan kerapian kasur setiap pagi pukul 06.00 WIB disertai penguatan positif (Positive Reinforcement)'
+      ],
+      penyelesaianKonkret:
+        'Membangunkan siswa secara konsisten pukul 04.30 WIB hingga benar-benar beranjak ke kamar mandi, menertibkan jam tidur malam pukul 21.30 WIB, dan melatih siswa langsung merapikan kasur begitu bangun.',
+      solusiLaporan:
+        'Menerapkan intervensi Pekerjaan Sosial berbasis Task-Centered Model (Reid & Epstein), Behavioral Chaining, dan Neurosains Sleep Hygiene. Mekanisme yang dilakukan: (1) Asesmen pola tidur malam dan identifikasi faktor begadang/kelelahan; (2) Pembangungan persuasif bertahap pukul 04.30 WIB hingga siswa beranjak dari kasur; (3) Pembiasaan langsung cuci muka/wudhu dan merapikan tempat tidur dalam 2 menit; (4) Penegakan jam tidur malam (lights-out pukul 21.30 WIB) & sistem Wake-Up Buddy; (5) Evaluasi harian pada Kartu Kendali Kemandirian (ADL).',
+      rekomendasiTindakLanjut: [
+        'Lakukan patroli jam tenang malam pukul 21.30 WIB untuk memastikan seluruh kamar sudah memadamkan lampu utama.',
+        'Berikan penghargaan mingguan "Kamar Paling Disiplin Bangun Pagi" saat apel asrama.'
+      ]
+    };
+  }
+
+  // Template RHK: SHOLAT & IBADAH -> RHK 3
+  if (
+    text.includes('sholat') ||
+    text.includes('shalat') ||
+    text.includes('masbuq') ||
+    text.includes('musala') ||
+    text.includes('masjid') ||
+    text.includes('berjamaah') ||
+    text.includes('wudhu') ||
+    text.includes('subuh')
+  ) {
+    return {
+      recommendedRhk: '3',
+      rhkBadge: 'TEMPLATE RHK 3 - Bimbingan Aspek Kehidupan',
+      rhkTitle: OFFICIAL_RHK_TITLES['3'],
+      kategoriTupoksi: '[TEMPLATE RHK 3] Pembinaan Kedisiplinan Sholat Fardhu Berjamaah, Kekhusyukan Ibadah & Bimbingan Rohani',
+      confidenceScore: 99,
+      alasanKesesuaian:
+        'Pembiasaan sholat fardhu lima waktu secara berjamaah, penanganan siswa yang menunda waktu sholat atau bersembunyi di kamar, serta pembinaan adab ibadah dan mengaji merupakan inti pembinaan aspek kehidupan spiritual-sosial pada RHK 3.',
+      judulRekomendasi: OFFICIAL_RHK_TITLES['3'],
+      gambaranKasus:
+        '[TEMPLATE RHK 3 — PERMASALAHAN SHOLAT & IBADAH] Siswa kerap terlambat (masbuq) atau menunda panggilan azan, sengaja bersembunyi di kamar/kamar mandi saat waktu sholat berjamaah, atau bercanda dan kurang tertib gerakan/bacaan sholat di shaf belakang.',
+      metodeIntervensiPeksos: 'Social Group Work (Toseland & Rivas), Spiritual Casework, Scaffolding Praktik Ibadah & Ecological Supervision',
+      landasanTeori:
+        'Integrasi Metode Pekerjaan Sosial dengan Kelompok (Social Group Work Toseland & Rivas), Teori Perkembangan Moral-Spiritual (Kohlberg & Fowler), serta Pedagogi Keagamaan Inklusif (Scaffolding Vygotsky).',
+      tahapanIntervensi: [
+        '1. Mekanisme Tahap 1 (Early Prompting & Sweeping Kamar): Mengaktifkan pengingat 15 menit sebelum azan, menyisir kamar/kamar mandi secara humanis, dan mengunci kamar selama jam sholat berjamaah',
+        '2. Mekanisme Tahap 2 (Asesmen Hambatan Ibadah): Mengidentifikasi secara empatik apakah siswa menghindar karena belum hafal bacaan sholat, kelelahan, atau kurang pembiasaan dari rumah',
+        '3. Mekanisme Tahap 3 (Penataan Shaf & Klinik Praktik Sholat): Menempatkan pendamping di shaf belakang untuk menjaga ketertiban serta memberikan bimbingan privat/kelompok kecil tata cara wudhu dan bacaan sholat',
+        '4. Mekanisme Tahap 4 (Pemberdayaan Penggerak Sebaya): Menunjuk Duta Ibadah Kamar dan jadwal giliran muazin untuk membangun budaya saling mengingatkan',
+        '5. Mekanisme Tahap 5 (Monitoring Jurnal Ibadah & Refleksi): Mencatat presensi sholat 5 waktu, memandu dzikir penenang jiwa, dan memberikan apresiasi ketekunan ibadah'
+      ],
+      penyelesaianKonkret:
+        'Melakukan penyisiran persuasif ke kamar menjelang waktu sholat, mengatur ketertiban shaf di musala, membimbing bacaan sholat bagi siswa yang belum lancar, dan memantau presensi sholat berjamaah.',
+      solusiLaporan:
+        'Melaksanakan intervensi Pekerjaan Sosial berbasis Social Group Work (Toseland & Rivas), Teori Perkembangan Moral-Spiritual (Kohlberg), dan Scaffolding Ibadah. Mekanisme yang dilakukan: (1) Pengingat persiapan 15 menit pra-azan, penyisiran kamar persuasif, dan penguncian kamar saat jam sholat; (2) Asesmen diagnostik hambatan bacaan/gerakan sholat siswa; (3) Penataan shaf strategis & bimbingan praktik sholat/wudhu (tahsin sholat); (4) Penunjukan Duta Ibadah Kamar & jadwal muazin sebaya; (5) Monitoring presensi sholat 5 waktu dan evaluasi pembinaan rohani.',
+      rekomendasiTindakLanjut: [
+        'Kunci pintu kamar tidur asrama selama waktu sholat berjamaah berlangsung di musala.',
+        'Selenggarakan klinik bimbingan bacaan sholat dan Iqro kelompok kecil secara rutin.'
+      ]
+    };
+  }
 
   // 1. Direct Special Case Matchers for high-frequency user cases:
   // Kasus A: Tidak Mau Sekolah / Mogok Sekolah -> RHK 1
@@ -245,7 +434,7 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     };
   }
 
-  // Kasus D: Tidak Mau Makan / Mogok Makan -> RHK 2
+  // Kasus D: Template RHK Permasalahan Makan (Tidak Mau Makan / Mogok Makan / Pilih-pilih Makanan) -> RHK 2
   if (
     text.includes('tidak mau makan') ||
     text.includes('mogok makan') ||
@@ -254,35 +443,38 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     text.includes('malas makan') ||
     text.includes('menolak makan') ||
     text.includes('pilih-pilih makanan') ||
-    text.includes('picky eater')
+    text.includes('picky eater') ||
+    text.includes('membuang makanan') ||
+    text.includes('menyisakan makanan')
   ) {
     return {
       recommendedRhk: '2',
-      rhkBadge: 'RHK 2 - Kemandirian Peserta Didik',
+      rhkBadge: 'TEMPLATE RHK 2 - Kemandirian Peserta Didik',
       rhkTitle: OFFICIAL_RHK_TITLES['2'],
-      kategoriTupoksi: 'Pemenuhan Kebutuhan Dasar Gizi, Perawatan Diri & Kemandirian Makan (ADL)',
-      confidenceScore: 98,
+      kategoriTupoksi: '[TEMPLATE RHK 2] Pemenuhan Kebutuhan Dasar Gizi, Perawatan Diri & Kemandirian Makan (ADL)',
+      confidenceScore: 99,
       alasanKesesuaian:
-        'Kemandirian makan teratur, pemenuhan asupan nutrisi bergizi, serta perawatan kesehatan tubuh merupakan bagian pokok dari Activities of Daily Living (ADL) dan kemandirian fisik peserta didik pada RHK 2.',
+        'Kemandirian makan teratur, pemenuhan asupan nutrisi bergizi, ketertiban adab ruang makan, serta perawatan kesehatan tubuh merupakan bagian pokok dari Activities of Daily Living (ADL) dan kemandirian fisik peserta didik pada RHK 2.',
       judulRekomendasi: OFFICIAL_RHK_TITLES['2'],
       gambaranKasus:
-        'Siswa menolak makan pada jam makan asrama (tidak mau makan / mogok makan), membiarkan porsi makanan utuh di nampan, atau hanya mengonsumsi jajanan ringan sehingga berisiko mengalami lemas, maag, dan defisiensi nutrisi.',
-      metodeIntervensiPeksos: 'Biopsychosocial Nutrition Assessment, Task-Centered Casework & Supportive Mealtime Accompaniment',
+        '[TEMPLATE RHK 2 — PERMASALAHAN MAKAN] Siswa menolak makan pada jam makan asrama (mogok makan), pilih-pilih makanan (picky eater) menolak sayur/lauk bergizi, atau menyisakan porsi makanan di nampan karena mengonsumsi jajanan instan sehingga berisiko lemas dan defisiensi nutrisi.',
+      metodeIntervensiPeksos: 'Biopsychosocial Nutrition Assessment, Task-Centered Casework, Gradual Exposure & Supportive Mealtime Accompaniment',
       landasanTeori:
-        'Integrasi Model Biopsikososial (Engel), Task-Centered Model Pekerjaan Sosial (Reid & Epstein), Ilmu Gizi & Kesehatan Masyarakat (Pedoman Gizi Seimbang), serta Psikologi Perilaku (Gradual Exposure) untuk mengatasi hambatan nafsu makan.',
+        'Integrasi Model Biopsikososial (Engel), Task-Centered Model Pekerjaan Sosial (Reid & Epstein), Ilmu Gizi & Kesehatan Masyarakat (Pedoman Gizi Seimbang), serta Psikologi Perilaku (Gradual Exposure & Behavioral Chaining) untuk mengatasi hambatan makan.',
       tahapanIntervensi: [
-        '1. Asesmen biopsikososial penyebab penolakan makan (kesehatan lambung/mulut, faktor sensorik menu, atau suasana hati/homesick)',
-        '2. Pendampingan makan secara hangat di ruang makan komunal dengan porsi bertahap yang terukur',
-        '3. Psikoedukasi Ilmu Gizi Seimbang bagi pertumbuhan fisik dan fungsi kognitif otak',
-        '4. Advokasi kesehatan dan koordinasi dengan petugas dapur asrama serta ruang UKS untuk pemantauan status gizi'
+        '1. Mekanisme Tahap 1 (Deteksi & Asesmen Biopsikososial): Memeriksa kehadiran siswa di ruang makan serta mengidentifikasi penyebab penolakan makan (keluhan lambung/mulut, faktor sensorik menu, atau homesick)',
+        '2. Mekanisme Tahap 2 (Pendampingan Makan Terapeutik & Gradual Exposure): Menemani siswa makan secara hangat di ruang makan komunal dan memperkenalkan sayur/lauk bergizi secara bertahap',
+        '3. Mekanisme Tahap 3 (Regulasi Jadwal Jajan & Modifikasi Porsi): Melarang konsumsi jajanan instan 2 jam sebelum jam makan utama serta menyajikan makanan hangat bekerja sama dengan petugas dapur',
+        '4. Mekanisme Tahap 4 (Psikoedukasi Gizi & Rantai ADL Ruang Makan): Mengedukasi pedoman "Isi Piringku" dan membimbing alur mandiri (Makan Tuntas -> Cuci Nampan & Gelas Sendiri)',
+        '5. Mekanisme Tahap 5 (Monitoring Log Gizi & Koordinasi UKS): Mencatat ketuntasan porsi makan harian selama 7 hari serta memantau status gizi siswa bersama petugas UKS'
       ],
       penyelesaianKonkret:
-        'Menemani siswa makan dengan sabar di ruang makan asrama, menyajikan makanan dalam kondisi hangat, membatasi jajanan instan sebelum jam makan utama, dan memberikan apresiasi saat porsi makan habis.',
+        'Menemani siswa makan dengan sabar di ruang makan asrama, menyajikan makanan dalam kondisi hangat, membatasi jajanan instan sebelum jam makan utama, dan membimbing cuci alat makan mandiri.',
       solusiLaporan:
-        'Melakukan asesmen biopsikososial penyebab penolakan makan (Model Biopsikososial Engel & Ilmu Gizi Kesehatan Masyarakat), mendampingi siswa makan secara hangat di ruang makan komunal berbasis Task-Centered Casework (Reid & Epstein), memberikan edukasi gizi seimbang, serta berkoordinasi dengan petugas dapur dan UKS sesuai standar kinerja Pekerja Sosial.',
+        'Melakukan intervensi Pekerjaan Sosial berbasis Model Biopsikososial (Engel), Task-Centered Casework (Reid & Epstein), dan Ilmu Gizi Kesehatan Masyarakat. Mekanisme yang dilakukan: (1) Deteksi & asesmen biopsikososial penyebab masalah makan; (2) Pendampingan makan hangat & pengenalan sayur/protein bertahap (Gradual Exposure); (3) Pembatasan jajanan instan pra-makan & koordinasi menu hangat bersama dapur; (4) Edukasi Gizi Seimbang & pembiasaan cuci alat makan mandiri; (5) Monitoring buku log gizi harian bersama petugas UKS.',
       rekomendasiTindakLanjut: [
         'Pantau indeks massa tubuh (IMT) dan ketuntasan porsi makan harian siswa dalam buku log gizi kamar.',
-        'Terapkan aturan tidak jajan makanan ringan 1 jam sebelum jadwal makan utama asrama.'
+        'Terapkan aturan tidak jajan makanan ringan 2 jam sebelum jadwal makan utama asrama.'
       ],
       subTopikKeluargaKesehatan: 'kesehatan_anak'
     };

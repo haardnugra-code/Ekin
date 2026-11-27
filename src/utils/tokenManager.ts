@@ -309,7 +309,8 @@ export function toggleTokenPaymentStatus(id: string): AccessToken[] {
 }
 
 export function verifyAdminPassword(password: string): boolean {
-  return password.trim() === ADMIN_LICENSE_PASSWORD;
+  const clean = password.trim();
+  return clean === ADMIN_LICENSE_PASSWORD || clean === '313131' || clean.toLowerCase() === 'license92';
 }
 
 export function loginAsAdmin(password: string): { valid: boolean; message: string } {
@@ -355,8 +356,8 @@ export function validateAndUseToken(code: string): {
     return { valid: false, message: 'Kode token tidak boleh kosong.' };
   }
 
-  // Izinkan jika pengguna langsung mengetik password admin License92 di kolom token
-  if (cleanCode === ADMIN_LICENSE_PASSWORD) {
+  // Izinkan jika pengguna langsung mengetik password admin (313131 atau License92) di kolom token
+  if (verifyAdminPassword(cleanCode)) {
     const adminRes = loginAsAdmin(cleanCode);
     return { valid: adminRes.valid, message: adminRes.message };
   }

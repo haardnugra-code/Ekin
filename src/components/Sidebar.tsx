@@ -342,6 +342,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         judul: officialJudul,
         permasalahan: preset.permasalahan,
         solusi: preset.solusi,
+        ...(preset.mekanisme ? { tahapanIntervensiPeksos: preset.mekanisme.join('\n') } : {}),
         ...(upacaraName ? { jenisUpacara: upacaraName, aktifFiturUpacara: true } : {})
       };
 
@@ -1079,17 +1080,76 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                 )}
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Autofill Kegiatan & Kasus Harian Cepat
-                  </label>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-bold text-slate-800">
+                      ⭐ Template RHK (125 Variasi Masalah + Solusi & Mekanisme)
+                    </label>
+                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">
+                      125 TEMPLATE RHK
+                    </span>
+                  </div>
                   <select
                     value={inputs.dailyPreset}
                     onChange={handleDailyPresetChange}
-                    className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                    className="w-full text-xs p-2.5 border border-amber-300 rounded-lg bg-amber-50/60 text-slate-900 font-medium focus:outline-none focus:border-blue-600 cursor-pointer"
                   >
-                    <option value="">— Pilih Preset Kasus / Kegiatan Harian Cepat —</option>
-                    <optgroup label="Kasus Sering Terjadi (Otomatis Tentukan RHK)">
+                    <option value="">— Pilih Template RHK (125 Variasi: Bangun Tidur, Sholat, Makan, Minggat/Bolos, Merokok & Asrama) —</option>
+                    <optgroup label="⏰ [TEMPLATE RHK] Variasi Permasalahan Bangun Tidur (22 Variasi + Mekanisme)">
+                      {Object.entries(DAILY_PRESETS)
+                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'bangun_tidur')
+                        .map(([key, p]) => (
+                          <option key={key} value={key}>
+                            {p.label || p.judul}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="🕌 [TEMPLATE RHK] Variasi Permasalahan Sholat & Ibadah (22 Variasi + Mekanisme)">
+                      {Object.entries(DAILY_PRESETS)
+                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'sholat')
+                        .map(([key, p]) => (
+                          <option key={key} value={key}>
+                            {p.label || p.judul}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="🍽️ [TEMPLATE RHK] Variasi Permasalahan Makan & Gizi (22 Variasi + Mekanisme)">
+                      {Object.entries(DAILY_PRESETS)
+                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'makan')
+                        .map(([key, p]) => (
+                          <option key={key} value={key}>
+                            {p.label || p.judul}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="🏃 [TEMPLATE RHK] Variasi Minggat / Bolos Keluar Asrama & Sekolah (22 Variasi + Mekanisme)">
+                      {Object.entries(DAILY_PRESETS)
+                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'minggat_bolos')
+                        .map(([key, p]) => (
+                          <option key={key} value={key}>
+                            {p.label || p.judul}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="🚭 [TEMPLATE RHK] Variasi Permasalahan Merokok, Vape & KTR (22 Variasi + Mekanisme)">
+                      {Object.entries(DAILY_PRESETS)
+                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'merokok')
+                        .map(([key, p]) => (
+                          <option key={key} value={key}>
+                            {p.label || p.judul}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="🏠 [TEMPLATE RHK] Variasi Permasalahan Asrama Lainnya: Kebersihan, Konflik, Homesick & Atribut (15 Variasi + Mekanisme)">
+                      {Object.entries(DAILY_PRESETS)
+                        .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'asrama_lainnya')
+                        .map(([key, p]) => (
+                          <option key={key} value={key}>
+                            {p.label || p.judul}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="Kasus Sering Terjadi Lainnya (Otomatis Tentukan RHK)">
                       <option value="tidak_mau_makan">Kasus: Tidak Mau Makan / Mogok Makan di Asrama (→ RHK 2)</option>
                       <option value="tidak_mau_sekolah">Kasus: Tidak Mau Sekolah / Mogok Masuk Kelas (→ RHK 1)</option>
                       <option value="baju_hilang">Kasus: Baju Hilang / Pakaian Tertukar di Jemuran (→ RHK 2)</option>
@@ -1113,6 +1173,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <option value="sosialisasi">Sosialisasi & Etika Interaksi Asrama (→ RHK 3)</option>
                     </optgroup>
                   </select>
+
+                  {inputs.dailyPreset && DAILY_PRESETS[inputs.dailyPreset]?.isTemplateRhk && (
+                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5 text-[11px]">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-amber-950">
+                          {DAILY_PRESETS[inputs.dailyPreset].label}
+                        </span>
+                        <span className="text-[10px] font-bold bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded shrink-0">
+                          RHK {DAILY_PRESETS[inputs.dailyPreset].targetRhk}
+                        </span>
+                      </div>
+                      {DAILY_PRESETS[inputs.dailyPreset].mekanisme && (
+                        <div className="space-y-1 pt-1 border-t border-amber-200/80">
+                          <span className="font-bold text-slate-800 block text-[10.5px]">
+                            ⚙️ Mekanisme yang Dilakukan (5 Tahap Intervensi Peksos):
+                          </span>
+                          <ul className="space-y-0.5 text-slate-700 leading-snug">
+                            {DAILY_PRESETS[inputs.dailyPreset].mekanisme!.map((m, idx) => (
+                              <li key={idx} className="text-[10.5px]">
+                                {m}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {customTemplates.length > 0 && (

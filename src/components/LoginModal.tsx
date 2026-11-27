@@ -224,7 +224,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   };
 
   const handleAdminUnlimitedLogin = () => {
-    const res = loginAsAdmin(adminPassword || 'License92');
+    const res = loginAsAdmin(adminPassword || '313131');
     if (res.valid) {
       showToast(res.message, 'success');
       onLoginSuccess();

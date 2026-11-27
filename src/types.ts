@@ -212,6 +212,10 @@ export interface DailyPreset {
   judul: string;
   permasalahan: string;
   solusi: string;
+  label?: string;
+  isTemplateRhk?: boolean;
+  kategoriTemplate?: 'bangun_tidur' | 'sholat' | 'makan' | 'minggat_bolos' | 'merokok' | 'asrama_lainnya';
+  mekanisme?: string[];
 }
 
 export interface CustomRhkTemplate {
