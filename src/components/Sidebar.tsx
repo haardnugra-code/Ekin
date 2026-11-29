@@ -2320,22 +2320,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <input
                           type="text"
                           value={inputs.kopEselon1 ?? ''}
-                          onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.target.value }))}
-                          placeholder="Baris 2: PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)"
-                          className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
-                        />
-                        <input
-                          type="text"
-                          value={inputs.kopEselon2 ?? ''}
-                          onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.target.value }))}
-                          placeholder="Baris 3 (Opsional): Eselon II / Keterangan Tambahan"
+                          onChange={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.target.value, kopEselon2: '' }))}
+                          placeholder="Baris 2: PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI"
                           className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
                         />
                         <input
                           type="text"
                           value={inputs.kopUnitKerja ?? ''}
                           onChange={(e) => setInputs((prev) => ({ ...prev, kopUnitKerja: e.target.value }))}
-                          placeholder="Baris 4: Sekolah Rakyat Terintegrasi 31 Palembang"
+                          placeholder="Baris 3: Sekolah Rakyat Terintegrasi 31 Palembang"
                           className="w-full text-xs p-1.5 border border-slate-200 rounded bg-white"
                         />
                         <textarea

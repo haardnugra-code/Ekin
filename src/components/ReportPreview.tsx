@@ -350,31 +350,18 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             {inputs.kopInstansiUtama ?? 'KEMENTERIAN SOSIAL REPUBLIK INDONESIA'}
           </h1>
         )}
-        {(inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
-          ? inputs.kopEselon1
-          : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)') && (
-          <h2
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.currentTarget.innerText.trim() }))}
-            className="text-[11.5pt] uppercase leading-snug font-bold cursor-text hover:bg-amber-50 focus:bg-amber-50 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1"
-          >
-            {inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
-              ? inputs.kopEselon1
-              : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)'}
-          </h2>
-        )}
-        {inputs.kopEselon2 &&
-          !inputs.kopEselon2.toUpperCase().includes('PUSAT PENDIDIKAN') && (
-            <h2
-              contentEditable
-              suppressContentEditableWarning
-              onBlur={(e) => setInputs((prev) => ({ ...prev, kopEselon2: e.currentTarget.innerText.trim() }))}
-              className="text-[11pt] uppercase leading-snug font-bold cursor-text hover:bg-amber-50 focus:bg-amber-50 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1"
-            >
-              {inputs.kopEselon2}
-            </h2>
-          )}
+        <h2
+          contentEditable
+          suppressContentEditableWarning
+          onBlur={(e) => setInputs((prev) => ({ ...prev, kopEselon1: e.currentTarget.innerText.trim(), kopEselon2: '' }))}
+          className="text-[11.5pt] uppercase leading-snug font-bold cursor-text hover:bg-amber-50 focus:bg-amber-50 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1"
+        >
+          {inputs.kopEselon1 &&
+          inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL' &&
+          !inputs.kopEselon1.toUpperCase().includes('PUSAT PENDIDIKAN')
+            ? inputs.kopEselon1
+            : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI'}
+        </h2>
         {(inputs.kopUnitKerja ?? 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG') && (
           <h2
             contentEditable
@@ -977,16 +964,12 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 {inputs.kopInstansiUtama || 'KEMENTERIAN SOSIAL REPUBLIK INDONESIA'}
               </p>
               <p className="text-[11pt] font-bold uppercase">
-                {inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
+                {inputs.kopEselon1 &&
+                inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL' &&
+                !inputs.kopEselon1.toUpperCase().includes('PUSAT PENDIDIKAN')
                   ? inputs.kopEselon1
-                  : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)'}
+                  : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI'}
               </p>
-              {inputs.kopEselon2 &&
-                !inputs.kopEselon2.toUpperCase().includes('PUSAT PENDIDIKAN') && (
-                  <p className="text-[10.5pt] font-bold uppercase">
-                    {inputs.kopEselon2}
-                  </p>
-                )}
               <p className="text-[12.5pt] font-bold uppercase mt-0.5">
                 {inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG'}
               </p>
@@ -1014,9 +997,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           style={paperStyle}
         >
           <div>
-            {renderKopSurat()}
-
-            {/* JUDUL HALAMAN 2: DAFTAR ISI */}
+            {/* JUDUL HALAMAN 2: DAFTAR ISI (Tanpa Duplikasi Kop Surat — Kop Surat Hanya Satu di Halaman Isi Laporan) */}
             <div className="text-center mb-4 avoid-break">
               <h2
                 className="font-bold text-[13pt] uppercase tracking-wider underline underline-offset-4"

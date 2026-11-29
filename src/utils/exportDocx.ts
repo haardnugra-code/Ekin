@@ -167,13 +167,16 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       new Paragraph({
         alignment: AlignmentType.CENTER,
         children: [
-          new TextRun({ text: inputs.kopEselon1 || 'SEKRETARIAT JENDERAL', bold: true, size: 22 }),
-        ],
-      }),
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        children: [
-          new TextRun({ text: inputs.kopEselon2 || 'PUSAT PENDIDIKAN PELATIHAN DAN PENGEMBANGAN PROFESI', bold: true, size: 20 }),
+          new TextRun({
+            text:
+              inputs.kopEselon1 &&
+              inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL' &&
+              !inputs.kopEselon1.toUpperCase().includes('PUSAT PENDIDIKAN')
+                ? inputs.kopEselon1
+                : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI',
+            bold: true,
+            size: 22
+          }),
         ],
       }),
       new Paragraph({
@@ -496,9 +499,11 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
         children: [
           new TextRun({
             text: (
-              inputs.kopEselon1 && inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL'
+              inputs.kopEselon1 &&
+              inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL' &&
+              !inputs.kopEselon1.toUpperCase().includes('PUSAT PENDIDIKAN')
                 ? inputs.kopEselon1
-                : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)'
+                : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI'
             ).toUpperCase(),
             bold: true,
             size: 22
@@ -534,13 +539,12 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     );
 
     // =========================================================================
-    // HALAMAN 2: DAFTAR ISI OTOMATIS & ABSTRAK KAJIAN ILMIAH (BERDIRI SENDIRI)
+    // HALAMAN 2: DAFTAR ISI OTOMATIS & ABSTRAK KAJIAN ILMIAH (TANPA DUPLIKASI KOP SURAT)
     // =========================================================================
     bodyElements.push(
-      kopTable,
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { before: 200, after: 60 },
+        spacing: { before: 120, after: 60 },
         children: [
           new TextRun({ text: 'DAFTAR ISI', bold: true, underline: {}, size: 28 })
         ]

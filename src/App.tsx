@@ -194,7 +194,7 @@ export default function App() {
     tampilkanNomorHalaman: true,
     formatNomorHalaman: "- {n} -",
     kopInstansiUtama: "KEMENTERIAN SOSIAL REPUBLIK INDONESIA",
-    kopEselon1: "PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)",
+    kopEselon1: "PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI",
     kopEselon2: "",
     kopUnitKerja: "SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG",
     kopAlamat: "Jl. Komp. Sosial, Km. 5, Kel. Sukabangun, Kec. Sukarami, Kota Palembang, Prov. Sumatera Selatan, Kode Pos 30151, email: srt31palembang@gmail.com"
@@ -263,20 +263,15 @@ export default function App() {
       merged.aktifFiturJurnalIlmiah = true;
       merged.modeLaporanKhusus = true;
     }
-    // Migrasi Cover Sekretariat Jenderal -> Pusdiklatbangprof
+    // Pastikan Kop Surat Pusat Pendidikan, Pelatihan, dan Pengembangan Profesi hanya satu baris
     if (
       !merged.kopEselon1 ||
-      merged.kopEselon1.trim().toUpperCase() === "SEKRETARIAT JENDERAL"
-    ) {
-      merged.kopEselon1 = "PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI (PUSDIKLATBANGPROF)";
-    }
-    if (
-      merged.kopEselon2 &&
-      merged.kopEselon2.toUpperCase().includes("PUSAT PENDIDIKAN") &&
+      merged.kopEselon1.trim().toUpperCase() === "SEKRETARIAT JENDERAL" ||
       merged.kopEselon1.toUpperCase().includes("PUSAT PENDIDIKAN")
     ) {
-      merged.kopEselon2 = "";
+      merged.kopEselon1 = "PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI";
     }
+    merged.kopEselon2 = "";
     // Kunci judul laporan agar selalu sesuai dengan judul resmi RHK
     if (merged.rhk && merged.rhk !== "custom") {
       merged.judul = getOfficialRhkTitle(merged.rhk, merged.customTitle);

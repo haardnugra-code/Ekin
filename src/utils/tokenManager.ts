@@ -35,6 +35,8 @@ export interface ActiveTokenSession {
 }
 
 export const ADMIN_LICENSE_PASSWORD = 'License92';
+export const WALI_CONFIRMATION_KEY = '081352264191';
+export const WALI_CONFIRMATION_WA = '6281352264191';
 export const PACKAGE_PRICE_IDR = 25000;
 export const PACKAGE_QUOTA_GENERATES = 25;
 
@@ -310,14 +312,19 @@ export function toggleTokenPaymentStatus(id: string): AccessToken[] {
 
 export function verifyAdminPassword(password: string): boolean {
   const clean = password.trim();
-  return clean === ADMIN_LICENSE_PASSWORD || clean === '313131' || clean.toLowerCase() === 'license92';
+  return (
+    clean === ADMIN_LICENSE_PASSWORD ||
+    clean === '313131' ||
+    clean === WALI_CONFIRMATION_KEY ||
+    clean.toLowerCase() === 'license92'
+  );
 }
 
 export function loginAsAdmin(password: string): { valid: boolean; message: string } {
   if (!verifyAdminPassword(password)) {
     return {
       valid: false,
-      message: 'Password Administrator tidak sesuai.',
+      message: 'Password / Key Konfirmasi Wali tidak sesuai.',
     };
   }
 
@@ -328,7 +335,7 @@ export function loginAsAdmin(password: string): { valid: boolean; message: strin
     ACTIVE_SESSION_TOKEN_KEY,
     JSON.stringify({
       code: 'ADMIN-LICENSE92',
-      label: 'Administrator Utama (Unlimited Generate)',
+      label: 'Administrator / Wali Terverifikasi (Unlimited Generate)',
       expiresAt,
       authenticatedAt: now.toISOString(),
       quotaTotal: 999999,
@@ -340,7 +347,7 @@ export function loginAsAdmin(password: string): { valid: boolean; message: strin
 
   return {
     valid: true,
-    message: 'Login Administrator berhasil! Kuota Generate Laporan tanpa batas (Unlimited).',
+    message: 'Verifikasi Key Wali / Administrator berhasil! Kuota Generate Laporan aktif.',
   };
 }
 
@@ -356,7 +363,7 @@ export function validateAndUseToken(code: string): {
     return { valid: false, message: 'Kode token tidak boleh kosong.' };
   }
 
-  // Izinkan jika pengguna langsung mengetik password admin (313131 atau License92) di kolom token
+  // Izinkan jika pengguna langsung mengetik Key Konfirmasi Wali (081352264191) atau password admin (313131 / License92)
   if (verifyAdminPassword(cleanCode)) {
     const adminRes = loginAsAdmin(cleanCode);
     return { valid: adminRes.valid, message: adminRes.message };
@@ -369,8 +376,7 @@ export function validateAndUseToken(code: string): {
   if (!found) {
     return {
       valid: false,
-      message:
-        'Kode token tidak ditemukan! Anda tidak dapat login sebelum membayar Rp 25.000 dan melakukan konfirmasi pembayaran.',
+      message: `Kode token tidak ditemukan! Anda tidak dapat login sebelum membayar Rp 25.000 dan melakukan Konfirmasi Pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}).`,
     };
   }
 
@@ -380,7 +386,7 @@ export function validateAndUseToken(code: string): {
       valid: false,
       isUnpaid: true,
       token: found,
-      message: `Login Ditolak! Token ${found.code} (Tagihan ${found.invoiceId}) BELUM DIBAYAR. Silakan selesaikan pembayaran Rp 25.000 dan klik Konfirmasi Telah Membayar terlebih dahulu.`,
+      message: `Login Ditolak! Token ${found.code} (Tagihan ${found.invoiceId}) BELUM DIBAYAR. Silakan selesaikan pembayaran Rp 25.000 dan lakukan Konfirmasi Pembayaran Key Wali (${WALI_CONFIRMATION_KEY}) terlebih dahulu.`,
     };
   }
 
@@ -401,7 +407,7 @@ export function validateAndUseToken(code: string): {
       valid: false,
       isExhausted: true,
       token: found,
-      message: `Kuota ${found.quotaTotal}x Generate Laporan pada token ${found.code} telah habis! Silakan bayar lagi Rp 25.000 dan konfirmasi pembayaran untuk mendapat 25 generate laporan baru.`,
+      message: `Kuota ${found.quotaTotal}x Generate Laporan pada token ${found.code} telah habis! Silakan bayar lagi Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) untuk mendapat 25 generate laporan baru.`,
     };
   }
 
