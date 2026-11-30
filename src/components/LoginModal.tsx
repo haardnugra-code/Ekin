@@ -67,7 +67,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [unpaidTokenTarget, setUnpaidTokenTarget] = useState<AccessToken | null>(null);
 
   // Step 1 & Step 2 Payment Confirmation State (Rp 25.000 = 25 Generate)
-  const [buyerName, setBuyerName] = useState('M Ardian Nugraha');
+  const [buyerName, setBuyerName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<
     'Transfer Bank Manual' | 'QRIS Manual' | 'E-Wallet Manual'
   >('Transfer Bank Manual');
@@ -644,7 +644,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       {confirmedPaidToken.code}
                     </div>
                     <div className="text-[10px] text-emerald-700 mt-0.5">
-                      Ref Bayar: {confirmedPaidToken.paymentReference}
+                      Ref Bayar: {confirmedPaidToken.paymentRef}
                     </div>
                   </div>
                   <button
@@ -664,6 +664,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </>
                     )}
                   </button>
+                </div>
+
+                <div className="bg-white/90 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 leading-relaxed">
+                  <strong>Akun Baru Fresh (JSON Terpisah):</strong> Pembayaran ini memiliki akun JSON tersendiri. Saat masuk, Anda akan langsung dipandu <strong>Tutorial Pengaturan Awal</strong> untuk mengisi Nama Sekolah, Nama Wali Asuh, dan settingan laporan sekolah Anda.
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -966,7 +970,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             {t.code}
                           </div>
                           <div className="text-[10px] text-[#5C6475] truncate">
-                            {t.buyerName} · {t.isPaid ? `LUNAS (${t.paymentReference || 'Admin'})` : 'BELUM BAYAR'} · Sisa {rem}/{t.quotaTotal}
+                            {t.buyerName} · {t.isPaid ? `LUNAS (${t.paymentRef || 'Admin'})` : 'BELUM BAYAR'} · Sisa {rem}/{t.quotaTotal}
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">

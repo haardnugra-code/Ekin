@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, ChangeEvent, Suspense } from 'react';
-import { Menu, Printer, Loader2, Minimize2, FileDown, Settings, Sparkles, BellRing, Wand2, X } from 'lucide-react';
+import { Menu, Printer, Loader2, Minimize2, FileDown, Settings, Sparkles, BellRing, Wand2, X, GraduationCap } from 'lucide-react';
 import { ReportInputs, ReportOutputs, ArchiveItem } from './types';
 import { DEFAULT_DASAR_HUKUM, RHK_DATA, DAILY_PRESETS } from './data/presets';
 import { getOfficialRhkTitle } from './data/thousandCasesMatrix';
@@ -8,6 +8,7 @@ import { Sidebar } from './components/Sidebar';
 import { ReportPreview } from './components/ReportPreview';
 import { DashboardOverview } from './components/DashboardOverview';
 import { LandingPageView } from './components/LandingPageView';
+import { FreshAccountTutorialModal } from './components/FreshAccountTutorialModal';
 import { Toast } from './components/Toast';
 import { saveToGoogleSheet, saveArchiveToGoogleSheet, saveMultipleArchivesToGoogleSheet, DEFAULT_SHEET_URL } from './utils/googleSheet';
 import { generateDigitalSignatureQr } from './utils/qrGenerator';
@@ -28,6 +29,13 @@ import { buildSpecialReportFromProblem } from './utils/specialReportGenerator';
 import { generateParaphrasedFormalReport } from './utils/paraphraseEngine';
 import { incrementAndFormatNomorSurat, downloadReportJsonFile } from './utils/autoNumberAndJson';
 import { getSelectedProblemSubtitle, buildDefaultLaporanKegiatanRows } from './utils/laporanKegiatanTambahan';
+import {
+  ADMIN_ACCOUNT_ID,
+  TokenAccountJsonData,
+  getActiveAccountId,
+  loadAccountJson,
+  saveAccountJson,
+} from './utils/accountJsonStore';
 
 const EditArchiveModal = React.lazy(() => import('./components/EditArchiveModal').then((m) => ({ default: m.EditArchiveModal })));
 const PustakaRhkModal = React.lazy(() => import('./components/PustakaRhkModal').then((m) => ({ default: m.PustakaRhkModal })));
@@ -326,125 +334,168 @@ export default function App() {
     return merged;
   };
 
-  // Form Inputs State (Restored from localStorage draft if available)
+  // Per-Token Isolated JSON Account State (Admin stays permanent; each payment has its own fresh JSON account)
+  const [currentAccountJson, setCurrentAccountJson] = useState<TokenAccountJsonData>(() => {
+    const activeSession = checkActiveTokenSession();
+    const accId = getActiveAccountId(activeSession);
+    return loadAccountJson(accId, DEFAULT_INPUTS, DEFAULT_OUTPUTS, {
+      invoiceId: activeSession.invoiceId,
+      buyerName: activeSession.buyerName,
+    });
+  });
+
+  const [isTutorialOpen, setIsTutorialOpen] = useState<boolean>(() => {
+    const activeSession = checkActiveTokenSession();
+    if (!activeSession.isValid || activeSession.isUnlimited) return false;
+    const accId = getActiveAccountId(activeSession);
+    const acc = loadAccountJson(accId, DEFAULT_INPUTS, DEFAULT_OUTPUTS, {
+      invoiceId: activeSession.invoiceId,
+      buyerName: activeSession.buyerName,
+    });
+    return acc.accountType === 'PAID_USER' && (!acc.tutorialCompleted || acc.isFreshAccount);
+  });
+
+  // Form Inputs State (Restored from the active account's JSON)
   const [inputs, setInputs] = useState<ReportInputs>(() => {
-    try {
-      const saved = localStorage.getItem('peksos_inputs_draft');
-      if (saved) {
-        return applyPermensos8Migration(JSON.parse(saved));
-      }
-    } catch (e) {
-      console.error("Gagal memuat draf inputs:", e);
-    }
-    return DEFAULT_INPUTS;
+    return applyPermensos8Migration(currentAccountJson.inputs);
   });
 
-  // Report Text Outputs State (Restored from localStorage draft if available)
+  // Report Text Outputs State (Restored from the active account's JSON)
   const [outputs, setOutputs] = useState<ReportOutputs>(() => {
-    try {
-      const saved = localStorage.getItem('peksos_outputs_draft');
-      if (saved) {
-        return { ...DEFAULT_OUTPUTS, ...JSON.parse(saved) };
-      }
-    } catch (e) {
-      console.error("Gagal memuat draf outputs:", e);
-    }
-    return DEFAULT_OUTPUTS;
+    return { ...DEFAULT_OUTPUTS, ...currentAccountJson.outputs };
   });
 
-  // Autosave State & Effect (Real-time to IndexedDB + Backup to localStorage)
+  // Archives State (Restored from the active account's JSON)
+  const [archives, setArchives] = useState<ArchiveItem[]>(() => {
+    return Array.isArray(currentAccountJson.archives) ? currentAccountJson.archives : [];
+  });
+
+  // Autosave State & Effect (Per-Account JSON + IndexedDB for Admin)
   const [lastAutosaveTime, setLastAutosaveTime] = useState<string | null>(() => {
     return localStorage.getItem('peksos_last_autosave_time') || null;
   });
   const [idbDraftSaved, setIdbDraftSaved] = useState<boolean>(true);
 
-  // Load Auto-Draft from IndexedDB on initial mount
+  // Load Auto-Draft from IndexedDB on initial mount ONLY for the permanent Admin account
   useEffect(() => {
     let isMounted = true;
-    loadAutoDraft().then((draft) => {
-      if (isMounted && draft && draft.inputs && draft.outputs) {
-        setInputs((prev) => applyPermensos8Migration({ ...prev, ...draft.inputs }));
-        setOutputs((prev) => ({ ...prev, ...draft.outputs }));
-        const timeFormatted = new Date(draft.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setLastAutosaveTime(timeFormatted);
-      }
-    }).catch((err) => {
-      console.error("Gagal memuat Auto-Draft dari IndexedDB:", err);
-    });
-    return () => { isMounted = false; };
+    const accId = getActiveAccountId(tokenSession);
+    if (accId !== ADMIN_ACCOUNT_ID) {
+      return () => {
+        isMounted = false;
+      };
+    }
+    loadAutoDraft()
+      .then((draft) => {
+        if (isMounted && draft && draft.inputs && draft.outputs) {
+          setInputs((prev) => applyPermensos8Migration({ ...prev, ...draft.inputs }));
+          setOutputs((prev) => ({ ...prev, ...draft.outputs }));
+          const timeFormatted = new Date(draft.updatedAt).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          });
+          setLastAutosaveTime(timeFormatted);
+        }
+      })
+      .catch((err) => {
+        console.error('Gagal memuat Auto-Draft dari IndexedDB:', err);
+      });
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Real-time Debounced Auto-Save to IndexedDB (and sync to localStorage)
+  // Real-time Debounced Auto-Save to the Active Token's Isolated JSON Account
   useEffect(() => {
     setIdbDraftSaved(false);
     const handler = setTimeout(() => {
-      saveAutoDraft(inputs, outputs)
-        .then(() => {
-          setIdbDraftSaved(true);
-          const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          setLastAutosaveTime(nowStr);
-          try {
-            localStorage.setItem('peksos_inputs_draft', JSON.stringify(inputs));
-            localStorage.setItem('peksos_outputs_draft', JSON.stringify(outputs));
-            localStorage.setItem('peksos_last_autosave_time', nowStr);
-          } catch (e) {
-            console.warn("localStorage penuh, draf tetap aman tersimpan di IndexedDB:", e);
-          }
+      const accId = getActiveAccountId(tokenSession);
+      setCurrentAccountJson((prevAcc) =>
+        saveAccountJson(accId, prevAcc, {
+          inputs,
+          outputs,
+          archives,
         })
-        .catch((err) => {
-          console.error("Gagal menyimpan Auto-Draft ke IndexedDB:", err);
-        });
-    }, 600); // 600ms debounce for real-time responsiveness
+      );
+
+      const nowStr = new Date().toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      setLastAutosaveTime(nowStr);
+      setIdbDraftSaved(true);
+
+      // Sync legacy storage & IndexedDB ONLY for the permanent Admin account
+      if (accId === ADMIN_ACCOUNT_ID) {
+        saveAutoDraft(inputs, outputs).catch(() => {});
+        try {
+          localStorage.setItem('peksos_inputs_draft', JSON.stringify(inputs));
+          localStorage.setItem('peksos_outputs_draft', JSON.stringify(outputs));
+          localStorage.setItem('peksos_archives', JSON.stringify(archives));
+          localStorage.setItem('peksos_last_autosave_time', nowStr);
+        } catch {}
+      }
+    }, 500);
 
     return () => clearTimeout(handler);
-  }, [inputs, outputs]);
+  }, [inputs, outputs, archives, tokenSession]);
 
   const performAutosave = useCallback(() => {
-    saveAutoDraft(inputs, outputs);
-    try {
-      localStorage.setItem('peksos_inputs_draft', JSON.stringify(inputs));
-      localStorage.setItem('peksos_outputs_draft', JSON.stringify(outputs));
-      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      localStorage.setItem('peksos_last_autosave_time', nowStr);
-      setLastAutosaveTime(nowStr);
-    } catch (e) {
-      console.warn("Gagal menyimpan ke localStorage:", e);
+    const accId = getActiveAccountId(tokenSession);
+    setCurrentAccountJson((prevAcc) =>
+      saveAccountJson(accId, prevAcc, {
+        inputs,
+        outputs,
+        archives,
+      })
+    );
+    const nowStr = new Date().toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLastAutosaveTime(nowStr);
+    if (accId === ADMIN_ACCOUNT_ID) {
+      saveAutoDraft(inputs, outputs);
+      try {
+        localStorage.setItem('peksos_inputs_draft', JSON.stringify(inputs));
+        localStorage.setItem('peksos_outputs_draft', JSON.stringify(outputs));
+        localStorage.setItem('peksos_archives', JSON.stringify(archives));
+        localStorage.setItem('peksos_last_autosave_time', nowStr);
+      } catch {}
     }
-  }, [inputs, outputs]);
+  }, [inputs, outputs, archives, tokenSession]);
 
   const handleManualDraftSave = useCallback(() => {
     performAutosave();
-    showToast("Draf formulir tersimpan di IndexedDB & lokal!", "success");
+    showToast('Draf & konfigurasi berhasil disimpan ke JSON akun ini!', 'success');
   }, [performAutosave, showToast]);
 
   const handleResetDraft = useCallback(() => {
-    if (window.confirm("Apakah Anda yakin ingin mereset formulir dan mengosongkan draf tersimpan?")) {
-      try {
-        localStorage.removeItem('peksos_inputs_draft');
-        localStorage.removeItem('peksos_outputs_draft');
-        localStorage.removeItem('peksos_last_autosave_time');
-      } catch {}
-      clearAutoDraft();
+    if (
+      window.confirm('Apakah Anda yakin ingin mereset formulir dan mengosongkan draf tersimpan?')
+    ) {
+      const accId = getActiveAccountId(tokenSession);
+      if (accId === ADMIN_ACCOUNT_ID) {
+        try {
+          localStorage.removeItem('peksos_inputs_draft');
+          localStorage.removeItem('peksos_outputs_draft');
+          localStorage.removeItem('peksos_last_autosave_time');
+        } catch {}
+        clearAutoDraft();
+      }
       setInputs(DEFAULT_INPUTS);
       setOutputs(DEFAULT_OUTPUTS);
       setLastAutosaveTime(null);
-      showToast("Formulir berhasil direset ke pengaturan awal.", "info");
+      showToast('Formulir berhasil direset ke pengaturan awal.', 'info');
     }
-  }, [showToast]);
-
-  // Archives State
-  const [archives, setArchives] = useState<ArchiveItem[]>(() => {
-    try {
-      const stored = localStorage.getItem('peksos_archives');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
+  }, [showToast, tokenSession]);
 
   const [editingArchive, setEditingArchive] = useState<ArchiveItem | null>(null);
 
-  // Helper: Simpan otomatis ke JSON (Arsip Lokal + JSON Snapshot + Opsional Auto-Download File .json) setiap kali Generate
+  // Helper: Simpan otomatis ke JSON Akun Aktif setiap kali Generate
   const commitAutoJsonOnGenerate = useCallback(
     (nextInputs: ReportInputs, nextOutputs: ReportOutputs) => {
       const nowTime = new Date();
@@ -457,29 +508,37 @@ export default function App() {
           month: 'short',
           year: 'numeric',
           hour: '2-digit',
-          minute: '2-digit'
-        })
+          minute: '2-digit',
+        }),
       };
+
+      const accId = getActiveAccountId(checkActiveTokenSession());
 
       setArchives((prev) => {
         const updated = [newReport, ...prev];
-        try {
-          localStorage.setItem('peksos_archives', JSON.stringify(updated));
-          localStorage.setItem('peksos_latest_generated_json', JSON.stringify(newReport, null, 2));
-          localStorage.setItem('peksos_inputs_draft', JSON.stringify(nextInputs));
-          localStorage.setItem('peksos_outputs_draft', JSON.stringify(nextOutputs));
-        } catch (err) {
-          console.warn('Gagal menyimpan JSON otomatis ke localStorage:', err);
+        setCurrentAccountJson((prevAcc) =>
+          saveAccountJson(accId, prevAcc, {
+            inputs: nextInputs,
+            outputs: nextOutputs,
+            archives: updated,
+          })
+        );
+        if (accId === ADMIN_ACCOUNT_ID) {
+          try {
+            localStorage.setItem('peksos_archives', JSON.stringify(updated));
+            localStorage.setItem('peksos_latest_generated_json', JSON.stringify(newReport, null, 2));
+            localStorage.setItem('peksos_inputs_draft', JSON.stringify(nextInputs));
+            localStorage.setItem('peksos_outputs_draft', JSON.stringify(nextOutputs));
+          } catch {}
+          saveAutoDraft(nextInputs, nextOutputs).catch(() => {});
         }
         return updated;
       });
 
-      saveAutoDraft(nextInputs, nextOutputs).catch(() => {});
-
       const timeFormatted = nowTime.toLocaleTimeString('id-ID', {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit'
+        second: '2-digit',
       });
       setLastAutosaveTime(timeFormatted);
 
@@ -1490,12 +1549,76 @@ export default function App() {
           onShowToast={showToast}
           exhaustedMessage={exhaustedMessage}
           onLoginSuccess={() => {
-            setTokenSession(checkActiveTokenSession());
+            const nextSession = checkActiveTokenSession();
+            const accId = getActiveAccountId(nextSession);
+            const loadedAcc = loadAccountJson(accId, DEFAULT_INPUTS, DEFAULT_OUTPUTS, {
+              invoiceId: nextSession.invoiceId,
+              buyerName: nextSession.buyerName,
+            });
+            const migratedInputs = applyPermensos8Migration(loadedAcc.inputs);
+            setCurrentAccountJson(loadedAcc);
+            setInputs(migratedInputs);
+            setOutputs({ ...DEFAULT_OUTPUTS, ...loadedAcc.outputs });
+            setArchives(Array.isArray(loadedAcc.archives) ? loadedAcc.archives : []);
+            setTokenSession(nextSession);
             setExhaustedMessage(null);
             setIsLoggedIn(true);
             setIsLandingOpen(false);
             sessionStorage.removeItem('peksos_logged_out');
             sessionStorage.setItem('isLoggedIn', 'true');
+
+            if (
+              loadedAcc.accountType === 'PAID_USER' &&
+              (!loadedAcc.tutorialCompleted || loadedAcc.isFreshAccount)
+            ) {
+              setActiveView('editor');
+              setIsTutorialOpen(true);
+            }
+          }}
+        />
+      )}
+
+      {/* Tutorial & Pengaturan Awal Akun Baru (Fresh Account JSON Onboarding) */}
+      {isLoggedIn && isTutorialOpen && (
+        <FreshAccountTutorialModal
+          isOpen={isTutorialOpen}
+          accountData={currentAccountJson}
+          inputs={inputs}
+          setInputs={setInputs}
+          onClose={() => setIsTutorialOpen(false)}
+          onShowToast={showToast}
+          onCompleteTutorial={(finalInputs) => {
+            const paraphrased = generateParaphrasedFormalReport(finalInputs);
+            const specialBuilt = buildSpecialReportFromProblem(finalInputs);
+            const nextOutputs: ReportOutputs = {
+              ...outputs,
+              ...paraphrased,
+              ...specialBuilt,
+              judul: finalInputs.judul,
+              subJudulPermasalahan: getSelectedProblemSubtitle(finalInputs),
+              tempat: finalInputs.tempat,
+              tanggal: finalInputs.tanggal,
+              nama: finalInputs.nama,
+              nip: finalInputs.nip,
+            };
+            setInputs(finalInputs);
+            setOutputs(nextOutputs);
+            const accId = getActiveAccountId(tokenSession);
+            setCurrentAccountJson((prevAcc) =>
+              saveAccountJson(accId, prevAcc, {
+                isFreshAccount: false,
+                tutorialCompleted: true,
+                inputs: finalInputs,
+                outputs: nextOutputs,
+                archives,
+              })
+            );
+            setIsTutorialOpen(false);
+            setActiveView('editor');
+            showToast(
+              `Pengaturan Sekolah (${finalInputs.kopUnitKerja}) & Wali Asuh (${finalInputs.nama}) berhasil disimpan ke JSON akun ${accId}!`,
+              'success'
+            );
           }}
         />
       )}
@@ -1591,6 +1714,15 @@ export default function App() {
             >
               Pustaka RHK
             </button>
+            <button
+              type="button"
+              onClick={() => setIsTutorialOpen(true)}
+              className="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#EEF2FA] text-[#284083] hover:bg-[#DCE3F5] transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
+              title="Buka Tutorial Pengaturan Sekolah & Akun JSON"
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>Tutorial Sekolah</span>
+            </button>
           </nav>
 
           {/* Zone 3: Utility Buttons + Mobile-Accessible Export Actions */}
@@ -1631,6 +1763,16 @@ export default function App() {
                 </button>
               </>
             )}
+
+            {/* Tutorial Sekolah & Akun JSON Quick Button (Mobile & Desktop) */}
+            <button
+              type="button"
+              onClick={() => setIsTutorialOpen(true)}
+              className="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EEF2FA] hover:bg-[#DCE3F5] text-[#284083] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              title="Tutorial Pengaturan Sekolah & Akun JSON"
+            >
+              <GraduationCap className="w-4 h-4" />
+            </button>
 
             {/* Settings Gear Button (Opens Settings + Plugin Landing Page) */}
             <button

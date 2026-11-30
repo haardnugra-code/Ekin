@@ -24,6 +24,8 @@ export interface AccessToken {
 export interface ActiveTokenSession {
   isValid: boolean;
   code?: string;
+  invoiceId?: string;
+  buyerName?: string;
   label?: string;
   expiresAt?: string;
   quotaTotal?: number;
@@ -542,6 +544,8 @@ export function checkActiveTokenSession(): ActiveTokenSession {
       isValid: true,
       expiresAt: found.expiresAt,
       code: found.code,
+      invoiceId: found.invoiceId,
+      buyerName: found.buyerName,
       label: found.label,
       quotaTotal,
       quotaUsed,

@@ -15,7 +15,9 @@ import {
   Lock,
   ShieldCheck,
   RefreshCw,
+  FileJson,
 } from 'lucide-react';
+import { getAccountsRegistrySummary, ADMIN_ACCOUNT_ID } from '../utils/accountJsonStore';
 import {
   AccessToken,
   getStoredTokens,
@@ -54,9 +56,34 @@ export const TokenManagerModal: React.FC<TokenManagerModalProps> = ({
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [accessPassword, setAccessPassword] = useState('');
 
+  const [accountsRegistry, setAccountsRegistry] = useState<ReturnType<typeof getAccountsRegistrySummary>>({});
+
   const loadData = () => {
     setTokens(getStoredTokens());
     setActiveSession(checkActiveTokenSession());
+    setAccountsRegistry(getAccountsRegistrySummary());
+  };
+
+  const handleDownloadTokenAccountJson = (accountId: string) => {
+    try {
+      const raw = localStorage.getItem(`peksos_account_json_v1_${accountId.toUpperCase()}`);
+      if (!raw) {
+        onShowToast(`Akun JSON untuk ${accountId} masih fresh dan belum memiliki perubahan tersimpan.`, 'info');
+        return;
+      }
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Akun_JSON_${accountId.toUpperCase()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      onShowToast(`File JSON Akun ${accountId} berhasil diunduh.`, 'success');
+    } catch {
+      onShowToast('Gagal mengunduh file JSON akun.', 'error');
+    }
   };
 
   useEffect(() => {
@@ -275,13 +302,18 @@ export const TokenManagerModal: React.FC<TokenManagerModalProps> = ({
 
             {/* List Token yang Ada */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-slate-900">
-                  Daftar Tagihan & Token ({tokens.length})
+                  Daftar Tagihan & Akun JSON Terpisah ({tokens.length})
                 </span>
-                <span className="text-slate-500">
-                  Hanya token berstatus LUNAS yang dapat login
-                </span>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadTokenAccountJson(ADMIN_ACCOUNT_ID)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                >
+                  <FileJson className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Unduh JSON Akun Admin Tetap</span>
+                </button>
               </div>
 
               {tokens.length === 0 ? (
@@ -352,7 +384,7 @@ export const TokenManagerModal: React.FC<TokenManagerModalProps> = ({
                             )}
                           </div>
 
-                          <div className="flex items-center gap-3 text-[11px] text-slate-500 pt-0.5 tabular-nums">
+                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-0.5 tabular-nums">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3 text-slate-400" />
                               Buat: {new Date(tok.createdAt).toLocaleDateString('id-ID')}
@@ -361,10 +393,29 @@ export const TokenManagerModal: React.FC<TokenManagerModalProps> = ({
                               <Clock className="w-3 h-3 text-slate-400" />
                               Terpakai: {tok.quotaUsed}x generate
                             </span>
+                            {tok.code && (
+                              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold">
+                                Akun JSON:{' '}
+                                {accountsRegistry[tok.code.toUpperCase()]
+                                  ? `${accountsRegistry[tok.code.toUpperCase()].namaSekolah || 'Belum Isi Sekolah'} (${accountsRegistry[tok.code.toUpperCase()].archivesCount} Arsip)`
+                                  : 'Fresh (Belum Login)'}
+                              </span>
+                            )}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-center">
+                          {tok.code && (
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadTokenAccountJson(tok.code)}
+                              className="px-2 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                              title="Unduh File JSON Khusus Akun Pembayaran Ini"
+                            >
+                              <FileJson className="w-3.5 h-3.5" />
+                              <span>JSON</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleTogglePayment(tok.id)}
