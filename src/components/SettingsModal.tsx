@@ -22,11 +22,26 @@ import {
   CheckCircle2,
   Sliders,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Globe,
+  RotateCcw,
+  Eye,
+  TableProperties,
+  ImagePlus,
+  Plus,
+  Trash2,
 } from 'lucide-react';
-import { ReportInputs } from '../types';
+import { ReportInputs, LaporanKegiatanTambahanRow } from '../types';
 import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES } from '../data/presets';
 import { checkActiveTokenSession, getRemainingDays } from '../utils/tokenManager';
+import { compressImage } from '../utils/imageCompressor';
+import { getPresetsForRhk, buildDefaultLaporanKegiatanRows } from '../utils/laporanKegiatanTambahan';
+import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
+import {
+  LandingPagePluginConfig,
+  LandingThemeStyle,
+  DEFAULT_LANDING_PLUGIN_CONFIG,
+} from '../utils/landingPlugin';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -43,6 +58,9 @@ interface SettingsModalProps {
   setInputs: React.Dispatch<React.SetStateAction<ReportInputs>>;
   onGenerateReport?: () => void;
   onShowToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
+  landingPluginConfig: LandingPagePluginConfig;
+  setLandingPluginConfig: React.Dispatch<React.SetStateAction<LandingPagePluginConfig>>;
+  onOpenLandingPreview: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -60,6 +78,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   setInputs,
   onGenerateReport,
   onShowToast,
+  landingPluginConfig,
+  setLandingPluginConfig,
+  onOpenLandingPreview,
 }) => {
   const [activeKeluargaTab, setActiveKeluargaTab] = useState<'kunjungan' | 'konsultasi' | 'kesehatan' | 'intervensi'>(
     inputs.subTopikKeluargaKesehatan === 'kesehatan' || inputs.subTopikKeluargaKesehatan === 'kesehatan_anak'
@@ -70,10 +91,131 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   );
   const [showPeksosGuide, setShowPeksosGuide] = useState<boolean>(false);
   const [selectedGuideIndex, setSelectedGuideIndex] = useState<number>(0);
+  const [showHiddenJournalSwitch, setShowHiddenJournalSwitch] = useState<boolean>(() => {
+    try {
+      return (
+        localStorage.getItem('peksos_hidden_journal_unlocked') === 'true' ||
+        Boolean(inputs.aktifFiturJurnalIlmiah) ||
+        Boolean(inputs.tampilkanCoverPenelitian) ||
+        Boolean(inputs.modeLaporanKhusus)
+      );
+    } catch {
+      return false;
+    }
+  });
 
   if (!isOpen) return null;
 
   const activeTokenSession = checkActiveTokenSession();
+
+  const currentRhkPresets = getPresetsForRhk(inputs.rhk || '1');
+  const kegiatanRows: LaporanKegiatanTambahanRow[] = inputs.laporanKegiatanTambahanRows || [];
+
+  const handleToggleLaporanKegiatanTambahan = () => {
+    const nextVal = !inputs.aktifFiturLaporanKegiatanTambahan;
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturLaporanKegiatanTambahan: nextVal,
+      laporanKegiatanTambahanRows:
+        nextVal && (!prev.laporanKegiatanTambahanRows || prev.laporanKegiatanTambahanRows.length === 0)
+          ? buildDefaultLaporanKegiatanRows(prev)
+          : prev.laporanKegiatanTambahanRows,
+    }));
+    onShowToast(
+      nextVal
+        ? 'Fitur Tabel Laporan Kegiatan Tambahan diaktifkan (ON).'
+        : 'Fitur Tabel Laporan Kegiatan Tambahan dinonaktifkan (OFF).',
+      nextVal ? 'success' : 'info'
+    );
+  };
+
+  const handleAddPresetKegiatanRow = (namaKegiatan: string, keterangan: string) => {
+    const newRow: LaporanKegiatanTambahanRow = {
+      id: `keg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      namaKegiatan,
+      fotos: [],
+      keterangan,
+    };
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturLaporanKegiatanTambahan: true,
+      laporanKegiatanTambahanRows: [...(prev.laporanKegiatanTambahanRows || []), newRow],
+    }));
+    onShowToast(`Pilihan kegiatan RHK ${inputs.rhk || '1'} ditambahkan ke tabel.`, 'success');
+  };
+
+  const handleAddEmptyKegiatanRow = () => {
+    const newRow: LaporanKegiatanTambahanRow = {
+      id: `keg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      namaKegiatan: '',
+      fotos: [],
+      keterangan: '',
+    };
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturLaporanKegiatanTambahan: true,
+      laporanKegiatanTambahanRows: [...(prev.laporanKegiatanTambahanRows || []), newRow],
+    }));
+  };
+
+  const handleUpdateKegiatanRow = (
+    rowId: string,
+    patch: Partial<LaporanKegiatanTambahanRow>
+  ) => {
+    setInputs((prev) => ({
+      ...prev,
+      laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).map((r) =>
+        r.id === rowId ? { ...r, ...patch } : r
+      ),
+    }));
+  };
+
+  const handleRemoveKegiatanRow = (rowId: string) => {
+    setInputs((prev) => ({
+      ...prev,
+      laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).filter(
+        (r) => r.id !== rowId
+      ),
+    }));
+  };
+
+  const handleUploadKegiatanRowPhotos = async (
+    rowId: string,
+    files: FileList | null
+  ) => {
+    if (!files || files.length === 0) return;
+    try {
+      const compressedList: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImage(files[i], {
+          maxWidth: 1100,
+          maxHeight: 1100,
+          quality: 0.78,
+        });
+        compressedList.push(compressed);
+      }
+      setInputs((prev) => ({
+        ...prev,
+        laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).map((r) =>
+          r.id === rowId ? { ...r, fotos: [...(r.fotos || []), ...compressedList] } : r
+        ),
+      }));
+      onShowToast(`${compressedList.length} foto berhasil ditambahkan (unlimited).`, 'success');
+    } catch {
+      onShowToast('Gagal memproses unggahan foto kegiatan.', 'error');
+    }
+  };
+
+  const handleRemoveKegiatanRowPhoto = (rowId: string, photoIdx: number) => {
+    setInputs((prev) => ({
+      ...prev,
+      laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).map((r) =>
+        r.id === rowId
+          ? { ...r, fotos: (r.fotos || []).filter((_, idx) => idx !== photoIdx) }
+          : r
+      ),
+    }));
+  };
 
   const handleApplyAndGenerate = (featureName: string) => {
     if (onGenerateReport) {
@@ -98,7 +240,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Menu Pengaturan Fitur & Sistem
               </h3>
               <p className="text-xs text-gray-500 font-medium mt-0.5">
-                Aktifkan (ON/OFF) fitur Upacara, Kunjungan Ortu, Surat Tugas, Modul Pelatihan & Sistem
+                Aktifkan (ON/OFF) Upacara, Kunjungan Ortu, Surat Tugas, Modul Diklat, Tabel Kegiatan & Sistem
               </p>
             </div>
           </div>
@@ -112,6 +254,381 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Body */}
         <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
+          {/* SECTION 0: PLUGIN LANDING PAGE (DIAKSES & DIATUR DARI SETTING) */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-2">
+              <div className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-[#1C75FF]" />
+                <h4 className="text-xs font-extrabold text-gray-900 uppercase tracking-wider">
+                  Plugin Landing Page (Akses & Kustomisasi)
+                </h4>
+              </div>
+              <span className="text-[11px] font-semibold text-[#1C75FF]">
+                {landingPluginConfig.enabled ? 'Plugin Aktif' : 'Plugin Nonaktif'}
+              </span>
+            </div>
+
+            <div
+              className={`rounded-2xl border transition-all overflow-hidden ${
+                landingPluginConfig.enabled
+                  ? 'bg-[#F8FAFF] border-[#C7DCFF] shadow-xs'
+                  : 'bg-white border-gray-200'
+              }`}
+            >
+              <div className="p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      landingPluginConfig.enabled
+                        ? 'bg-[#1C75FF] text-white'
+                        : 'bg-gray-100 text-gray-500'
+                    }`}
+                  >
+                    <Globe className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-extrabold text-gray-900 block">
+                      Aktifkan Plugin Landing Page
+                    </span>
+                    <p className="text-[11px] text-gray-500">
+                      Kelola halaman depan promosi, tema visual, konten hero, dan tombol akses langsung.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Switch ON / OFF Plugin Landing Page */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={landingPluginConfig.enabled}
+                  onClick={() => {
+                    const nextVal = !landingPluginConfig.enabled;
+                    setLandingPluginConfig((prev) => ({ ...prev, enabled: nextVal }));
+                    onShowToast(
+                      nextVal
+                        ? 'Plugin Landing Page berhasil diaktifkan (ON).'
+                        : 'Plugin Landing Page dinonaktifkan (OFF).',
+                      nextVal ? 'success' : 'info'
+                    );
+                  }}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                    landingPluginConfig.enabled ? 'bg-[#1C75FF]' : 'bg-gray-300'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
+                      landingPluginConfig.enabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {landingPluginConfig.enabled && (
+                <div className="p-3.5 pt-3 border-t border-[#DCE9FF] space-y-3 bg-white/90 text-xs">
+                  {/* Action Bar: Buka & Pratinjau Landing Page + Reset */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="inline-flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-gray-700">
+                      <input
+                        type="checkbox"
+                        checked={landingPluginConfig.showOnStartup}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            showOnStartup: e.target.checked,
+                          }))
+                        }
+                        className="rounded border-gray-300 text-[#1C75FF]"
+                      />
+                      <span>Tampilkan otomatis saat pertama buka aplikasi</span>
+                    </label>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLandingPluginConfig({ ...DEFAULT_LANDING_PLUGIN_CONFIG });
+                          onShowToast('Pengaturan Plugin Landing Page direset ke bawaan.', 'info');
+                        }}
+                        className="px-2.5 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenLandingPreview();
+                        }}
+                        className="px-3.5 py-1.5 rounded-full bg-[#1B1D21] hover:bg-[#2C2F36] text-white font-semibold text-[11px] flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Buka Landing Page</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Theme & Brand Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Tema Tampilan Landing Page
+                      </label>
+                      <select
+                        value={landingPluginConfig.themeStyle}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            themeStyle: e.target.value as LandingThemeStyle,
+                          }))
+                        }
+                        className="w-full text-[11px] p-2 border border-gray-200 rounded-xl bg-white font-medium text-gray-900 cursor-pointer"
+                      >
+                        <option value="soft_modern">Soft Modern (Gaya Dashboard Minimalis)</option>
+                        <option value="institutional_clean">Institusional Putih Bersih</option>
+                        <option value="editorial_dark">Editorial Dark Kontras Tinggi</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Nama Brand / Judul Situs
+                      </label>
+                      <input
+                        type="text"
+                        value={landingPluginConfig.brandName}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            brandName: e.target.value,
+                          }))
+                        }
+                        className="w-full text-[11px] p-2 border border-gray-200 rounded-xl bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Headline, Outline Accent & Subheadline */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Judul Utama (Teks Tebal)
+                      </label>
+                      <input
+                        type="text"
+                        value={landingPluginConfig.heroHeadline}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            heroHeadline: e.target.value,
+                          }))
+                        }
+                        className="w-full text-[11px] p-2 border border-gray-200 rounded-xl bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Teks Highlight Garis Luar (Biru)
+                      </label>
+                      <input
+                        type="text"
+                        value={landingPluginConfig.heroAccentText}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            heroAccentText: e.target.value,
+                          }))
+                        }
+                        className="w-full text-[11px] p-2 border border-gray-200 rounded-xl bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Upload Foto Hero Landing Page */}
+                  <div className="p-3 rounded-xl border border-[#DCE9FF] bg-[#F8FAFF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={landingPluginConfig.heroImageSrc || defaultHeroPortrait}
+                        alt="Preview Foto Hero"
+                        className="w-14 h-16 object-cover object-top rounded-xl border border-[#C7DCFF] bg-white shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <span className="block text-[11px] font-bold text-gray-900">
+                          Foto Utama Hero Landing Page
+                        </span>
+                        <p className="text-[10.5px] text-gray-500 leading-snug">
+                          Upload foto pribadi atau dokumentasi sekolah untuk mengganti foto profil di bingkai lengkung landing page.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <label className="px-3 py-1.5 rounded-full bg-[#3B58A6] hover:bg-[#2E468A] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                        <ImagePlus className="w-3.5 h-3.5" />
+                        <span>Upload Foto</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const compressed = await compressImage(file, {
+                                maxWidth: 1000,
+                                maxHeight: 1200,
+                                quality: 0.84,
+                              });
+                              setLandingPluginConfig((prev) => ({
+                                ...prev,
+                                heroImageSrc: compressed,
+                              }));
+                              onShowToast('Foto hero landing page berhasil diunggah.', 'success');
+                            } catch {
+                              onShowToast('Gagal memproses foto hero landing page.', 'error');
+                            } finally {
+                              e.target.value = '';
+                            }
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                      {landingPluginConfig.heroImageSrc && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLandingPluginConfig((prev) => ({ ...prev, heroImageSrc: '' }));
+                            onShowToast('Foto hero dikembalikan ke gambar bawaan.', 'info');
+                          }}
+                          className="px-2.5 py-1.5 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Reset Foto
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                      Deskripsi Singkat (Subheadline)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={landingPluginConfig.heroSubheadline}
+                      onChange={(e) =>
+                        setLandingPluginConfig((prev) => ({
+                          ...prev,
+                          heroSubheadline: e.target.value,
+                        }))
+                      }
+                      className="w-full text-[11px] p-2 border border-gray-200 rounded-xl bg-white"
+                    />
+                  </div>
+
+                  {/* CTA & Contact Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Teks Tombol Utama
+                      </label>
+                      <input
+                        type="text"
+                        value={landingPluginConfig.ctaPrimaryText}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            ctaPrimaryText: e.target.value,
+                          }))
+                        }
+                        className="w-full text-[11px] p-1.5 border border-gray-200 rounded-xl bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Label Paket Harga
+                      </label>
+                      <input
+                        type="text"
+                        value={landingPluginConfig.priceLabel}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            priceLabel: e.target.value,
+                          }))
+                        }
+                        className="w-full text-[11px] p-1.5 border border-gray-200 rounded-xl bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                        Key Wali / WA Konfirmasi
+                      </label>
+                      <input
+                        type="text"
+                        value={landingPluginConfig.waliContactPhone}
+                        onChange={(e) =>
+                          setLandingPluginConfig((prev) => ({
+                            ...prev,
+                            waliContactPhone: e.target.value,
+                          }))
+                        }
+                        className="w-full text-[11px] p-1.5 border border-gray-200 rounded-xl bg-white font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10.5px] font-semibold text-gray-700 mb-1">
+                      Teks Lencana Kapsul pada Foto Hero
+                    </label>
+                    <input
+                      type="text"
+                      value={landingPluginConfig.heroStatBadgeText}
+                      onChange={(e) =>
+                        setLandingPluginConfig((prev) => ({
+                          ...prev,
+                          heroStatBadgeText: e.target.value,
+                        }))
+                      }
+                      placeholder="Contoh: 1.000+ Kasus RHK"
+                      className="w-full text-[11px] p-1.5 border border-gray-200 rounded-xl bg-white"
+                    />
+                  </div>
+
+                  {/* Section Visibility Toggles */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    {[
+                      { key: 'showDashboardShowcase', label: 'Preview Bento' },
+                      { key: 'showStatsSection', label: 'Statistik KPI' },
+                      { key: 'showFeaturesSection', label: 'Daftar Fitur' },
+                      { key: 'showPricingSection', label: 'Paket & WA Wali' },
+                    ].map((sec) => {
+                      const active = Boolean(
+                        landingPluginConfig[sec.key as keyof LandingPagePluginConfig]
+                      );
+                      return (
+                        <button
+                          key={sec.key}
+                          type="button"
+                          onClick={() =>
+                            setLandingPluginConfig((prev) => ({
+                              ...prev,
+                              [sec.key]: !prev[sec.key as keyof LandingPagePluginConfig],
+                            }))
+                          }
+                          className={`py-1.5 px-2.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#1B1D21] border-[#1B1D21] text-white'
+                              : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                          }`}
+                        >
+                          {sec.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* SECTION A: PENGATURAN FITUR TAMBAHAN LAPORAN (ON / OFF) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-gray-200 pb-2">
@@ -121,7 +638,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   Fitur Variabel Khusus Laporan (Mode ON / OFF)
                 </h4>
               </div>
-              <span className="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2.5 py-0.5 rounded-full border border-indigo-200">
+              <span className="text-[11px] font-semibold text-indigo-700">
                 Klik ON untuk Membuka Variabel
               </span>
             </div>
@@ -1214,137 +1731,185 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
             </div>
 
-            {/* 5. FITUR JURNAL ILMIAH, KAJIAN LITERATUR & COVER PENELITIAN */}
+            {/* FITUR 5: TABEL LAPORAN KEGIATAN TAMBAHAN (PER RHK & FOTO UNLIMITED) */}
             <div
               className={`rounded-2xl border transition-all overflow-hidden ${
-                inputs.aktifFiturJurnalIlmiah !== false
-                  ? 'bg-indigo-50/60 border-indigo-300 shadow-xs'
-                  : 'bg-white border-gray-200 hover:border-gray-300'
+                inputs.aktifFiturLaporanKegiatanTambahan
+                  ? 'bg-emerald-50/50 border-emerald-300 shadow-xs'
+                  : 'bg-white border-gray-200'
               }`}
             >
               <div className="p-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      inputs.aktifFiturJurnalIlmiah !== false
-                        ? 'bg-indigo-600 text-white'
+                      inputs.aktifFiturLaporanKegiatanTambahan
+                        ? 'bg-emerald-600 text-white'
                         : 'bg-gray-100 text-gray-500'
                     }`}
                   >
-                    <BookOpen className="w-4 h-4" />
+                    <TableProperties className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-extrabold text-gray-900">
-                        5. Jurnal Ilmiah, Kajian Literatur & Cover Penelitian
+                        5. Tabel Laporan Kegiatan Tambahan (Foto Unlimited)
                       </span>
                       <span
-                        className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-full ${
-                          inputs.aktifFiturJurnalIlmiah !== false
-                            ? 'bg-emerald-100 text-emerald-800'
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                          inputs.aktifFiturLaporanKegiatanTambahan
+                            ? 'bg-emerald-100 text-emerald-700'
                             : 'bg-gray-100 text-gray-600'
                         }`}
                       >
-                        {inputs.aktifFiturJurnalIlmiah !== false ? 'ON (Aktif)' : 'OFF'}
+                        {inputs.aktifFiturLaporanKegiatanTambahan ? 'ON' : 'OFF'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-500">
-                      Hal. 1 Cover Penelitian, Hal. 2 Daftar Isi & Abstrak, Tinjauan Pustaka & Daftar Pustaka APA
+                    <p className="text-[11px] text-gray-500 mt-0.5">
+                      Tambahan tabel Laporan Kegiatan (No, Nama Kegiatan, Foto Unlimited, Keterangan) & tanda tangan di akhir untuk setiap RHK.
                     </p>
                   </div>
                 </div>
 
+                {/* Switch ON/OFF */}
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={inputs.aktifFiturJurnalIlmiah !== false}
-                  onClick={() => {
-                    const nextVal = inputs.aktifFiturJurnalIlmiah === false ? true : false;
-                    setInputs((prev) => ({
-                      ...prev,
-                      aktifFiturJurnalIlmiah: nextVal,
-                      ...(nextVal ? { tampilkanCoverPenelitian: true } : {})
-                    }));
-                    onShowToast(
-                      nextVal
-                        ? 'Fitur Jurnal Ilmiah & Cover Penelitian diaktifkan (ON)'
-                        : 'Fitur Jurnal Ilmiah dinonaktifkan (OFF)',
-                      nextVal ? 'success' : 'info'
-                    );
-                  }}
+                  aria-checked={Boolean(inputs.aktifFiturLaporanKegiatanTambahan)}
+                  onClick={handleToggleLaporanKegiatanTambahan}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                    inputs.aktifFiturJurnalIlmiah !== false ? 'bg-indigo-600' : 'bg-gray-300'
+                    inputs.aktifFiturLaporanKegiatanTambahan ? 'bg-emerald-600' : 'bg-gray-300'
                   }`}
                 >
                   <span
                     className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
-                      inputs.aktifFiturJurnalIlmiah !== false ? 'translate-x-5' : 'translate-x-0'
+                      inputs.aktifFiturLaporanKegiatanTambahan ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
                 </button>
               </div>
 
-              {inputs.aktifFiturJurnalIlmiah !== false && (
-                <div className="p-3.5 pt-2 border-t border-indigo-200/80 space-y-2.5 text-xs bg-white/80">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-[10px] font-semibold text-gray-700 mb-0.5">
-                        Gaya Cover Penelitian (Halaman 1)
-                      </label>
-                      <select
-                        value={inputs.gayaCoverPenelitian || 'penelitian_resmi'}
-                        onChange={(e) =>
-                          setInputs((prev) => ({
-                            ...prev,
-                            gayaCoverPenelitian: e.target.value as ReportInputs['gayaCoverPenelitian']
-                          }))
-                        }
-                        className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white font-semibold"
-                      >
-                        <option value="penelitian_resmi">Cover Penelitian & Kajian Ilmiah Resmi</option>
-                        <option value="akademis_modern">Cover Karya Tulis Ilmiah Modern</option>
-                        <option value="kedinasan_klasik">Cover Naskah Dinas Bingkai Ganda</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-semibold text-gray-700 mb-0.5">
-                        Identitas Terbitan / Nama Seri Kajian Ilmiah
-                      </label>
-                      <input
-                        type="text"
-                        value={
-                          inputs.namaJurnalIlmiah ??
-                          'Jurnal Praktik Pekerjaan Sosial & Pengasuhan Terintegrasi — Vol. 4 No. 2 Tahun 2026'
-                        }
-                        onChange={(e) => setInputs((prev) => ({ ...prev, namaJurnalIlmiah: e.target.value }))}
-                        className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white"
-                      />
-                    </div>
-                  </div>
-
+              {inputs.aktifFiturLaporanKegiatanTambahan && (
+                <div className="p-3.5 pt-2 border-t border-emerald-200/80 space-y-3 text-xs bg-white/85">
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-700 mb-0.5">
-                      Metodologi Kajian / Desain Penelitian Tindakan Peksos
-                    </label>
-                    <input
-                      type="text"
-                      value={
-                        inputs.metodologiPenelitian ??
-                        'Penelitian Tindakan Praktik Pekerjaan Sosial (Action Research in Social Work) & Single-Subject Design (A-B)'
-                      }
-                      onChange={(e) => setInputs((prev) => ({ ...prev, metodologiPenelitian: e.target.value }))}
-                      className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white"
-                    />
+                    <span className="block text-[10.5px] font-bold text-emerald-950 mb-1.5">
+                      Pilihan Laporan Tambahan Kegiatan RHK {inputs.rhk || '1'} (Klik untuk tambah baris):
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {currentRhkPresets.map((preset, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            handleAddPresetKegiatanRow(preset.namaKegiatan, preset.keterangan)
+                          }
+                          className="text-left px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[10.5px] font-semibold text-emerald-950 transition-colors cursor-pointer"
+                        >
+                          + {preset.namaKegiatan}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="pt-1 flex justify-end">
+                  <div className="space-y-2.5">
+                    {kegiatanRows.map((row, idx) => (
+                      <div
+                        key={row.id}
+                        className="p-2.5 rounded-xl border border-gray-200 bg-gray-50/70 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold text-gray-800">
+                            Baris #{idx + 1} · {(row.fotos || []).length} Foto
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveKegiatanRow(row.id)}
+                            className="text-[10.5px] font-bold text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Hapus Baris</span>
+                          </button>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={row.namaKegiatan}
+                          onChange={(e) =>
+                            handleUpdateKegiatanRow(row.id, { namaKegiatan: e.target.value })
+                          }
+                          placeholder="Nama Kegiatan..."
+                          className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white font-semibold"
+                        />
+
+                        <textarea
+                          rows={2}
+                          value={row.keterangan}
+                          onChange={(e) =>
+                            handleUpdateKegiatanRow(row.id, { keterangan: e.target.value })
+                          }
+                          placeholder="Keterangan Kegiatan..."
+                          className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white"
+                        />
+
+                        <div className="space-y-1.5">
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-bold cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            <span>Tambah Foto (Unlimited)</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={(e) => {
+                                handleUploadKegiatanRowPhotos(row.id, e.target.files);
+                                e.target.value = '';
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+
+                          {row.fotos && row.fotos.length > 0 && (
+                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 pt-1">
+                              {row.fotos.map((src, pIdx) => (
+                                <div key={pIdx} className="relative group">
+                                  <img
+                                    src={src}
+                                    alt={`Foto ${pIdx + 1}`}
+                                    className="w-full h-16 object-cover rounded-lg border border-gray-200 bg-white"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveKegiatanRowPhoto(row.id, pIdx)}
+                                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center opacity-90 hover:opacity-100 cursor-pointer"
+                                    title="Hapus foto ini"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => handleApplyAndGenerate('Jurnal Ilmiah & Cover Penelitian')}
-                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                      onClick={handleAddEmptyKegiatanRow}
+                      className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-100" />
-                      <span>Terapkan & Perbarui Kajian Jurnal Ilmiah</span>
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Tambah Baris Kosong</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleApplyAndGenerate('Tabel Laporan Kegiatan Tambahan')}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-100" />
+                      <span>Terapkan & Susun Laporan</span>
                     </button>
                   </div>
                 </div>
@@ -1501,14 +2066,186 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span>Keluar</span>
               </button>
             </div>
+            {/* 5. SWITCH TERSEMBUNYI — MODE ALTERNATIF JURNAL & COVER PENELITIAN */}
+            {showHiddenJournalSwitch && (
+              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-indigo-700" />
+                    <div>
+                      <span className="text-xs font-extrabold text-indigo-950 block">
+                        Switch Tersembunyi — Mode Alternatif Jurnal & Cover Penelitian
+                      </span>
+                      <span className="text-[10.5px] text-indigo-700 block">
+                        Default aplikasi menggunakan Laporan Kerja Dinas Formal (Permensos RI No. 8/2022). Aktifkan opsi di bawah hanya jika membutuhkan format Jurnal/Penelitian.
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturJurnalIlmiah: false,
+                        tampilkanCoverPenelitian: false,
+                        modeLaporanKhusus: false,
+                      }));
+                      try {
+                        localStorage.removeItem('peksos_hidden_journal_unlocked');
+                      } catch {}
+                      setShowHiddenJournalSwitch(false);
+                      onShowToast('Dikembalikan ke Mode Laporan Kerja Formal (Permensos 8/2022).', 'info');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 text-[10.5px] font-bold cursor-pointer shrink-0"
+                  >
+                    Tutup & Kunci Mode Formal
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextVal = !Boolean(inputs.aktifFiturJurnalIlmiah);
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturJurnalIlmiah: nextVal,
+                        ...(nextVal ? { tampilkanCoverPenelitian: true } : {}),
+                      }));
+                    }}
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      inputs.aktifFiturJurnalIlmiah
+                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                        : 'bg-white border-gray-200 text-gray-800'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold block">Jurnal Ilmiah (APA)</span>
+                    <span className="text-[10px] opacity-80">
+                      {inputs.aktifFiturJurnalIlmiah ? 'Status: AKTIF' : 'Status: OFF'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        tampilkanCoverPenelitian: !Boolean(prev.tampilkanCoverPenelitian),
+                      }))
+                    }
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      inputs.tampilkanCoverPenelitian
+                        ? 'bg-slate-900 border-slate-900 text-white'
+                        : 'bg-white border-gray-200 text-gray-800'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold block">Cover & Daftar Isi</span>
+                    <span className="text-[10px] opacity-80">
+                      {inputs.tampilkanCoverPenelitian ? 'Status: AKTIF' : 'Status: OFF'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        modeLaporanKhusus: !Boolean(prev.modeLaporanKhusus),
+                      }))
+                    }
+                    className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      inputs.modeLaporanKhusus
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'bg-white border-gray-200 text-gray-800'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold block">Format Khusus A–G</span>
+                    <span className="text-[10px] opacity-80">
+                      {inputs.modeLaporanKhusus ? 'Status: AKTIF' : 'Default: Formal I–V'}
+                    </span>
+                  </button>
+                </div>
+
+                {(inputs.aktifFiturJurnalIlmiah || inputs.tampilkanCoverPenelitian || inputs.modeLaporanKhusus) && (
+                  <div className="space-y-2 pt-1 border-t border-indigo-200/70">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-semibold text-gray-700 mb-0.5">
+                          Gaya Cover Penelitian
+                        </label>
+                        <select
+                          value={inputs.gayaCoverPenelitian || 'penelitian_resmi'}
+                          onChange={(e) =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              gayaCoverPenelitian: e.target.value as ReportInputs['gayaCoverPenelitian']
+                            }))
+                          }
+                          className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white font-semibold"
+                        >
+                          <option value="penelitian_resmi">Cover Penelitian & Kajian Ilmiah Resmi</option>
+                          <option value="akademis_modern">Cover Karya Tulis Ilmiah Modern</option>
+                          <option value="kedinasan_klasik">Cover Naskah Dinas Bingkai Ganda</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-semibold text-gray-700 mb-0.5">
+                          Identitas Terbitan Jurnal
+                        </label>
+                        <input
+                          type="text"
+                          value={
+                            inputs.namaJurnalIlmiah ??
+                            'Jurnal Praktik Pekerjaan Sosial & Pengasuhan Terintegrasi — Vol. 4 No. 2 Tahun 2026'
+                          }
+                          onChange={(e) => setInputs((prev) => ({ ...prev, namaJurnalIlmiah: e.target.value }))}
+                          className="w-full text-[11px] p-1.5 border border-gray-300 rounded-lg bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleApplyAndGenerate('Mode Alternatif Jurnal')}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Terapkan & Susun Mode Jurnal</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Footer */}
         <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between shrink-0">
-          <span className="text-[10.5px] text-gray-500 font-medium">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !showHiddenJournalSwitch;
+              setShowHiddenJournalSwitch(next);
+              try {
+                if (next) {
+                  localStorage.setItem('peksos_hidden_journal_unlocked', 'true');
+                } else {
+                  localStorage.removeItem('peksos_hidden_journal_unlocked');
+                }
+              } catch {}
+              onShowToast(
+                next
+                  ? 'Switch tersembunyi Mode Jurnal & Cover Penelitian dibuka.'
+                  : 'Switch tersembunyi Mode Jurnal disembunyikan.',
+                'info'
+              );
+            }}
+            className="text-[10.5px] text-gray-500 hover:text-gray-700 font-medium cursor-pointer select-none"
+            title="e-Kinerja SRT 31 Palembang"
+          >
             e-Kinerja SRT 31 Palembang v2.6
-          </span>
+          </button>
           <button
             type="button"
             onClick={onClose}

@@ -69,8 +69,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Step 1 & Step 2 Payment Confirmation State (Rp 25.000 = 25 Generate)
   const [buyerName, setBuyerName] = useState('M Ardian Nugraha');
   const [paymentMethod, setPaymentMethod] = useState<
-    'QRIS Resmi' | 'Transfer Bank' | 'GoPay / DANA / OVO'
-  >('QRIS Resmi');
+    'Transfer Bank Manual' | 'QRIS Manual' | 'E-Wallet Manual'
+  >('Transfer Bank Manual');
   const [pendingOrder, setPendingOrder] = useState<AccessToken | null>(null);
   const [paymentRef, setPaymentRef] = useState('');
   const [paymentProofName, setPaymentProofName] = useState('');
@@ -175,9 +175,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setIsConfirmingPayment(true);
     setTimeout(() => {
       const res = confirmPaymentAndActivateToken(
-        pendingOrder.code,
+        pendingOrder.id,
         paymentRef,
-        paymentProofName || 'Bukti Pembayaran Terkonfirmasi'
+        paymentProofName || 'Bukti Transfer Manual'
       );
       setIsConfirmingPayment(false);
 
@@ -211,7 +211,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setHasCheckedPaidDeclaration(false);
     setActiveTab('buy_token');
     showToast(
-      `Silakan selesaikan pembayaran Rp 25.000 dan isi Konfirmasi Telah Membayar untuk mengaktifkan ${tok.code}.`,
+      `Silakan selesaikan pembayaran manual Rp 25.000 dan konfirmasi untuk menerbitkan/mengaktifkan token (${tok.invoiceId}).`,
       'info'
     );
   };
@@ -464,9 +464,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </button>
                 <a
                   href={`https://wa.me/${WALI_CONFIRMATION_WA}?text=${encodeURIComponent(
-                    `Halo Wali (${WALI_CONFIRMATION_KEY}), saya telah melakukan pembayaran Rp 25.000 untuk Paket 25 Generate Laporan e-Kinerja${
-                      pendingOrder ? ` (Tagihan: ${pendingOrder.invoiceId}, Token: ${pendingOrder.code}, Nama: ${pendingOrder.buyerName})` : ''
-                    }. Mohon konfirmasi pembayaran & aktivasi Key Token saya.`
+                    `Halo Wali (${WALI_CONFIRMATION_KEY}), saya telah melakukan pembayaran manual Rp 25.000 untuk Paket 25 Generate Laporan e-Kinerja${
+                      pendingOrder ? ` (Tagihan: ${pendingOrder.invoiceId}, Nama: ${pendingOrder.buyerName})` : ''
+                    }. Mohon konfirmasi pembayaran manual agar token dapat digenerate.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -485,15 +485,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>
                     {unpaidTokenTarget
-                      ? `Login Ditolak: Token ${unpaidTokenTarget.code} Belum Dikonfirmasi Pembayarannya!`
+                      ? `Login Ditolak: Tagihan ${unpaidTokenTarget.invoiceId} Belum Dikonfirmasi!`
                       : 'Kuota 25x Generate Laporan Habis — Wajib Bayar Ulang Rp 25.000'}
                   </span>
                 </div>
                 <p className="text-rose-200/90 leading-relaxed">
                   {unpaidTokenTarget
-                    ? `Tagihan ${unpaidTokenTarget.invoiceId} masih berstatus BELUM DIBAYAR. Silakan hubungi Konfirmasi Pembayaran Key Wali (${WALI_CONFIRMATION_KEY}) dan isi Formulir Konfirmasi di bawah ini.`
+                    ? `Tagihan ${unpaidTokenTarget.invoiceId} masih berstatus BELUM BAYAR. Token baru akan digenerate setelah pembayaran manual Rp 25.000 dikonfirmasi ke Key Wali (${WALI_CONFIRMATION_KEY}).`
                     : exhaustedMessage ||
-                      `Seluruh 25 kuota generate pada token ${exhaustedTokenCode} telah habis. Silakan lakukan pembayaran Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) untuk mendapat 25 generate lagi.`}
+                      `Seluruh 25 kuota generate pada token ${exhaustedTokenCode} telah habis. Silakan lakukan pembayaran manual Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) untuk mendapat 25 generate lagi.`}
                 </p>
               </div>
             )}
@@ -566,16 +566,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                       <div>
                         <label className="block text-xs font-semibold text-slate-300 mb-1">
-                          Pilih Metode Pembayaran
+                          Pilih Metode Pembayaran Manual
                         </label>
                         <div className="grid grid-cols-3 gap-2">
-                          {(['QRIS Resmi', 'Transfer Bank', 'GoPay / DANA / OVO'] as const).map(
+                          {(['Transfer Bank Manual', 'QRIS Manual', 'E-Wallet Manual'] as const).map(
                             (method) => (
                               <button
                                 key={method}
                                 type="button"
                                 onClick={() => setPaymentMethod(method)}
-                                className={`py-2 px-2 text-[11px] font-semibold rounded-lg border transition-colors cursor-pointer truncate ${
+                                className={`py-2 px-2 text-[10.5px] font-semibold rounded-lg border transition-colors cursor-pointer truncate ${
                                   paymentMethod === method
                                     ? 'bg-amber-500/15 border-amber-400 text-amber-300'
                                     : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
@@ -593,40 +593,40 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
                       >
                         <Receipt className="w-4 h-4" />
-                        <span>Buat Tagihan Pembayaran Rp 25.000</span>
+                        <span>Buat Tagihan Pembayaran Manual Rp 25.000</span>
                       </button>
                     </form>
                   </div>
                 )}
 
                 {pendingOrder && (
-                  /* STEP 2: INSTRUKSI BAYAR & KONFIRMASI PEMBAYARAN KEY WALI 081352264191 */
+                  /* STEP 2: INSTRUKSI BAYAR MANUAL & KONFIRMASI PEMBAYARAN KEY WALI 081352264191 */
                   <div className="p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-4">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
                       <div>
                         <span className="text-[11px] font-mono text-amber-400 block">
-                          Tagihan: {pendingOrder.invoiceId} · Metode: {pendingOrder.paymentMethod}
+                          Tagihan: {pendingOrder.invoiceId} · {pendingOrder.paymentMethod}
                         </span>
                         <span className="text-xs font-bold text-white block mt-0.5">
-                          Langkah 2: Konfirmasi Pembayaran Key Wali ({WALI_CONFIRMATION_KEY})
+                          Langkah 2: Bayar Manual & Konfirmasi Key Wali ({WALI_CONFIRMATION_KEY})
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono font-semibold text-rose-400">
-                        BELUM BAYAR (Terkunci)
+                      <span className="text-[10.5px] font-mono font-semibold text-rose-400">
+                        TOKEN BELUM DIGENERATE
                       </span>
                     </div>
 
-                    {/* Rincian Rekening / QRIS Tujuan Pembayaran */}
+                    {/* Rincian Pembayaran Manual */}
                     <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-3">
                       <div className="w-12 h-12 rounded-lg bg-white text-slate-950 flex items-center justify-center shrink-0">
                         <QrCode className="w-8 h-8" />
                       </div>
                       <div className="text-[11px] text-slate-300 space-y-0.5">
                         <p className="font-semibold text-white">
-                          Transfer / Scan QRIS Rp 25.000 ({pendingOrder.paymentMethod})
+                          Pembayaran Manual Rp 25.000 ({pendingOrder.paymentMethod})
                         </p>
                         <p className="text-slate-400">
-                          Setelah pembayaran, lakukan <strong>Konfirmasi Pembayaran Key Wali: <span className="text-emerald-300 font-mono">{WALI_CONFIRMATION_KEY}</span></strong> untuk mengaktifkan kode token <code className="text-amber-300 font-mono">{pendingOrder.code}</code>.
+                          Setelah transfer/bayar manual, kirim konfirmasi ke <strong>Key Wali: <span className="text-emerald-300 font-mono">{WALI_CONFIRMATION_KEY}</span></strong>. <strong>Token akses akan digenerate otomatis setelah konfirmasi pembayaran selesai.</strong>
                         </p>
                       </div>
                     </div>
@@ -635,7 +635,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <div className="p-3 rounded-lg bg-emerald-950/60 border border-emerald-500/40 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-bold text-emerald-300">
-                          Konfirmasi Pembayaran Key Wali: {WALI_CONFIRMATION_KEY}
+                          Konfirmasi Pembayaran Manual Key Wali: {WALI_CONFIRMATION_KEY}
                         </span>
                         <button
                           type="button"
@@ -654,14 +654,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                       <a
                         href={`https://wa.me/${WALI_CONFIRMATION_WA}?text=${encodeURIComponent(
-                          `Halo Key Wali (${WALI_CONFIRMATION_KEY}), saya ${pendingOrder.buyerName || buyerName} telah membayar Rp 25.000 via ${pendingOrder.paymentMethod} untuk Tagihan ${pendingOrder.invoiceId} (Kode Token: ${pendingOrder.code}). Mohon konfirmasi pembayaran key wali.`
+                          `Halo Key Wali (${WALI_CONFIRMATION_KEY}), saya ${pendingOrder.buyerName || buyerName} telah membayar manual Rp 25.000 via ${pendingOrder.paymentMethod} untuk Tagihan ${pendingOrder.invoiceId}. Mohon verifikasi agar token saya dapat digenerate.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full py-2 px-3 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-semibold text-xs rounded-lg flex items-center justify-center gap-2 transition-colors"
                       >
                         <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Kirim Konfirmasi Pembayaran ke WA Key Wali ({WALI_CONFIRMATION_KEY})</span>
+                        <span>Kirim Bukti Pembayaran Manual ke WA Key Wali ({WALI_CONFIRMATION_KEY})</span>
                       </a>
                     </div>
 
@@ -729,8 +729,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <CheckCircle2 className="w-4 h-4" />
                           <span>
                             {isConfirmingPayment
-                              ? 'Memverifikasi Pembayaran...'
-                              : 'Konfirmasi Pembayaran Key Wali & Aktifkan Token'}
+                              ? 'Memverifikasi & Generate Token...'
+                              : 'Konfirmasi Pembayaran & Generate Token'}
                           </span>
                         </button>
                       </div>
@@ -886,12 +886,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-white truncate">
-                                  {tok.code}
+                                  {tok.code || tok.invoiceId}
                                 </span>
                                 <span className="text-slate-500" aria-hidden="true">·</span>
                                 {isUnpaid ? (
                                   <span className="font-mono text-[11px] text-rose-400 font-semibold">
-                                    BELUM BAYAR (Terkunci)
+                                    MENUNGGU KONFIRMASI (Token Belum Terbit)
                                   </span>
                                 ) : isZero ? (
                                   <span className="font-mono tabular-nums text-[11px] text-amber-400">
@@ -1069,7 +1069,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-mono font-bold text-white truncate">
-                                    {t.code}
+                                    {t.code || t.invoiceId}
                                   </span>
                                   <span
                                     className={`font-mono tabular-nums ${
@@ -1095,27 +1095,31 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                   title={
                                     t.isPaid
                                       ? 'Batalkan Status Bayar (Kunci Login)'
-                                      : 'Setujui Pembayaran (Buka Login)'
+                                      : 'Setujui Pembayaran & Generate Token'
                                   }
                                 >
                                   {t.isPaid ? 'Kunci' : 'Setujui'}
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAdminTopUpToken(t.id, t.code)}
-                                  className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold rounded cursor-pointer"
-                                  title="Tambah +25 Generate"
-                                >
-                                  +25
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyCode(t.code)}
-                                  className="p-1 text-slate-400 hover:text-white cursor-pointer"
-                                  title="Salin Token"
-                                >
-                                  <Copy className="w-3.5 h-3.5" />
-                                </button>
+                                {t.code && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAdminTopUpToken(t.id, t.code)}
+                                      className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold rounded cursor-pointer"
+                                      title="Tambah +25 Generate"
+                                    >
+                                      +25
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyCode(t.code)}
+                                      className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                                      title="Salin Token"
+                                    >
+                                      <Copy className="w-3.5 h-3.5" />
+                                    </button>
+                                  </>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => handleAdminToggleStatus(t.id)}

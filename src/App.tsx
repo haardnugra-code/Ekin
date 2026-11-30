@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useCallback, ChangeEvent, Suspense } from 'react';
-import { Menu, Printer, Loader2, Minimize2, FileDown } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, ChangeEvent, Suspense } from 'react';
+import { Menu, Printer, Loader2, Minimize2, FileDown, Settings, Sparkles, BellRing, Wand2, X } from 'lucide-react';
 import { ReportInputs, ReportOutputs, ArchiveItem } from './types';
-import { DEFAULT_DASAR_HUKUM, RHK_DATA } from './data/presets';
+import { DEFAULT_DASAR_HUKUM, RHK_DATA, DAILY_PRESETS } from './data/presets';
 import { getOfficialRhkTitle } from './data/thousandCasesMatrix';
 import { DEFAULT_KEMENSOS_LOGO } from './utils/kemensosLogo';
 import { Sidebar } from './components/Sidebar';
 import { ReportPreview } from './components/ReportPreview';
+import { DashboardOverview } from './components/DashboardOverview';
+import { LandingPageView } from './components/LandingPageView';
 import { Toast } from './components/Toast';
 import { saveToGoogleSheet, saveArchiveToGoogleSheet, saveMultipleArchivesToGoogleSheet, DEFAULT_SHEET_URL } from './utils/googleSheet';
 import { generateDigitalSignatureQr } from './utils/qrGenerator';
@@ -16,9 +18,16 @@ import {
   consumeGenerateQuota,
   ActiveTokenSession,
 } from './utils/tokenManager';
+import {
+  LandingPagePluginConfig,
+  loadLandingPluginConfig,
+  saveLandingPluginConfig,
+} from './utils/landingPlugin';
 import { generateDynamicRecommendation } from './utils/recommendationGenerator';
 import { buildSpecialReportFromProblem } from './utils/specialReportGenerator';
+import { generateParaphrasedFormalReport } from './utils/paraphraseEngine';
 import { incrementAndFormatNomorSurat, downloadReportJsonFile } from './utils/autoNumberAndJson';
+import { getSelectedProblemSubtitle, buildDefaultLaporanKegiatanRows } from './utils/laporanKegiatanTambahan';
 
 const LoginModal = React.lazy(() => import('./components/LoginModal').then((m) => ({ default: m.LoginModal })));
 const EditArchiveModal = React.lazy(() => import('./components/EditArchiveModal').then((m) => ({ default: m.EditArchiveModal })));
@@ -36,6 +45,22 @@ export default function App() {
     const active = checkActiveTokenSession();
     return active.isValid && sessionStorage.getItem('peksos_logged_out') !== 'true';
   });
+
+  // Active workspace view: 'dashboard' (Cognify-inspired Overview) or 'editor' (Sidebar + A4 Preview)
+  const [activeView, setActiveView] = useState<'dashboard' | 'editor'>('dashboard');
+
+  // Landing Page Plugin State (managed in Settings)
+  const [landingPluginConfig, setLandingPluginConfig] = useState<LandingPagePluginConfig>(() =>
+    loadLandingPluginConfig()
+  );
+  const [isLandingOpen, setIsLandingOpen] = useState<boolean>(() => {
+    const cfg = loadLandingPluginConfig();
+    return Boolean(cfg.enabled && cfg.showOnStartup);
+  });
+
+  useEffect(() => {
+    saveLandingPluginConfig(landingPluginConfig);
+  }, [landingPluginConfig]);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
     return typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
@@ -117,6 +142,7 @@ export default function App() {
     dailyPreset: "",
     skenario: "0",
     judul: "BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK",
+    subJudulPermasalahan: "",
     permasalahan: "Siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi).",
     solusi: "Menerapkan pendekatan modifikasi perilaku (Behavioral) dengan teknik token economy, serta menata lingkungan belajar minim distraksi (Ecological Perspective).",
     standarTnd: "permensos_8_2022",
@@ -137,18 +163,20 @@ export default function App() {
     nama: "M Ardian Nugraha",
     nip: "199202042026221001",
     nomorSurat: "B-104/SRT.31/PLM/07/2026",
-    modeLaporanKhusus: true,
-    tampilkanCoverPenelitian: true,
+    modeLaporanKhusus: false,
+    tampilkanCoverPenelitian: false,
     gayaCoverPenelitian: "penelitian_resmi",
     subJudulCoverPenelitian: "LAPORAN KAJIAN INTERVENSI & PELAKSANAAN TUGAS PEKERJAAN SOSIAL",
     keteranganCoverPenelitian: "Disusun sebagai Dokumen Pertanggungjawaban Kinerja dan Kajian Praktik Pekerjaan Sosial Berbasis Bukti (Evidence-Based Social Work Practice)",
-    aktifFiturJurnalIlmiah: true,
+    aktifFiturJurnalIlmiah: false,
     namaJurnalIlmiah: "Jurnal Praktik Pekerjaan Sosial & Pengasuhan Terintegrasi — Vol. 4 No. 2 Tahun 2026",
     metodologiPenelitian: "Penelitian Tindakan Praktik Pekerjaan Sosial (Action Research in Social Work) & Single-Subject Design (A-B)",
     aktifFiturUpacara: false,
     aktifFiturKunjungan: false,
     sertakanDetailSuratTugas: false,
     aktifFiturPelatihan: false,
+    aktifFiturLaporanKegiatanTambahan: false,
+    laporanKegiatanTambahanRows: [],
     nomorSuratTugas: "ST-088/SRT.31/PLM/08/2026",
     tanggalSuratTugas: "10 Agustus 2026",
     pemberiTugas: "Direktur Sekolah Rakyat Terintegrasi 31",
@@ -205,6 +233,7 @@ export default function App() {
   // Default Report Text Outputs
   const DEFAULT_OUTPUTS: ReportOutputs = {
     judul: "BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK",
+    subJudulPermasalahan: getSelectedProblemSubtitle(DEFAULT_INPUTS),
     umum: "Dalam pelaksanaan tugas sebagai Wali Asuh di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan bimbingan dan pengasuhan kepada peserta didik dilaksanakan merespon dinamika asrama dimana ditemukan indikasi bahwa siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi). Kegiatan pendampingan ini dilakukan sebagai bentuk pengasuhan anak yang terintegrasi di lingkungan sekolah.",
     maksud: "Memberikan gambaran pelaksanaan intervensi pekerjaan sosial dan kegiatan bimbingan harian terkait permasalahan siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi).",
     tujuan: "Untuk mengontrol, membina, dan memberikan pendampingan yang tepat guna menyelesaikan kendala yang dihadapi peserta didik melalui intervensi yang terukur.",
@@ -257,12 +286,28 @@ export default function App() {
       merged.marginRight = "2cm";
       merged.paperSize = merged.paperSize || "A4";
     }
-    if (rawInputs.tampilkanCoverPenelitian === undefined) {
-      merged.tampilkanCoverPenelitian = true;
-      merged.gayaCoverPenelitian = "penelitian_resmi";
-      merged.aktifFiturJurnalIlmiah = true;
-      merged.modeLaporanKhusus = true;
+    let hiddenJournalUnlocked = false;
+    let alreadyMigratedFormal = false;
+    try {
+      hiddenJournalUnlocked = localStorage.getItem('peksos_hidden_journal_unlocked') === 'true';
+      alreadyMigratedFormal = localStorage.getItem('peksos_formal_tnd_default_v1') === 'done';
+      if (!alreadyMigratedFormal) {
+        localStorage.setItem('peksos_formal_tnd_default_v1', 'done');
+      }
+    } catch {}
+
+    // Default seluruh template menjadi Laporan Kerja Formal (Permensos RI No. 8 Tahun 2022)
+    // Mode Jurnal / Cover Penelitian hanya aktif jika dibuka lewat switch tersembunyi
+    if (!hiddenJournalUnlocked && !alreadyMigratedFormal) {
+      merged.tampilkanCoverPenelitian = false;
+      merged.aktifFiturJurnalIlmiah = false;
+      merged.modeLaporanKhusus = false;
+    } else if (!hiddenJournalUnlocked) {
+      if (rawInputs.tampilkanCoverPenelitian === undefined) merged.tampilkanCoverPenelitian = false;
+      if (rawInputs.aktifFiturJurnalIlmiah === undefined) merged.aktifFiturJurnalIlmiah = false;
+      if (rawInputs.modeLaporanKhusus === undefined) merged.modeLaporanKhusus = false;
     }
+
     // Pastikan Kop Surat Pusat Pendidikan, Pelatihan, dan Pengembangan Profesi hanya satu baris
     if (
       !merged.kopEselon1 ||
@@ -445,9 +490,135 @@ export default function App() {
     []
   );
 
+  const computeGenerateFingerprint = useCallback((inp: ReportInputs): string => {
+    return JSON.stringify({
+      rhk: inp.rhk,
+      customTitle: inp.customTitle,
+      dailyPreset: inp.dailyPreset,
+      skenario: inp.skenario,
+      judul: inp.judul,
+      permasalahan: inp.permasalahan,
+      solusi: inp.solusi,
+      tempat: inp.tempat,
+      tanggal: inp.tanggal,
+      nama: inp.nama,
+      nip: inp.nip,
+      aktifFiturUpacara: Boolean(inp.aktifFiturUpacara),
+      aktifFiturKunjungan: Boolean(inp.aktifFiturKunjungan),
+      aktifFiturPelatihan: Boolean(inp.aktifFiturPelatihan),
+      aktifFiturLaporanKegiatanTambahan: Boolean(inp.aktifFiturLaporanKegiatanTambahan),
+      sertakanDetailSuratTugas: Boolean(inp.sertakanDetailSuratTugas),
+      modeLaporanKhusus: Boolean(inp.modeLaporanKhusus),
+      tampilkanCoverPenelitian: Boolean(inp.tampilkanCoverPenelitian),
+      aktifFiturJurnalIlmiah: Boolean(inp.aktifFiturJurnalIlmiah),
+    });
+  }, []);
+
+  const [lastGeneratedFingerprint, setLastGeneratedFingerprint] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem('peksos_last_generated_fp');
+      if (saved) return saved;
+    } catch {}
+    return '';
+  });
+
+  const [lastGeneratedAtIso, setLastGeneratedAtIso] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('peksos_last_generated_iso');
+    } catch {
+      return null;
+    }
+  });
+
+  const [isDailyReminderDismissed, setIsDailyReminderDismissed] = useState<boolean>(false);
+  const remindedFpRef = useRef<string>('');
+
+  // Initialize fingerprint on very first run so clean defaults don't alarm immediately
+  useEffect(() => {
+    if (!lastGeneratedFingerprint) {
+      const initialFp = computeGenerateFingerprint(inputs);
+      setLastGeneratedFingerprint(initialFp);
+      try {
+        localStorage.setItem('peksos_last_generated_fp', initialFp);
+      } catch {}
+    }
+  }, [lastGeneratedFingerprint, inputs, computeGenerateFingerprint]);
+
+  const currentFingerprint = useMemo(
+    () => computeGenerateFingerprint(inputs),
+    [inputs, computeGenerateFingerprint]
+  );
+
+  const needsRegenerate = Boolean(
+    lastGeneratedFingerprint && currentFingerprint !== lastGeneratedFingerprint
+  );
+
+  const hasGeneratedToday = useMemo(() => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (lastGeneratedAtIso && lastGeneratedAtIso.slice(0, 10) === todayKey) {
+      return true;
+    }
+    return false;
+  }, [lastGeneratedAtIso]);
+
+  const lastGeneratedTimeLabel = useMemo(() => {
+    if (!lastGeneratedAtIso) return null;
+    try {
+      return new Date(lastGeneratedAtIso).toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return null;
+    }
+  }, [lastGeneratedAtIso]);
+
+  const markReportGenerated = useCallback(
+    (generatedInputs: ReportInputs) => {
+      const fp = computeGenerateFingerprint(generatedInputs);
+      const nowIso = new Date().toISOString();
+      setLastGeneratedFingerprint(fp);
+      setLastGeneratedAtIso(nowIso);
+      remindedFpRef.current = fp;
+      try {
+        localStorage.setItem('peksos_last_generated_fp', fp);
+        localStorage.setItem('peksos_last_generated_iso', nowIso);
+      } catch {}
+    },
+    [computeGenerateFingerprint]
+  );
+
+  // Idle edit reminder & browser tab indicator so user doesn't forget to generate
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      const baseTitle = document.title.replace(/^\(Belum Generate\)\s*/i, '');
+      document.title = needsRegenerate ? `(Belum Generate) ${baseTitle}` : baseTitle;
+    }
+
+    if (!isLoggedIn || !needsRegenerate) return;
+    if (remindedFpRef.current === currentFingerprint) return;
+
+    const timer = setTimeout(() => {
+      remindedFpRef.current = currentFingerprint;
+      showToast(
+        '⏰ Pengingat: Data laporan telah diubah — jangan lupa klik Generate Laporan agar dokumen & nomor surat terbarui!',
+        'info'
+      );
+    }, 18000);
+
+    return () => clearTimeout(timer);
+  }, [isLoggedIn, needsRegenerate, currentFingerprint, showToast]);
+
   // Sync Outputs whenever basic inputs change if user hasn't customized outputs manually
-  const generateReportText = useCallback(() => {
-    if (!inputs.permasalahan || !inputs.solusi) {
+  const generateReportText = useCallback((overrideInputs?: ReportInputs) => {
+    const hasValidOverride =
+      overrideInputs &&
+      typeof overrideInputs === 'object' &&
+      'permasalahan' in overrideInputs &&
+      'solusi' in overrideInputs;
+    const sourceInputs = hasValidOverride ? overrideInputs : inputs;
+
+    if (!sourceInputs.permasalahan || !sourceInputs.solusi) {
       showToast("Harap isi permasalahan dan solusi terlebih dahulu!", "error");
       return;
     }
@@ -466,258 +637,85 @@ export default function App() {
     }
 
     // 1. Otomatis ganti / naikkan Nomor Surat setiap Generate
-    const { nextNomorSurat, nextNomorSuratTugas } = incrementAndFormatNomorSurat(inputs);
+    const { nextNomorSurat, nextNomorSuratTugas } = incrementAndFormatNomorSurat(sourceInputs);
+    const resolvedSubtitle = getSelectedProblemSubtitle(sourceInputs);
     const updatedInputs: ReportInputs = {
-      ...inputs,
+      ...sourceInputs,
+      subJudulPermasalahan: resolvedSubtitle,
       nomorSurat: nextNomorSurat,
-      ...(inputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {})
+      ...(sourceInputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {}),
+      ...(sourceInputs.aktifFiturLaporanKegiatanTambahan &&
+      (!sourceInputs.laporanKegiatanTambahanRows || sourceInputs.laporanKegiatanTambahanRows.length === 0)
+        ? { laporanKegiatanTambahanRows: buildDefaultLaporanKegiatanRows(sourceInputs) }
+        : {})
     };
     setInputs(updatedInputs);
 
-    const masalah = updatedInputs.permasalahan.trim();
-    const solusi = updatedInputs.solusi.trim();
-    const judul = updatedInputs.judul.trim();
+    const judul =
+      updatedInputs.rhk && updatedInputs.rhk !== 'custom'
+        ? getOfficialRhkTitle(updatedInputs.rhk, updatedInputs.customTitle)
+        : updatedInputs.customTitle?.trim().toUpperCase() || updatedInputs.judul.trim();
 
-    const mLower = masalah.toLowerCase();
-    const sLower = solusi.toLowerCase();
-    const jLower = judul.toLowerCase();
+    // Mesin Parafrase & Basis Pengetahuan Kemensos RI (>50.000.000 variasi terstruktur anti-duplikat)
+    const paraphrased = generateParaphrasedFormalReport(updatedInputs);
 
-    // Switch mode ON/OFF untuk fitur khusus (diatur dari Menu Pengaturan)
-    const isSuratTugasActive = Boolean(updatedInputs.sertakanDetailSuratTugas);
-    const isPelatihanActive = Boolean(updatedInputs.aktifFiturPelatihan);
-    const isUpacaraActive = Boolean(updatedInputs.aktifFiturUpacara);
-    const isKunjunganActive = Boolean(updatedInputs.aktifFiturKunjungan);
+    const baseOutputs: ReportOutputs = {
+      judul,
+      subJudulPermasalahan: resolvedSubtitle,
+      umum: paraphrased.umum,
+      maksud: paraphrased.maksud,
+      tujuan: paraphrased.tujuan,
+      ruang: paraphrased.ruang,
+      dasar: paraphrased.dasarIntro || DEFAULT_DASAR_HUKUM,
+      kegiatan: paraphrased.kegiatan,
+      hasil: paraphrased.hasil,
+      simpulan: paraphrased.simpulan,
+      saran: paraphrased.saran,
+      rekomendasi: paraphrased.rekomendasi,
+      penutup: paraphrased.penutup,
+      tempat: updatedInputs.tempat,
+      tanggal: updatedInputs.tanggal,
+      nama: updatedInputs.nama,
+      nip: updatedInputs.nip
+    };
 
-    const isPelatihan = isPelatihanActive;
-    const isPenugasanRhk = isSuratTugasActive || isPelatihanActive;
-
-    const stNo = updatedInputs.nomorSuratTugas?.trim() || 'ST-088/SRT.31/PLM/08/2026';
-    const stTgl = updatedInputs.tanggalSuratTugas?.trim() || updatedInputs.tanggal || '10 Agustus 2026';
-    const stPemberi = updatedInputs.pemberiTugas?.trim() || 'Direktur / Pimpinan';
-
-    const penyelenggara = updatedInputs.penyelenggaraPelatihan?.trim() || 'Pusdiklatbangprof Kemensos RI';
-    const fasilitator = updatedInputs.fasilitatorPelatihan?.trim() || 'Tim Widyaiswara & Praktisi Pekerjaan Sosial Kemensos';
-    const durasi = updatedInputs.durasiPelatihan?.trim() || '2 JP (90 Menit)';
-    const metode = updatedInputs.metodePelatihan?.trim() || 'FGD, Roleplay, dan Simulasi Studi Kasus Asrama';
-    const rencanaAksi = updatedInputs.rencanaAksiPelatihan?.trim() || 'Penyusunan instrumen pendampingan siswa dan diseminasi kepada rekan sejawat';
-
-    // Deteksi Kegiatan Upacara (Hanya aktif jika ON di Pengaturan)
-    const isUpacara = isUpacaraActive;
-
-    const jenisUpacara = updatedInputs.jenisUpacara?.trim() || 'Upacara Bendera Rutin Hari Senin';
-    const peranUpacara = updatedInputs.peranWaliAsuhUpacara?.trim() || 'Pendamping dan Pengawas Barisan Peleton Siswa Asrama';
-    const lokasiUpacara = updatedInputs.lokasiUpacara?.trim() || 'Lapangan Utama Sekolah Rakyat Terintegrasi 31 Palembang';
-    const pembinaUpacara = updatedInputs.pembinaUpacara?.trim() || 'Kepala Sekolah / Direktur Sekolah Rakyat Terintegrasi 31 Palembang';
-    const amanatUpacara = updatedInputs.amanatUpacara?.trim() || 'Penanaman Nilai Nasionalisme, Integritas, Kedisiplinan, dan Semangat Belajar Siswa';
-    const jumlahPeserta = updatedInputs.jumlahPesertaUpacara?.trim() || 'Seluruh Siswa Asrama, Dewan Guru, dan Tenaga Kependidikan';
-    const catatanUpacara = updatedInputs.catatanKedisiplinanUpacara?.trim() || 'Barisan tertib, khidmat, serta atribut seragam lengkap (topi, dasi, ikat pinggang, dan sepatu hitam)';
-
-    // Deteksi Kunjungan Orang Tua, Konsultasi Perkembangan, dan Kesehatan Anak (Hanya aktif jika ON di Pengaturan)
-    const isKesehatanSubtopic =
-      updatedInputs.subTopikKeluargaKesehatan === 'kesehatan_anak' ||
-      updatedInputs.subTopikKeluargaKesehatan === 'kesehatan' ||
-      updatedInputs.dailyPreset === 'kesehatan_anak';
-
-    const isKunjunganOrtu = isKunjunganActive && !isKesehatanSubtopic;
-    const isKesehatanAnak = isKunjunganActive && isKesehatanSubtopic;
-
-    const namaOrtu = updatedInputs.namaOrangTuaWali?.trim() || 'Bapak Hendra Gunawan & Ibu Siti Aminah (Orang Tua / Wali)';
-    const hubKeluarga = updatedInputs.hubunganKeluarga?.trim() || 'Orang Tua Kandung';
-    const waktuBesuk = updatedInputs.waktuKunjungan?.trim() || 'Minggu, 09.30 - 11.45 WIB (Jam Besuk Resmi Asrama)';
-    const fokusKonsul = updatedInputs.fokusKonsultasiPerkembangan?.trim() || 'Adaptasi sosial di asrama, kemandirian mencuci pakaian & merapikan kamar (ADL), serta kestabilan emosi siswa';
-    const obsKeluarga = updatedInputs.catatanObservasiKeluarga?.trim() || 'Terjalin kelekatan emosional positif; anak merasa senang dan termotivasi, orang tua kooperatif mendukung tata tertib asrama';
-    const kesepakatanAsuh = updatedInputs.kesepakatanPolaAsuh?.trim() || 'Penyelarasan pola asuh suportif tanpa kekerasan (authoritative parenting), pembatasan uang saku jajan berlebih, dan jadwal panggilan video rutin';
-
-    const keluhanSehat = updatedInputs.keluhanKesehatanAnak?.trim() || 'Keluhan fisik ringan (demam/pusing/kelelahan psikosomatis)';
-    const tindakanAwal = updatedInputs.tindakanKesehatanAwal?.trim() || 'Pemeriksaan suhu tubuh di ruang UKS (36.6°C), edukasi minum air putih 2 liter/hari, serta pembiasaan cuci tangan pakai sabun';
-    const faskesRujukan = updatedInputs.fasilitasKesehatanRujukan?.trim() || 'Ruang UKS Asrama & Klinik Pratama / Puskesmas Sekolah Rakyat';
-    const statusAnak = updatedInputs.statusKondisiAnak?.trim() || 'Kondisi stabil, bugar, berangsur membaik, dan siap melanjutkan seluruh rutinitas bimbingan belajar dan asrama';
-
-    const metodePeksos = updatedInputs.metodeIntervensiPeksos?.trim() || 'Family Casework & Mediation dipadukan dengan Pendekatan Person-in-Environment (PIE)';
-    const penjelasanPeksos = updatedInputs.penjelasanIntervensiPeksos?.trim() || 'Pekerja sosial / Wali asuh memfasilitasi dialog konstruktif antara anak dan orang tua untuk menyelaraskan ekspektasi perkembangan, meredakan kecemasan perpisahan (separation anxiety), serta menyepakati kontrak perilaku (Behavioral Contract) agar konsistensi nilai kedisiplinan dan kemandirian tetap terjaga baik di asrama maupun saat kepulangan ke rumah.';
-    const tahapanPeksos = updatedInputs.tahapanIntervensiPeksos?.trim() || '1. Engagement & Rapport Building di ruang konsultasi asrama; 2. Eksplorasi kebutuhan dan kekhawatiran orang tua; 3. Pemaparan grafik perkembangan kemandirian anak (ADL); 4. Mediasi kesepakatan pola asuh kolaboratif.';
-
-    let baseOutputs: ReportOutputs;
-
-    if (isPelatihan) {
-      baseOutputs = {
-        judul: judul,
-        umum: `Berdasarkan Surat Tugas dari ${stPemberi} Nomor: ${stNo} tanggal ${stTgl}, Wali Asuh Sekolah Rakyat Terintegrasi 31 Palembang telah mengikuti kegiatan pelatihan kedinasan yaitu ${jLower} yang diselenggarakan oleh ${penyelenggara} difasilitasi oleh ${fasilitator}. Kegiatan ini diselenggarakan dengan alokasi waktu ${durasi} guna meningkatkan kompetensi dan standar pelayanan di mana ${mLower}`,
-        maksud: `Memberikan laporan pertanggungjawaban keikutsertaan dalam pelatihan kedinasan berdasarkan Surat Tugas Nomor: ${stNo} tentang ${jLower} yang diselenggarakan oleh ${penyelenggara}.`,
-        tujuan: `Untuk meningkatkan pengetahuan teoritis, keterampilan teknis terapan, serta kesiapan mental pengasuh dalam mengimplementasikan ${jLower} demi terwujudnya lingkungan asrama yang aman, tertib, dan berorientasi pada kepentingan terbaik peserta didik Sekolah Rakyat.`,
-        ruang: `Ruang lingkup kegiatan meliputi pembelajaran materi dengan alokasi waktu ${durasi} menggunakan metode ${metode}, pembahasan studi kasus asrama, pengisian lembar kerja evaluasi, serta perumusan rencana aksi tindak lanjut pasca-pelatihan.`,
-        dasar: DEFAULT_DASAR_HUKUM,
-        kegiatan: `Kegiatan pelatihan terlaksana dengan baik dan tertib menggunakan model ${metode} selama ${durasi}. Rangkaian kegiatan mencakup pembukaan dan orientasi alur belajar, eksplorasi materi oleh narasumber, pembahasan studi kasus asrama terarah, simulasi/roleplay instrumen, serta perumusan langkah operasional: ${sLower}.`,
-        hasil: `Tercapainya peningkatan kompetensi dan penguasaan materi ${jLower} secara optimal. Peserta berhasil menyelesaikan seluruh penugasan lembar kerja, menguasai teknik intervensi yang dilatihkan, serta menyusun komitmen rencana aksi pengimbasan: ${rencanaAksi}.`,
-        simpulan: `Pelaksanaan tugas kedinasan mengikuti pelatihan ${jLower} berdasarkan Surat Tugas ${stPemberi} Nomor: ${stNo} berjalan lancar, tuntas, dan menghasilkan dokumen pembelajaran yang siap diimplementasikan.`,
-        saran: `Disarankan agar substansi hasil pelatihan ini segera disosialisasikan melalui forum pengimbasan (cascade training) kepada rekan Wali Asuh dan Wali Asrama serta diintegrasikan ke dalam Standar Operasional Prosedur (SOP) pengasuhan di Sekolah Rakyat Terintegrasi 31 Palembang.`,
-        rekomendasi: generateDynamicRecommendation({
-          rhk: updatedInputs.rhk,
-          judul: updatedInputs.judul,
-          permasalahan: updatedInputs.permasalahan,
-          solusi: updatedInputs.solusi
-        }),
-        penutup: `Demikian laporan pelaksanaan pelatihan ini disusun berdasarkan Surat Tugas Nomor: ${stNo} sebagai wujud akuntabilitas kinerja kepada ${stPemberi} agar dapat dipergunakan sebagaimana mestinya.`,
-        tempat: updatedInputs.tempat,
-        tanggal: updatedInputs.tanggal,
-        nama: updatedInputs.nama,
-        nip: updatedInputs.nip
-      };
-    } else if (isPenugasanRhk) {
-      baseOutputs = {
-        judul: judul,
-        umum: `Berdasarkan Surat Tugas dari ${stPemberi} Nomor: ${stNo} tanggal ${stTgl}, Wali Asuh / Pegawai Sekolah Rakyat Terintegrasi 31 Palembang telah melaksanakan penugasan kedinasan yaitu ${jLower}. Penugasan ini dilaksanakan merespon instruksi pimpinan di mana ${mLower} Pelaksanaan tugas ini dilakukan sebagai wujud akuntabilitas dan komitmen profesionalisme pelayanan kedinasan.`,
-        maksud: `Memberikan laporan pertanggungjawaban pelaksanaan tugas kedinasan lainnya yang diperintahkan oleh atasan / pimpinan sesuai Surat Tugas Nomor: ${stNo} perihal ${jLower}.`,
-        tujuan: `Untuk memastikan seluruh rangkaian penugasan ${jLower} dapat terlaksana secara tertib, tepat sasaran, serta menghasilkan dokumen rekapitulasi pelaksanaan tugas yang akuntabel bagi Direktur / Pimpinan.`,
-        ruang: `Ruang lingkup kegiatan meliputi persiapan administrasi, pelaksanaan teknis kegiatan, serta pelaporan ${sLower} sesuai dengan petunjuk teknis pada Surat Tugas Nomor: ${stNo}.`,
-        dasar: DEFAULT_DASAR_HUKUM,
-        kegiatan: `Kegiatan dilaksanakan dengan mematuhi arahan Surat Tugas Nomor: ${stNo}, di mana pelaksana melakukan ${sLower} Seluruh tahapan pelaksanaan didokumentasikan dan dilaporkan secara berkala kepada atasan/pimpinan.`,
-        hasil: `Tugas kedinasan ${jLower} telah diselesaikan dengan lancar dan sukses. Seluruh indikator penugasan dari ${stPemberi} terpenuhi secara optimal dan siap ditindaklanjuti.`,
-        simpulan: `Pelaksanaan tugas kedinasan lainnya berdasarkan Surat Tugas ${stPemberi} Nomor: ${stNo} berjalan dengan tertib, aman, dan telah diselesaikan sesuai target pimpinan.`,
-        saran: `Diperlukan pengarsipan dokumen hasil penugasan serta tindak lanjut integrasi hasil ${jLower} ke dalam standar operasional pengasuhan harian di Sekolah Rakyat.`,
-        rekomendasi: generateDynamicRecommendation({
-          rhk: updatedInputs.rhk,
-          judul: updatedInputs.judul,
-          permasalahan: updatedInputs.permasalahan,
-          solusi: updatedInputs.solusi
-        }),
-        penutup: `Demikian laporan pelaksanaan tugas kedinasan ini disusun berdasarkan Surat Tugas Nomor: ${stNo} sebagai bentuk pertanggungjawaban kepada ${stPemberi} agar dapat dipergunakan sebagaimana mestinya.`,
-        tempat: updatedInputs.tempat,
-        tanggal: updatedInputs.tanggal,
-        nama: updatedInputs.nama,
-        nip: updatedInputs.nip
-      };
-    } else if (isUpacara) {
-      baseOutputs = {
-        judul: judul,
-        umum: `Dalam pelaksanaan tugas sebagai Wali Asuh pada RHK 1 (Bimbingan dan Pengajaran Peserta Didik) di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan bimbingan dan pembinaan kedisiplinan dilaksanakan melalui pendampingan ${jenisUpacara} yang berlangsung di ${lokasiUpacara} dengan Pembina Upacara ${pembinaUpacara}. Pendampingan ini dilaksanakan merespon dinamika perilaku peserta didik asrama di mana ${mLower} Pelaksanaan kegiatan upacara ini bertujuan membangun fondasi nasionalisme, patriotisme, kepatuhan tata tertib, serta kekhidmatan menghormati lambang negara bagi anak asuh di lingkungan asrama dan sekolah terintegrasi.`,
-        maksud: `Memberikan laporan pertanggungjawaban pelaksanaan tugas bimbingan kedisiplinan, pengawalan barisan peleton siswa, inspeksi kerapian atribut seragam upacara, serta pendampingan peserta didik selama mengikuti ${jenisUpacara}.`,
-        tujuan: `Untuk menumbuhkan rasa cinta tanah air, melatih ketahanan fisik dan konsentrasi baris-berbaris (PBB), membiasakan budaya disiplin waktu, menghormati Sang Merah Putih, serta memastikan ${sLower} terlaksana secara optimal tanpa kendala ketertiban.`,
-        ruang: `Ruang lingkup kegiatan mencakup pengondisian siswa sejak persiapan pagi di asrama (pukul 06.30 WIB), inspeksi atribut seragam (topi upacara, dasi, ikat pinggang, kelayakan sepatu hitam dan kaos kaki), pengaturan formasi barisan peleton siswa, pengawalan sikap sempurna selama prosesi pengibaran bendera merah putih dan Mengheningkan Cipta, penyampaian amanat pembina upacara mengenai "${amanatUpacara}", serta penanganan mitigasi kesehatan lapangan: ${catatanUpacara}.`,
-        dasar: DEFAULT_DASAR_HUKUM,
-        kegiatan: `Kegiatan pendampingan dilaksanakan secara terstruktur oleh Wali Asuh dengan mengemban peran sebagai ${peranUpacara}, melalui tahapan: (1) Mengumpulkan dan mengabsen siswa di titik kumpul asrama sebelum menuju ${lokasiUpacara}; (2) Memeriksa kerapian seragam dan memastikan seluruh atribut terpasang lengkap; (3) Memandu barisan peleton memasuki lapangan upacara secara rapi dan teratur; (4) Melakukan intervensi pembinaan langsung: ${sLower}; (5) Mengawal ketenangan dan fokus siswa selama amanat pembina upacara; dan (6) Melakukan evaluasi barisan serta pencatatan ketertiban pasca-upacara.`,
-        hasil: `Pelaksanaan ${jenisUpacara} berjalan dengan tertib, aman, lancar, dan penuh kekhidmatan. Seluruh peserta (${jumlahPeserta}) berpartisipasi aktif dengan sikap tegak dan tertib. Terjadi peningkatan kedisiplinan barisan yang nyata, kesadaran mematuhi tata upacara, serta pemahaman yang mendalam terhadap pesan amanat pembina upacara.`,
-        simpulan: `Kegiatan bimbingan kedisiplinan dan pengajaran tata upacara bendera pada RHK 1 berhasil menguatkan karakter kebangsaan, kepatuhan tata tertib, dan kesolidan barisan peserta didik Sekolah Rakyat Terintegrasi 31 Palembang.`,
-        saran: `Disarankan untuk mempertahankan pembiasaan disiplin atribut seragam sejak dari kamar asrama, menyelenggarakan latihan baris-berbaris (PBB) terstruktur saat jam kegiatan asrama sore, serta memastikan setiap siswa telah sarapan dan minum air putih yang cukup sebelum mengikuti upacara.`,
-        rekomendasi: generateDynamicRecommendation({
-          rhk: updatedInputs.rhk,
-          judul: updatedInputs.judul,
-          permasalahan: updatedInputs.permasalahan,
-          solusi: updatedInputs.solusi
-        }),
-        penutup: `Demikian laporan pelaksanaan bimbingan dan pengajaran kedisiplinan melalui kegiatan upacara bendera ini disusun sebagai bentuk akuntabilitas kinerja Wali Asuh pada RHK 1 di Sekolah Rakyat Terintegrasi 31 Palembang agar dapat dipergunakan sebagaimana mestinya.`,
-        tempat: updatedInputs.tempat,
-        tanggal: updatedInputs.tanggal,
-        nama: updatedInputs.nama,
-        nip: updatedInputs.nip
-      };
-    } else if (isKunjunganOrtu) {
-      baseOutputs = {
-        judul: judul,
-        umum: `Dalam pelaksanaan tugas sebagai Wali Asuh dan Pekerja Sosial di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan bimbingan kemitraan keluarga dan konsultasi perkembangan anak dilaksanakan bertepatan dengan kunjungan orang tua/wali siswa, yaitu ${namaOrtu} (${hubKeluarga}) pada ${waktuBesuk}. Pertemuan tatap muka dan konsultasi perkembangan ini diselenggarakan merespon dinamika perilaku peserta didik di mana ${mLower} Pelaksanaan kegiatan ini menerapkan intervensi Pekerjaan Sosial ${metodePeksos} guna memfasilitasi komunikasi konstruktif, memantau kemajuan anak secara objektif, mengatasi kecemasan perpisahan (separation anxiety), serta menyelaraskan pola asuh antara keluarga dan asrama.`,
-        maksud: `Memberikan laporan pertanggungjawaban pelaksanaan bimbingan kasus keluarga (Family Casework), penerimaan kunjungan orang tua/wali, serta konsultasi evaluasi perkembangan anak terkait ${fokusKonsul}.`,
-        tujuan: `Untuk membangun kemitraan kolaboratif (Home-Dormitory Partnership) yang kokoh antara orang tua dan wali asuh, memantau penyesuaian sosial anak di asrama, meredakan kecemasan perpisahan, serta memastikan ${sLower} dapat terlaksana secara berkesinambungan.`,
-        ruang: `Ruang lingkup kegiatan mencakup penerimaan kunjungan keluarga di ruang konsultasi asrama, asesmen dinamika relasi dan observasi kelekatan (${obsKeluarga}), evaluasi rekam perkembangan akademik dan kemandirian anak (ADL), pemaparan penjelasan intervensi peksos (${penjelasanPeksos}), serta perumusan kesepakatan bersama: ${kesepakatanAsuh}.`,
-        dasar: DEFAULT_DASAR_HUKUM,
-        kegiatan: `Kegiatan bimbingan dan konsultasi perkembangan dilaksanakan secara terstruktur melalui tahapan: (1) Engagement & Rapport Building: menyambut ${namaOrtu} dengan hangat dan ramah di ruang tamu asrama; (2) Eksplorasi & Asesmen: mendengarkan aspirasi keluarga dan mengonfirmasi catatan observasi anak; (3) Konsultasi & Mediasi: menerapkan intervensi Pekerjaan Sosial ${metodePeksos} dengan tahapan ${tahapanPeksos}; (4) Solusi Operasional: ${sLower}; dan (5) Perumusan Kontrak Perilaku: menyepakati komitmen pengasuhan suportif (${kesepakatanAsuh}) serta afirmasi motivasi sebelum orang tua berpamitan.`,
-        hasil: `Terwujudnya kesepahaman yang harmonis antara orang tua dan pihak Sekolah Rakyat. ${namaOrtu} memberikan dukungan penuh terhadap tata tertib asrama, tingkat kecemasan anak menurun signifikan, dan anak menunjukkan motivasi yang lebih tinggi untuk berprestasi dan mandiri.`,
-        simpulan: `Pelaksanaan kunjungan orang tua dan konsultasi perkembangan anak berjalan sukses, menghasilkan komitmen pengasuhan yang selaras (parenting alignment), serta memperkuat kesejahteraan psikososial peserta didik di Sekolah Rakyat Terintegrasi 31 Palembang.`,
-        saran: `Disarankan kepada orang tua untuk mempertahankan komunikasi positif melalui jadwal telepon asrama, menerapkan pola asuh suportif tanpa kekerasan saat anak libur di rumah, serta terus menjalin koordinasi terbuka bersama Wali Asuh.`,
-        rekomendasi: generateDynamicRecommendation({
-          rhk: updatedInputs.rhk,
-          judul: updatedInputs.judul,
-          permasalahan: updatedInputs.permasalahan,
-          solusi: updatedInputs.solusi
-        }),
-        penutup: `Demikian laporan pelaksanaan bimbingan kemitraan keluarga dan konsultasi perkembangan anak ini disusun sebagai bentuk akuntabilitas kinerja pengasuhan di Sekolah Rakyat Terintegrasi 31 Palembang agar dapat dipergunakan sebagaimana mestinya.`,
-        tempat: updatedInputs.tempat,
-        tanggal: updatedInputs.tanggal,
-        nama: updatedInputs.nama,
-        nip: updatedInputs.nip
-      };
-    } else if (isKesehatanAnak) {
-      baseOutputs = {
-        judul: judul,
-        umum: `Dalam pelaksanaan tugas sebagai Wali Asuh di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan pendampingan dan pemantauan kesehatan peserta didik dilaksanakan merespon kondisi di mana ${mLower} Tindakan ini dilaksanakan berlandaskan pendekatan Pekerjaan Sosial ${metodePeksos} yang mengintegrasikan aspek biologis (kesehatan fisik), psikologis (stabilitas mental/ketenangan emosi), dan sosial (kebersihan lingkungan asrama dan dukungan teman sebaya) demi menjamin perlindungan dan keselamatan anak asuh.`,
-        maksud: `Memberikan laporan pertanggungjawaban pelaksanaan pemantauan kesehatan harian, tindakan pertolongan pertama (P3K) di asrama, observasi kondisi fisik anak, serta koordinasi layanan medis rujukan.`,
-        tujuan: `Untuk memastikan setiap peserta didik yang mengalami keluhan kesehatan mendapatkan penanganan cepat, tepat, dan manusiawi, mencegah penularan penyakit di asrama, serta memastikan ${sLower} terlaksana secara komprehensif.`,
-        ruang: `Ruang lingkup kegiatan meliputi deteksi dini keluhan kesehatan (${keluhanSehat}), penanganan awal dan observasi di ruang UKS asrama (${tindakanAwal}), advokasi rujukan medis ke ${faskesRujukan}, pemantauan status pemulihan (${statusAnak}), penjelasan intervensi peksos (${penjelasanPeksos}), serta komunikasi transparan kepada orang tua/wali siswa.`,
-        dasar: DEFAULT_DASAR_HUKUM,
-        kegiatan: `Kegiatan penanganan kesehatan dilaksanakan melalui langkah-langkah: (1) Mengidentifikasi keluhan fisik anak dan memindahkan siswa ke ruang istirahat UKS yang tenang; (2) Melakukan pemeriksaan tanda vital awal (suhu tubuh, keluhan pusing/lemas) dan memberikan cairan hidrasi hangat; (3) Menerapkan pendekatan intervensi peksos: ${sLower}; (4) Berkoordinasi dengan petugas medis/Puskesmas untuk rekomendasi pengobatan lanjutan; (5) Memberikan pendampingan psikososial agar anak merasa tenang dan tidak cemas; dan (6) Menginformasikan kondisi terkini kepada orang tua dengan menenangkan.`,
-        hasil: `Penanganan keluhan kesehatan anak terlaksana dengan baik, kondisi anak terpantau ${statusAnak}, keluhan fisik berangsur reda, dan anak merasa aman serta diperhatikan dengan penuh kasih sayang.`,
-        simpulan: `Kegiatan pendampingan dan pemantauan kesehatan peserta didik berjalan optimal, memenuhi standar perlindungan anak asrama, dan mendukung pemulihan fisik maupun psikologis anak.`,
-        saran: `Disarankan untuk mempertahankan pengawasan asupan nutrisi dan hidrasi harian, memperketat jadwal sanitasi kamar asrama, serta meningkatkan edukasi Pola Hidup Bersih dan Sehat (PHBS) bagi seluruh peserta didik Sekolah Rakyat.`,
-        rekomendasi: generateDynamicRecommendation({
-          rhk: updatedInputs.rhk,
-          judul: updatedInputs.judul,
-          permasalahan: updatedInputs.permasalahan,
-          solusi: updatedInputs.solusi
-        }),
-        penutup: `Demikian laporan pelaksanaan pemantauan dan pendampingan kesehatan peserta didik ini disusun sebagai bentuk pertanggungjawaban pelayanan pengasuhan di Sekolah Rakyat Terintegrasi 31 Palembang agar dapat dipergunakan sebagaimana mestinya.`,
-        tempat: updatedInputs.tempat,
-        tanggal: updatedInputs.tanggal,
-        nama: updatedInputs.nama,
-        nip: updatedInputs.nip
-      };
-    } else {
-      baseOutputs = {
-        judul: judul,
-        umum: `Dalam pelaksanaan tugas sebagai Wali Asuh di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan bimbingan dan pengasuhan kepada peserta didik dilaksanakan merespon dinamika asrama dimana ditemukan indikasi bahwa ${mLower} Kegiatan pendampingan ini dilakukan sebagai bentuk pengasuhan anak yang terintegrasi di lingkungan sekolah.`,
-        maksud: `Memberikan gambaran pelaksanaan intervensi pekerjaan sosial dan kegiatan bimbingan harian terkait permasalahan ${mLower}`,
-        tujuan: `Untuk mengontrol, membina, dan memberikan pendampingan yang tepat guna menyelesaikan kendala yang dihadapi peserta didik melalui intervensi yang terukur.`,
-        ruang: `Ruang lingkup kegiatan difokuskan pada upaya ${sLower} dalam kerangka pembinaan karakter dan pengasuhan peserta didik di Sekolah Rakyat.`,
-        dasar: DEFAULT_DASAR_HUKUM,
-        kegiatan: `Kegiatan pendampingan dilaksanakan melalui observasi terarah, pendekatan persuasif, dan implementasi intervensi spesifik, yakni dengan ${sLower} Proses ini melibatkan partisipasi aktif siswa agar menyadari tanggung jawabnya.`,
-        hasil: `Siswa merespon intervensi dengan kooperatif, menunjukkan perubahan sikap yang lebih adaptif, serta kondisi emosional yang relatif stabil pasca diberikannya pendampingan.`,
-        simpulan: `Kegiatan intervensi dan pendampingan terkait ${jLower} berjalan dengan baik dan berhasil menekan perilaku maladaptif peserta didik.`,
-        saran: `Diperlukan monitoring lanjutan secara konsisten serta kolaborasi dengan pihak pendidik/sekolah untuk memastikan keberlanjutan perubahan perilaku peserta didik.`,
-        rekomendasi: generateDynamicRecommendation({
-          rhk: updatedInputs.rhk,
-          judul: updatedInputs.judul,
-          permasalahan: updatedInputs.permasalahan,
-          solusi: updatedInputs.solusi
-        }),
-        penutup: `Demikian laporan kegiatan harian ini disusun sebagai bentuk pertanggungjawaban pelaksanaan tugas pendampingan dan pengasuhan peserta didik di Sekolah Rakyat Terintegrasi 31 Palembang dalam rangka ${jLower} agar dapat dipergunakan sebagaimana mestinya.`,
-        tempat: updatedInputs.tempat,
-        tanggal: updatedInputs.tanggal,
-        nama: updatedInputs.nama,
-        nip: updatedInputs.nip
-      };
-    }
-
-    // Sync Laporan Khusus & Jurnal Ilmiah fields & Tabel Kegiatan for all RHK
+    // Sync Laporan Khusus & Jurnal Ilmiah alternative fields & Tabel Kegiatan
     const specialGen = buildSpecialReportFromProblem(updatedInputs);
     const finalOutputs: ReportOutputs = {
       ...baseOutputs,
-      khususAbstrak: specialGen.khususAbstrak,
+      khususAbstrak: paraphrased.khususAbstrak || specialGen.khususAbstrak,
       khususKataKunci: specialGen.khususKataKunci,
       khususKajianTeori: specialGen.khususKajianTeori,
-      khususMetodologiIlmiah: specialGen.khususMetodologiIlmiah,
-      khususPembahasanIlmiah: specialGen.khususPembahasanIlmiah,
+      khususMetodologiIlmiah: paraphrased.khususMetodologiIlmiah || specialGen.khususMetodologiIlmiah,
+      khususPembahasanIlmiah: paraphrased.khususPembahasanIlmiah || specialGen.khususPembahasanIlmiah,
       khususReferensi: specialGen.khususReferensi,
-      khususLatarBelakang: specialGen.khususLatarBelakang,
+      khususLatarBelakang: paraphrased.khususLatarBelakang || specialGen.khususLatarBelakang,
       khususDasarPelaksanaan: specialGen.khususDasarPelaksanaan,
-      khususTujuan: specialGen.khususTujuan,
-      khususPelaksanaan: specialGen.khususPelaksanaan,
-      khususHasil: specialGen.khususHasil,
-      khususKendala: specialGen.khususKendala,
-      khususTindakLanjut: specialGen.khususTindakLanjut,
-      khususSimpulan: specialGen.khususSimpulan,
-      khususSaran: specialGen.khususSaran,
-      tabelKegiatan: specialGen.tabelKegiatan
+      khususTujuan: paraphrased.khususTujuan || specialGen.khususTujuan,
+      khususPelaksanaan: paraphrased.khususPelaksanaan || specialGen.khususPelaksanaan,
+      khususHasil: paraphrased.khususHasil || specialGen.khususHasil,
+      khususKendala: paraphrased.khususKendala || specialGen.khususKendala,
+      khususTindakLanjut: paraphrased.khususTindakLanjut || specialGen.khususTindakLanjut,
+      khususSimpulan: paraphrased.khususSimpulan || specialGen.khususSimpulan,
+      khususSaran: paraphrased.khususSaran || specialGen.khususSaran,
+      tabelKegiatan:
+        Array.isArray(paraphrased.tabelKegiatan) && paraphrased.tabelKegiatan.length > 0
+          ? paraphrased.tabelKegiatan
+          : specialGen.tabelKegiatan
     };
 
     setOutputs(finalOutputs);
     commitAutoJsonOnGenerate(updatedInputs, finalOutputs);
+    markReportGenerated(updatedInputs);
 
     const quotaInfo = quotaCheck.isUnlimited
       ? "Kuota: Unlimited (Admin)"
       : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Generate`;
     showToast(
-      `Laporan disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo} · JSON tersimpan.`,
+      `Laporan RHK ${updatedInputs.rhk === 'custom' ? 'Custom' : updatedInputs.rhk} di-generate! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
       "success"
     );
-  }, [inputs, showToast, commitAutoJsonOnGenerate]);
+  }, [inputs, showToast, commitAutoJsonOnGenerate, markReportGenerated]);
 
   // AI Generation via Gemini API (/api/generate-ai)
   const generateAI = useCallback(async () => {
@@ -770,9 +768,11 @@ export default function App() {
         inputs.rhk && inputs.rhk !== 'custom'
           ? getOfficialRhkTitle(inputs.rhk, inputs.customTitle)
           : inputs.customTitle?.trim().toUpperCase() || inputs.judul.trim();
+      const resolvedAiSubtitle = getSelectedProblemSubtitle(inputs);
       const updatedInputs: ReportInputs = {
         ...inputs,
         judul: lockedAiJudul,
+        subJudulPermasalahan: resolvedAiSubtitle,
         nomorSurat: nextNomorSurat,
         ...(inputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {})
       };
@@ -782,6 +782,7 @@ export default function App() {
       const finalOutputs: ReportOutputs = {
         ...outputs,
         judul: lockedAiJudul,
+        subJudulPermasalahan: resolvedAiSubtitle,
         umum: data.umum || outputs.umum,
         maksud: data.maksud || outputs.maksud,
         tujuan: data.tujuan || outputs.tujuan,
@@ -819,6 +820,7 @@ export default function App() {
 
       setOutputs(finalOutputs);
       commitAutoJsonOnGenerate(updatedInputs, finalOutputs);
+      markReportGenerated(updatedInputs);
 
       const quotaInfo = quotaCheck.isUnlimited
         ? "Kuota: Unlimited (Admin)"
@@ -833,7 +835,7 @@ export default function App() {
     } finally {
       setIsAiGenerating(false);
     }
-  }, [inputs, outputs, showToast, generateReportText, isActuallyOffline, commitAutoJsonOnGenerate]);
+  }, [inputs, outputs, showToast, generateReportText, isActuallyOffline, commitAutoJsonOnGenerate, markReportGenerated]);
 
   // Fitur Tulis Masalah -> AI Buat Laporan Sesuai Masalah & Penyelesaian (Seluruh RHK)
   const generateFromProblem = useCallback(
@@ -867,6 +869,15 @@ export default function App() {
       );
       const lockedBaselineJudul = getOfficialRhkTitle(localSpecial.recommendedRhk, inputs.customTitle);
 
+      const resolvedProblemSubtitle = getSelectedProblemSubtitle({
+        ...inputs,
+        rhk: localSpecial.recommendedRhk,
+        skenario: '',
+        dailyPreset: '',
+        subJudulPermasalahan: '',
+        permasalahan: localSpecial.permasalahan,
+      });
+
       const baselineInputs: ReportInputs = {
         ...inputs,
         nomorSurat: nextNomorSurat,
@@ -874,6 +885,7 @@ export default function App() {
         rhk: localSpecial.recommendedRhk,
         skenario: "",
         judul: lockedBaselineJudul,
+        subJudulPermasalahan: resolvedProblemSubtitle,
         permasalahan: localSpecial.permasalahan,
         solusi: localSpecial.solusi,
         modeLaporanKhusus:
@@ -883,6 +895,7 @@ export default function App() {
       const baselineOutputs: ReportOutputs = {
         ...outputs,
         judul: lockedBaselineJudul,
+        subJudulPermasalahan: resolvedProblemSubtitle,
         umum: localSpecial.umum,
         maksud: localSpecial.maksud,
         tujuan: localSpecial.tujuan,
@@ -921,6 +934,7 @@ export default function App() {
 
       if (isActuallyOffline) {
         commitAutoJsonOnGenerate(baselineInputs, baselineOutputs);
+        markReportGenerated(baselineInputs);
         showToast(
           `✨ Laporan RHK ${localSpecial.recommendedRhk} disusun! No. Surat: ${nextNomorSurat} · Data JSON tersimpan otomatis.`,
           "success"
@@ -1002,6 +1016,7 @@ export default function App() {
         setInputs(finalInputs);
         setOutputs(finalOutputs);
         commitAutoJsonOnGenerate(finalInputs, finalOutputs);
+        markReportGenerated(finalInputs);
 
         const quotaInfo = quotaCheck.isUnlimited
           ? "Kuota: Unlimited (Admin)"
@@ -1012,6 +1027,7 @@ export default function App() {
         );
       } catch {
         commitAutoJsonOnGenerate(baselineInputs, baselineOutputs);
+        markReportGenerated(baselineInputs);
         const quotaInfo = quotaCheck.isUnlimited
           ? "Kuota: Unlimited (Admin)"
           : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Generate`;
@@ -1023,15 +1039,24 @@ export default function App() {
         setIsAiGenerating(false);
       }
     },
-    [inputs, outputs, isActuallyOffline, showToast, commitAutoJsonOnGenerate]
+    [inputs, outputs, isActuallyOffline, showToast, commitAutoJsonOnGenerate, markReportGenerated]
   );
 
-  // Archives Persistence
+  // Archives Persistence (safe fallback if unlimited photos exceed localStorage quota)
   useEffect(() => {
     try {
       localStorage.setItem('peksos_archives', JSON.stringify(archives));
     } catch (err) {
-      console.error("Failed to save archives to localStorage", err);
+      console.warn("localStorage penuh saat menyimpan arsip, mencoba menyimpan versi ringkas:", err);
+      try {
+        const lightweight = archives.slice(0, 30).map((a) => ({
+          ...a,
+          laporanKegiatanTambahanRows: Array.isArray(a.laporanKegiatanTambahanRows)
+            ? a.laporanKegiatanTambahanRows.map((r) => ({ ...r, fotos: r.fotos.slice(0, 2) }))
+            : a.laporanKegiatanTambahanRows,
+        }));
+        localStorage.setItem('peksos_archives', JSON.stringify(lightweight));
+      } catch {}
     }
   }, [archives]);
 
@@ -1103,39 +1128,51 @@ export default function App() {
 
     const fallbackSpecial = buildSpecialReportFromProblem(item, item.permasalahan);
 
-    setInputs((prev) => ({
-      ...prev,
-      rhk: item.rhk || "1",
-      customTitle: item.customTitle || "",
-      dailyPreset: item.dailyPreset || "",
-      skenario: item.skenario || "",
-      judul: item.judul || "",
-      permasalahan: item.permasalahan || "",
-      solusi: item.solusi || "",
-      fontJudul: item.fontJudul || "'Times New Roman', Times, serif",
-      sizeJudul: item.sizeJudul || "18pt",
-      fontIsi: item.fontIsi || "'Times New Roman', Times, serif",
-      sizeIsi: item.sizeIsi || "12pt",
-      lineHeight: item.lineHeight || "1.5",
-      paragraphSpacing: item.paragraphSpacing || "0.5rem",
-      tempat: item.tempat || "Palembang",
-      tanggal: item.tanggal || "",
-      tanggalPicker: item.tanggalPicker || "",
-      nama: item.nama || "",
-      nip: item.nip || "",
-      modeLaporanKhusus: Boolean(item.modeLaporanKhusus),
-      logoSrc: item.logoSrc || prev.logoSrc || "",
-      ttdSrc: item.ttdSrc || "",
-      foto1Src: item.foto1Src || "",
-      foto2Src: item.foto2Src || "",
-      foto1Caption: item.foto1Caption || "Foto 1. Pelaksanaan Kegiatan",
-      foto2Caption: item.foto2Caption || "Foto 2. Kondisi Lapangan",
-      tampilkanNomorHalaman: item.tampilkanNomorHalaman !== undefined ? item.tampilkanNomorHalaman : true,
-      formatNomorHalaman: item.formatNomorHalaman || "- {n} -"
-    }));
+    setInputs((prev) => {
+      const loadedInputs: ReportInputs = {
+        ...prev,
+        rhk: item.rhk || "1",
+        customTitle: item.customTitle || "",
+        dailyPreset: item.dailyPreset || "",
+        skenario: item.skenario || "",
+        judul: item.judul || "",
+        subJudulPermasalahan: item.subJudulPermasalahan || getSelectedProblemSubtitle(item),
+        permasalahan: item.permasalahan || "",
+        solusi: item.solusi || "",
+        fontJudul: item.fontJudul || "'Times New Roman', Times, serif",
+        sizeJudul: item.sizeJudul || "18pt",
+        fontIsi: item.fontIsi || "'Times New Roman', Times, serif",
+        sizeIsi: item.sizeIsi || "12pt",
+        lineHeight: item.lineHeight || "1.5",
+        paragraphSpacing: item.paragraphSpacing || "0.5rem",
+        tempat: item.tempat || "Palembang",
+        tanggal: item.tanggal || "",
+        tanggalPicker: item.tanggalPicker || "",
+        nama: item.nama || "",
+        nip: item.nip || "",
+        modeLaporanKhusus: Boolean(item.modeLaporanKhusus),
+        aktifFiturLaporanKegiatanTambahan: Boolean(item.aktifFiturLaporanKegiatanTambahan),
+        laporanKegiatanTambahanRows: Array.isArray(item.laporanKegiatanTambahanRows)
+          ? item.laporanKegiatanTambahanRows
+          : [],
+        logoSrc: item.logoSrc || prev.logoSrc || "",
+        ttdSrc: item.ttdSrc || "",
+        foto1Src: item.foto1Src || "",
+        foto2Src: item.foto2Src || "",
+        foto1Caption: item.foto1Caption || "Foto 1. Pelaksanaan Kegiatan",
+        foto2Caption: item.foto2Caption || "Foto 2. Kondisi Lapangan",
+        tampilkanNomorHalaman: item.tampilkanNomorHalaman !== undefined ? item.tampilkanNomorHalaman : true,
+        formatNomorHalaman: item.formatNomorHalaman || "- {n} -"
+      };
+      const fp = computeGenerateFingerprint(loadedInputs);
+      setLastGeneratedFingerprint(fp);
+      remindedFpRef.current = fp;
+      return loadedInputs;
+    });
 
     setOutputs({
       judul: item.judul || "",
+      subJudulPermasalahan: item.subJudulPermasalahan || getSelectedProblemSubtitle(item),
       umum: item.umum || "",
       maksud: item.maksud || "",
       tujuan: item.tujuan || "",
@@ -1167,7 +1204,7 @@ export default function App() {
     });
 
     showToast("Arsip laporan berhasil dimuat!", "success");
-  }, [archives, showToast]);
+  }, [archives, showToast, computeGenerateFingerprint]);
 
   const openEditArchive = (id: number) => {
     const item = archives.find((a) => a.id === id);
@@ -1177,22 +1214,20 @@ export default function App() {
   };
 
   const saveArchiveEdit = (updatedItem: ArchiveItem) => {
-    const mLower = (updatedItem.permasalahan || "").toLowerCase();
-    const sLower = (updatedItem.solusi || "").toLowerCase();
-    const jLower = (updatedItem.judul || "").toLowerCase();
+    const paraphrased = generateParaphrasedFormalReport(updatedItem);
 
     const recalculatedItem: ArchiveItem = {
       ...updatedItem,
-      umum: updatedItem.umum || `Dalam pelaksanaan tugas sebagai Wali Asuh di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan bimbingan dan pengasuhan kepada peserta didik dilaksanakan merespon dinamika asrama dimana ditemukan indikasi bahwa ${mLower} Kegiatan pendampingan ini dilakukan sebagai bentuk pengasuhan anak yang terintegrasi di lingkungan sekolah.`,
-      maksud: updatedItem.maksud || `Memberikan gambaran pelaksanaan intervensi pekerjaan sosial dan kegiatan bimbingan harian terkait permasalahan ${mLower}`,
-      tujuan: updatedItem.tujuan || `Untuk mengontrol, membina, dan memberikan pendampingan yang tepat guna menyelesaikan kendala yang dihadapi peserta didik melalui intervensi yang terukur.`,
-      ruang: updatedItem.ruang || `Ruang lingkup kegiatan difokuskan pada upaya ${sLower} dalam kerangka pembinaan karakter dan pengasuhan peserta didik di Sekolah Rakyat.`,
-      kegiatan: updatedItem.kegiatan || `Kegiatan pendampingan dilaksanakan melalui observasi terarah, pendekatan persuasif, dan implementasi intervensi spesifik, yakni dengan ${sLower} Proses ini melibatkan partisipasi aktif siswa agar menyadari tanggung jawabnya.`,
-      hasil: updatedItem.hasil || `Siswa merespon intervensi dengan kooperatif, menunjukkan perubahan sikap yang lebih adaptif, serta kondisi emosional yang relatif stabil pasca diberikannya pendampingan.`,
-      simpulan: updatedItem.simpulan || `Kegiatan intervensi dan pendampingan terkait ${jLower} berjalan dengan baik dan berhasil menekan perilaku maladaptif peserta didik.`,
-      saran: updatedItem.saran || `Diperlukan monitoring lanjutan secara konsisten serta kolaborasi dengan pihak pendidik/sekolah untuk memastikan keberlanjutan perubahan perilaku peserta didik.`,
-      rekomendasi: updatedItem.rekomendasi || `1. Merekomendasikan pendampingan individual secara terprogram oleh Wali Asuh.\n2. Evaluasi rutin perkembangan perilaku peserta didik.`,
-      penutup: updatedItem.penutup || `Demikian laporan kegiatan harian ini disusun sebagai bentuk pertanggungjawaban pelaksanaan tugas pendampingan dan pengasuhan peserta didik di Sekolah Rakyat Terintegrasi 31 Palembang dalam rangka ${jLower} agar dapat dipergunakan sebagaimana mestinya.`
+      umum: updatedItem.umum || paraphrased.umum,
+      maksud: updatedItem.maksud || paraphrased.maksud,
+      tujuan: updatedItem.tujuan || paraphrased.tujuan,
+      ruang: updatedItem.ruang || paraphrased.ruang,
+      kegiatan: updatedItem.kegiatan || paraphrased.kegiatan,
+      hasil: updatedItem.hasil || paraphrased.hasil,
+      simpulan: updatedItem.simpulan || paraphrased.simpulan,
+      saran: updatedItem.saran || paraphrased.saran,
+      rekomendasi: updatedItem.rekomendasi || paraphrased.rekomendasi,
+      penutup: updatedItem.penutup || paraphrased.penutup
     };
 
     setArchives((prev) => prev.map((a) => (a.id === updatedItem.id ? recalculatedItem : a)));
@@ -1247,19 +1282,34 @@ export default function App() {
   }, [inputs.nama, inputs.tanggal, inputs.tanggalPicker, inputs.rhk, inputs.customTitle, inputs.judul, outputs.judul]);
 
   const handlePrint = useCallback(() => {
-    const originalTitle = document.title;
-    const pdfFileName = getPdfFileName();
-    document.title = pdfFileName;
+    if (needsRegenerate) {
+      showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum di-generate. Klik Generate agar isi terbaru ikut tercetak!', 'info');
+    }
+    const triggerPrint = () => {
+      const originalTitle = document.title;
+      const pdfFileName = getPdfFileName();
+      document.title = pdfFileName;
 
-    window.print();
+      window.print();
 
-    // Kembalikan judul dokumen asli setelah dialog cetak dipanggil
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1000);
-  }, [getPdfFileName]);
+      // Kembalikan judul dokumen asli setelah dialog cetak dipanggil
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 1000);
+    };
+
+    if (activeView !== 'editor') {
+      setActiveView('editor');
+      setTimeout(triggerPrint, 250);
+    } else {
+      triggerPrint();
+    }
+  }, [getPdfFileName, activeView, needsRegenerate, showToast]);
 
   const handleExportDocx = useCallback(async () => {
+    if (needsRegenerate) {
+      showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum di-generate. Klik Generate agar Word berisi pembaruan terbaru!', 'info');
+    }
     setIsExportingDocx(true);
     try {
       const { exportReportToDocx } = await import('./utils/exportDocx');
@@ -1271,7 +1321,7 @@ export default function App() {
     } finally {
       setIsExportingDocx(false);
     }
-  }, [inputs, outputs, showToast]);
+  }, [inputs, outputs, showToast, needsRegenerate]);
 
   const handleSaveGoogleSheet = useCallback(async () => {
     if (isActuallyOffline) {
@@ -1353,17 +1403,24 @@ export default function App() {
     skenario?: string;
     dailyPreset?: string;
   }) => {
-    setInputs((prev) => ({
-      ...prev,
+    const resolvedJudul =
+      tpl.rhk && tpl.rhk !== 'custom'
+        ? getOfficialRhkTitle(tpl.rhk, inputs.customTitle)
+        : tpl.judul;
+    const baseNext: ReportInputs = {
+      ...inputs,
       rhk: tpl.rhk,
-      judul: tpl.judul,
+      judul: resolvedJudul,
+      subJudulPermasalahan: '',
       permasalahan: tpl.permasalahan,
       solusi: tpl.solusi,
       skenario: tpl.skenario || '',
       dailyPreset: tpl.dailyPreset || ''
-    }));
-    showToast("📚 Template RHK berhasil diterapkan ke laporan!", "success");
-  }, [showToast]);
+    };
+    baseNext.subJudulPermasalahan = getSelectedProblemSubtitle(baseNext);
+    setInputs(baseNext);
+    generateReportText(baseNext);
+  }, [inputs, generateReportText]);
 
   const handleGenerateQr = useCallback(async () => {
     const qrDataUrl = await generateDigitalSignatureQr(inputs.nama, inputs.nip, inputs.tanggal);
@@ -1395,14 +1452,38 @@ export default function App() {
   }, [showToast]);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-slate-50 text-slate-900 font-sans relative">
+    <div className="flex flex-col h-screen overflow-hidden bg-[#F5F6F8] text-[#111315] font-sans relative">
       {/* Toast Notification */}
       {toast && (
         <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
       )}
 
-      {/* Login Modal Overlay if logged out or quota exhausted */}
-      {!isLoggedIn && (
+      {/* Landing Page Plugin View (Controlled from Settings) */}
+      {isLandingOpen && landingPluginConfig.enabled && (
+        <LandingPageView
+          config={landingPluginConfig}
+          totalTemplates={Object.keys(DAILY_PRESETS).length}
+          archivesCount={archives.length}
+          isLoggedIn={isLoggedIn}
+          onEnterDashboard={() => {
+            setIsLandingOpen(false);
+            setActiveView('dashboard');
+          }}
+          onEnterEditor={() => {
+            setIsLandingOpen(false);
+            setActiveView('editor');
+          }}
+          onOpenSettingsPlugin={() => {
+            setIsLandingOpen(false);
+            setIsSettingsOpen(true);
+          }}
+          onUpdateConfig={setLandingPluginConfig}
+          onShowToast={showToast}
+        />
+      )}
+
+      {/* Login Modal Overlay if logged out or quota exhausted (when landing page is closed) */}
+      {!isLoggedIn && !isLandingOpen && (
         <Suspense fallback={null}>
           <LoginModal
             onLoginSuccess={() => {
@@ -1424,7 +1505,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsFocusMode(false)}
-            className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg shadow-md flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-4 py-2 bg-[#1B1D21] hover:bg-[#2C2F36] text-white font-semibold text-xs rounded-full shadow-md flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Minimize2 className="w-3.5 h-3.5" />
             <span>Keluar Mode Fokus</span>
@@ -1432,209 +1513,442 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Bar Contract: 3 Zones (Brand | Nav Links | Primary Actions) */}
+      {/* Soft-Modern Top Navigation Bar (Responsive for Mobile, Tablet & Desktop) */}
       <header
         id="topbar"
-        className={`h-14 px-4 sm:px-6 border-b border-slate-200 bg-white flex items-center justify-between gap-8 shrink-0 z-30 print:hidden ${
+        className={`px-2.5 sm:px-6 pt-2.5 sm:pt-3 pb-2 bg-[#F5F6F8] shrink-0 z-30 print:hidden ${
           isFocusMode ? 'hidden' : ''
         }`}
       >
-        {/* Zone 1: Sidebar Toggle + Single-Line Brand Title */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer border border-slate-200 bg-white flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            title={isSidebarOpen ? 'Sembunyikan Panel Input' : 'Tampilkan Panel Input'}
-          >
-            <Menu className="w-4 h-4 text-slate-700" />
-            <span className="text-xs font-semibold hidden sm:inline">
-              {isSidebarOpen ? 'Tutup Panel' : 'Buka Panel'}
-            </span>
-          </button>
-          <span className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-            e-Kinerja Wali Asuh
-          </span>
+        <div className="max-w-[1440px] mx-auto bg-white border border-[#ECEEF2] shadow-[0_2px_12px_rgba(17,19,21,0.03)] rounded-2xl sm:rounded-full px-2.5 sm:px-4 min-h-13 sm:h-14 py-1.5 sm:py-0 flex items-center justify-between gap-2 sm:gap-4">
+          {/* Zone 1: Brand Pill + Contextual Panel Toggle in Editor Mode */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {activeView === 'editor' && (
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-[#111315] hover:bg-[#F5F6F8] transition-colors cursor-pointer border border-[#ECEEF2] bg-white flex items-center justify-center shrink-0"
+                title={isSidebarOpen ? 'Sembunyikan Panel Input' : 'Tampilkan Panel Input'}
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveView('dashboard')}
+              className="flex items-center gap-2 pl-1 pr-2.5 sm:pl-1.5 sm:pr-3.5 py-1 sm:py-1.5 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#1B1D21] text-white flex items-center justify-center text-[10px] sm:text-[11px] font-bold">
+                eK
+              </span>
+              <span className="text-xs sm:text-sm font-bold tracking-tight text-[#111315]">
+                e-Kinerja
+              </span>
+            </button>
+          </div>
+
+          {/* Zone 2: Center Pill Navigation Links */}
+          <nav className="hidden md:flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveView('dashboard')}
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                activeView === 'dashboard'
+                  ? 'bg-[#1B1D21] text-white shadow-xs'
+                  : 'bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2]'
+              }`}
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView('editor');
+                if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+                  setIsSidebarOpen(true);
+                }
+              }}
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                activeView === 'editor'
+                  ? 'bg-[#1B1D21] text-white shadow-xs'
+                  : 'bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2]'
+              }`}
+            >
+              Editor Laporan
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCalendarOpen(true)}
+              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2] transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Kalender
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPustakaOpen(true)}
+              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2] transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Pustaka RHK
+            </button>
+          </nav>
+
+          {/* Zone 3: Utility Buttons + Mobile-Accessible Export Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Mobile view switch */}
+            <button
+              type="button"
+              onClick={() => setActiveView((prev) => (prev === 'dashboard' ? 'editor' : 'dashboard'))}
+              className="md:hidden px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#1B1D21] text-white cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {activeView === 'dashboard' ? 'Editor' : 'Dashboard'}
+            </button>
+
+            {activeView === 'editor' && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleExportDocx}
+                  disabled={isExportingDocx}
+                  className="flex px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#111315] bg-[#F5F6F8] hover:bg-[#ECEEF2] rounded-full items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                  title="Unduh Dokumen Microsoft Word (.docx)"
+                >
+                  {isExportingDocx ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1C75FF]" />
+                  ) : (
+                    <FileDown className="w-3.5 h-3.5 text-[#1C75FF]" />
+                  )}
+                  <span>Word</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="flex px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#1B1D21] hover:bg-[#2C2F36] rounded-full items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  title="Cetak atau Simpan sebagai PDF"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>PDF</span>
+                </button>
+              </>
+            )}
+
+            {/* Settings Gear Button (Opens Settings + Plugin Landing Page) */}
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen(true)}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111315] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              title="Pengaturan Fitur & Plugin Landing Page"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+
+            {/* Spell Check / KBBI Quick Button */}
+            <button
+              type="button"
+              onClick={() => setIsSpellCheckOpen(true)}
+              className="hidden sm:flex w-9 h-9 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111315] items-center justify-center transition-colors cursor-pointer shrink-0"
+              title="Cek Ejaan KBBI"
+            >
+              <Sparkles className="w-4 h-4 text-[#16B34A]" />
+            </button>
+
+            {/* Profile / Token Quota Avatar Button */}
+            <button
+              type="button"
+              onClick={() => setIsTokenManagerOpen(true)}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#1C75FF] to-[#1D4ED8] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+              title={
+                tokenSession.isUnlimited
+                  ? `${inputs.nama || 'Admin'} · Kuota Unlimited`
+                  : `${inputs.nama || 'Pengguna'} · Sisa Kuota ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25}`
+              }
+            >
+              {(inputs.nama || 'MN')
+                .split(' ')
+                .map((n) => n[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </button>
+          </div>
         </div>
 
-        {/* Zone 2: Clean Single-Line Text Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
+        {/* Mobile Secondary Quick Nav Strip (Scrollable on Phones/Tablets) */}
+        <div className="md:hidden mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 px-0.5 no-scrollbar">
+          <button
+            type="button"
+            onClick={() => setActiveView('dashboard')}
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              activeView === 'dashboard'
+                ? 'bg-[#1B1D21] text-white'
+                : 'bg-white border border-[#ECEEF2] text-[#4B5563]'
+            }`}
+          >
+            Dashboard
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveView('editor');
+              setIsSidebarOpen(true);
+            }}
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              activeView === 'editor'
+                ? 'bg-[#1B1D21] text-white'
+                : 'bg-white border border-[#ECEEF2] text-[#4B5563]'
+            }`}
+          >
+            Input & RHK
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCalendarOpen(true)}
+            className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#ECEEF2] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Kalender
+          </button>
           <button
             type="button"
             onClick={() => setIsPustakaOpen(true)}
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#ECEEF2] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Pustaka RHK
           </button>
           <button
             type="button"
-            onClick={() => setIsCalendarOpen(true)}
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            Kalender Laporan
-          </button>
-          <button
-            type="button"
             onClick={() => setIsSpellCheckOpen(true)}
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#ECEEF2] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Cek Ejaan KBBI
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsSettingsOpen(true)}
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            Pengaturan & Fitur ON/OFF
-          </button>
-        </nav>
-
-        {/* Zone 3: Primary Action Buttons */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsSettingsOpen(true)}
-            className="lg:hidden px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            Pengaturan
-          </button>
-          <button
-            type="button"
-            onClick={handleExportDocx}
-            disabled={isExportingDocx}
-            className="px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-            title="Unduh Dokumen Microsoft Word (.docx)"
-          >
-            {isExportingDocx ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
-            ) : (
-              <FileDown className="w-3.5 h-3.5 text-blue-600" />
-            )}
-            <span className="hidden sm:inline">Unduh Word</span>
-          </button>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            title="Cetak atau Simpan sebagai PDF"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Cetak PDF</span>
+            Cek KBBI
           </button>
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <div className="flex-1 flex overflow-hidden relative">
-        {/* Mobile Backdrop Overlay */}
-        {isSidebarOpen && (
-          <div
-            onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 bg-slate-900/30 z-30 md:hidden"
-          />
-        )}
-
-        {/* Sidebar Inputs */}
-        <Sidebar
-          inputs={inputs}
-          setInputs={setInputs}
-          outputs={outputs}
-          setOutputs={setOutputs}
-          onGenerateReport={generateReportText}
-          onGenerateAI={generateAI}
-          onGenerateFromProblem={generateFromProblem}
-          isAiGenerating={isAiGenerating}
-          archives={archives}
-          onSaveToArchive={saveToArchive}
-          onExportArchivesJson={handleExportArchivesJson}
-          onImportArchivesJson={handleImportArchivesJson}
-          onLoadArchive={loadArchive}
-          onEditArchive={openEditArchive}
-          onDeleteArchive={deleteArchive}
-          onPrint={handlePrint}
-          onExportDocx={handleExportDocx}
-          isExportingDocx={isExportingDocx}
-          onSaveGoogleSheet={handleSaveGoogleSheet}
-          onExportArchivesToGoogleSheet={handleExportArchivesToGoogleSheet}
-          onExportSingleArchiveToGoogleSheet={handleExportSingleArchiveToGoogleSheet}
-          isSavingSheet={isSavingSheet}
-          sheetUrl={sheetUrl}
-          setSheetUrl={setSheetUrl}
-          onGenerateQr={handleGenerateQr}
-          onOpenPustakaRhk={() => setIsPustakaOpen(true)}
-          onOpenCalendar={() => setIsCalendarOpen(true)}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          lastAutosaveTime={lastAutosaveTime}
-          onManualDraftSave={handleManualDraftSave}
-          onResetDraft={handleResetDraft}
-          onLogout={handleLogout}
-          isOpen={isFocusMode ? false : isSidebarOpen}
-          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-          showToast={showToast}
-        />
-
-        {/* Main Document Preview Container */}
-        <main
-          id="preview-container"
-          className="flex-1 overflow-x-hidden overflow-y-auto bg-slate-100/70 p-4 md:p-6 w-full"
-        >
-          {/* Compact Unboxed Status Strip above Document */}
-          {!isFocusMode && (
-            <div className="max-w-[210mm] mx-auto mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 print:hidden px-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-slate-800">
-                  RHK {inputs.rhk === 'custom' ? 'Custom' : inputs.rhk}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{inputs.tempat || 'Palembang'}, {inputs.tanggal || '30 Juli 2026'}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{inputs.nama || 'M Ardian Nugraha'}</span>
-              </div>
-              <div className="flex items-center gap-2 tabular-nums">
-                <button
-                  type="button"
-                  onClick={() => setIsTokenManagerOpen(true)}
-                  className="font-mono font-semibold text-slate-800 hover:text-blue-600 underline-offset-2 hover:underline cursor-pointer"
-                  title="Lihat Sisa Kuota Token atau Buka Panel Administrator (License92)"
-                >
-                  {tokenSession.isUnlimited
-                    ? 'Kuota: Unlimited (Admin)'
-                    : `Kuota Token: ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25} Generate`}
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => setIsLoggedIn(false)}
-                  className="text-blue-700 font-semibold hover:underline underline-offset-2 cursor-pointer"
-                  title="Buka Panel Login & Beli Token Otomatis Rp 25.000"
-                >
-                  Top-Up / Panel Login
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => setIsOfflineModalOpen(true)}
-                  className="hover:text-slate-900 underline-offset-2 hover:underline cursor-pointer"
-                >
-                  {isActuallyOffline ? 'Mode Offline' : 'Mode Online'}
-                </button>
-                <span aria-hidden="true">·</span>
-                <span>{archives.length} arsip</span>
-              </div>
-            </div>
-          )}
-
-          <ReportPreview
+      {/* Main Workspace: Dashboard Overview OR Document Editor */}
+      {activeView === 'dashboard' ? (
+        <main className="flex-1 overflow-y-auto bg-[#F5F6F8] print:hidden">
+          <DashboardOverview
             inputs={inputs}
-            outputs={outputs}
-            setOutputs={setOutputs}
-            setInputs={setInputs}
-            isFocusMode={isFocusMode}
-            setIsFocusMode={setIsFocusMode}
+            archives={archives}
+            tokenSession={tokenSession}
+            needsRegenerate={needsRegenerate}
+            hasGeneratedToday={hasGeneratedToday}
+            lastGeneratedTimeLabel={lastGeneratedTimeLabel}
+            onQuickGenerateNow={() => {
+              generateReportText();
+              setActiveView('editor');
+              setIsSidebarOpen(true);
+            }}
+            onStartNewReport={(rhk) => {
+              if (rhk) {
+                const rhkScenarios = RHK_DATA[rhk]?.scenarios || [];
+                const firstSc = rhkScenarios[0];
+                const baseNext: ReportInputs = {
+                  ...inputs,
+                  rhk,
+                  dailyPreset: '',
+                  skenario: firstSc ? '0' : '',
+                  subJudulPermasalahan: '',
+                  judul: getOfficialRhkTitle(rhk, inputs.customTitle),
+                  ...(firstSc ? { permasalahan: firstSc.p, solusi: firstSc.s } : {}),
+                };
+                baseNext.subJudulPermasalahan = getSelectedProblemSubtitle(baseNext);
+                setInputs(baseNext);
+                generateReportText(baseNext);
+              }
+              setActiveView('editor');
+              if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+                setIsSidebarOpen(true);
+              }
+            }}
+            onOpenEditor={() => {
+              setActiveView('editor');
+              setIsSidebarOpen(true);
+            }}
+            onOpenPustaka={() => setIsPustakaOpen(true)}
+            onOpenCalendar={() => setIsCalendarOpen(true)}
+            onOpenTokenManager={() => setIsTokenManagerOpen(true)}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenLandingPreview={() => setIsLandingOpen(true)}
+            isLandingEnabled={landingPluginConfig.enabled}
+            onLoadArchive={loadArchive}
+            onExportDocx={handleExportDocx}
+            onPrint={handlePrint}
           />
         </main>
-      </div>
+      ) : (
+        <div className="flex-1 flex overflow-hidden relative bg-[#F5F6F8]">
+          {/* Mobile Backdrop Overlay */}
+          {isSidebarOpen && (
+            <div
+              onClick={() => setIsSidebarOpen(false)}
+              className="fixed inset-0 bg-slate-900/30 z-30 md:hidden"
+            />
+          )}
+
+          {/* Sidebar Inputs */}
+          <Sidebar
+            inputs={inputs}
+            setInputs={setInputs}
+            outputs={outputs}
+            setOutputs={setOutputs}
+            onGenerateReport={generateReportText}
+            onGenerateAI={generateAI}
+            onGenerateFromProblem={generateFromProblem}
+            isAiGenerating={isAiGenerating}
+            needsRegenerate={needsRegenerate}
+            hasGeneratedToday={hasGeneratedToday}
+            lastGeneratedTimeLabel={lastGeneratedTimeLabel}
+            archives={archives}
+            onSaveToArchive={saveToArchive}
+            onExportArchivesJson={handleExportArchivesJson}
+            onImportArchivesJson={handleImportArchivesJson}
+            onLoadArchive={loadArchive}
+            onEditArchive={openEditArchive}
+            onDeleteArchive={deleteArchive}
+            onPrint={handlePrint}
+            onExportDocx={handleExportDocx}
+            isExportingDocx={isExportingDocx}
+            onSaveGoogleSheet={handleSaveGoogleSheet}
+            onExportArchivesToGoogleSheet={handleExportArchivesToGoogleSheet}
+            onExportSingleArchiveToGoogleSheet={handleExportSingleArchiveToGoogleSheet}
+            isSavingSheet={isSavingSheet}
+            sheetUrl={sheetUrl}
+            setSheetUrl={setSheetUrl}
+            onGenerateQr={handleGenerateQr}
+            onOpenPustakaRhk={() => setIsPustakaOpen(true)}
+            onOpenCalendar={() => setIsCalendarOpen(true)}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            lastAutosaveTime={lastAutosaveTime}
+            onManualDraftSave={handleManualDraftSave}
+            onResetDraft={handleResetDraft}
+            onLogout={handleLogout}
+            isOpen={isFocusMode ? false : isSidebarOpen}
+            onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+            showToast={showToast}
+          />
+
+          {/* Main Document Preview Container */}
+          <main
+            id="preview-container"
+            className="flex-1 overflow-x-hidden overflow-y-auto bg-[#F5F6F8] p-2.5 sm:p-4 md:p-6 w-full"
+          >
+            {/* Compact Unboxed Status Strip above Document */}
+            {!isFocusMode && (
+              <div className="max-w-[210mm] mx-auto mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 print:hidden px-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-semibold text-slate-800">
+                    RHK {inputs.rhk === 'custom' ? 'Custom' : inputs.rhk}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{inputs.tempat || 'Palembang'}, {inputs.tanggal || '30 Juli 2026'}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{inputs.nama || 'M Ardian Nugraha'}</span>
+                </div>
+                <div className="flex items-center gap-2 tabular-nums">
+                  <button
+                    type="button"
+                    onClick={() => setIsTokenManagerOpen(true)}
+                    className="font-mono font-semibold text-slate-800 hover:text-blue-600 underline-offset-2 hover:underline cursor-pointer"
+                    title="Lihat Sisa Kuota Token atau Buka Panel Administrator (License92)"
+                  >
+                    {tokenSession.isUnlimited
+                      ? 'Kuota: Unlimited (Admin)'
+                      : `Kuota Token: ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25} Generate`}
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsLoggedIn(false)}
+                    className="text-blue-700 font-semibold hover:underline underline-offset-2 cursor-pointer"
+                    title="Buka Panel Login & Beli Token Otomatis Rp 25.000"
+                  >
+                    Top-Up / Panel Login
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsOfflineModalOpen(true)}
+                    className="hover:text-slate-900 underline-offset-2 hover:underline cursor-pointer"
+                  >
+                    {isActuallyOffline ? 'Mode Offline' : 'Mode Online'}
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <span>{archives.length} arsip</span>
+                </div>
+              </div>
+            )}
+
+            {/* Pengingat Generate Laporan (Agar Tidak Lupa Generate) */}
+            {!isFocusMode && (needsRegenerate || (!hasGeneratedToday && !isDailyReminderDismissed)) && (
+              <div
+                className={`max-w-[210mm] mx-auto mb-3 rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs print:hidden ${
+                  needsRegenerate
+                    ? 'bg-amber-50 border-amber-300 text-amber-950'
+                    : 'bg-blue-50 border-blue-200 text-slate-900'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                      needsRegenerate
+                        ? 'bg-amber-500 text-white animate-pulse'
+                        : 'bg-blue-600 text-white'
+                    }`}
+                  >
+                    <BellRing className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold leading-snug">
+                      {needsRegenerate
+                        ? 'Pengingat: Data RHK / formulir telah diubah dan belum di-generate!'
+                        : 'Pengingat Harian: Anda belum men-generate laporan hari ini.'}
+                    </p>
+                    <p className="text-[11px] opacity-85 leading-snug">
+                      {needsRegenerate
+                        ? 'Klik Generate Laporan agar isi Naskah Dinas, parafrase terbaru, dan Nomor Surat terbarui ke pratinjau & arsip.'
+                        : 'Memilih kategori RHK otomatis men-generate laporan, atau klik tombol di kanan untuk men-generate draf saat ini.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => generateReportText()}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-2xs ${
+                      needsRegenerate
+                        ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                    }`}
+                  >
+                    <Wand2 className="w-3.5 h-3.5" />
+                    <span>Generate Laporan Sekarang</span>
+                  </button>
+                  {!needsRegenerate && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDailyReminderDismissed(true)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-white/70 cursor-pointer"
+                      title="Tutup pengingat harian"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <ReportPreview
+              inputs={inputs}
+              outputs={outputs}
+              setOutputs={setOutputs}
+              setInputs={setInputs}
+              isFocusMode={isFocusMode}
+              setIsFocusMode={setIsFocusMode}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+            />
+          </main>
+        </div>
+      )}
 
       {/* Lazy-Loaded Modals (Only mounted when open) */}
       <Suspense fallback={null}>
@@ -1683,6 +1997,9 @@ export default function App() {
             setInputs={setInputs}
             onGenerateReport={generateReportText}
             onShowToast={showToast}
+            landingPluginConfig={landingPluginConfig}
+            setLandingPluginConfig={setLandingPluginConfig}
+            onOpenLandingPreview={() => setIsLandingOpen(true)}
           />
         )}
 
@@ -1698,7 +2015,10 @@ export default function App() {
           <PustakaRhkModal
             isOpen={isPustakaOpen}
             onClose={() => setIsPustakaOpen(false)}
-            onSelectTemplate={handleSelectPustakaTemplate}
+            onSelectTemplate={(tpl) => {
+              handleSelectPustakaTemplate(tpl);
+              setActiveView('editor');
+            }}
             currentInputs={{
               rhk: inputs.rhk,
               judul: inputs.judul,
@@ -1716,7 +2036,10 @@ export default function App() {
             inputs={inputs}
             setInputs={setInputs}
             setOutputs={setOutputs}
-            onSelectArchive={(archive) => loadArchive(archive.id)}
+            onSelectArchive={(archive) => {
+              loadArchive(archive.id);
+              setActiveView('editor');
+            }}
             showToast={showToast}
           />
         )}

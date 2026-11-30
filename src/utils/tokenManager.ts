@@ -47,14 +47,28 @@ const ACTIVE_SESSION_TOKEN_KEY = 'peksos_active_session_token_v3';
 // Tidak ada token gratis bawaan — pengguna tidak bisa login sebelum membayar & konfirmasi pembayaran
 export const DEFAULT_TOKENS: AccessToken[] = [];
 
+export function mintUniqueTokenCode(quotaTotal: number = PACKAGE_QUOTA_GENERATES): string {
+  const randomHex = Math.random().toString(36).substring(2, 7).toUpperCase();
+  return `SRT31-${quotaTotal}G-${randomHex}`;
+}
+
 function normalizeToken(t: Partial<AccessToken>): AccessToken {
   const quotaTotal =
     typeof t.quotaTotal === 'number' && t.quotaTotal > 0 ? t.quotaTotal : PACKAGE_QUOTA_GENERATES;
   const quotaUsed = typeof t.quotaUsed === 'number' && t.quotaUsed >= 0 ? t.quotaUsed : 0;
   const isPaid = Boolean(t.isPaid);
+  const rawCode = (t.code || '').trim().toUpperCase();
+  const safeCode = isPaid
+    ? rawCode && rawCode !== 'SRT31-25G-UNPAID' && rawCode !== 'BELUM-TERBIT'
+      ? rawCode
+      : mintUniqueTokenCode(quotaTotal)
+    : rawCode === 'SRT31-25G-UNPAID'
+    ? ''
+    : rawCode;
+
   return {
     id: t.id || `tok-${Date.now()}`,
-    code: (t.code || 'SRT31-25G-UNPAID').toUpperCase(),
+    code: safeCode,
     invoiceId: t.invoiceId || `INV-${Date.now().toString().slice(-6)}`,
     label: t.label || 'Paket 25 Generate Laporan',
     createdAt: t.createdAt || new Date().toISOString(),
@@ -102,16 +116,14 @@ export function saveTokens(tokens: AccessToken[]): void {
 }
 
 /**
- * Tahap 1: Membuat Tagihan / Pesanan Token Rp 25.000 dengan status BELUM DIBAYAR (isPaid: false).
- * Token ini TIDAK BISA dipakai login sebelum pengguna melakukan Konfirmasi Telah Membayar.
+ * Tahap 1: Membuat Tagihan Pembayaran Manual Rp 25.000 dengan status BELUM DIBAYAR (isPaid: false).
+ * Token TIDAK digenerate sebelum pengguna melakukan Konfirmasi Pembayaran Manual.
  */
 export function createUnpaidTokenOrder(
   buyerName: string,
-  paymentMethod: string = 'QRIS Resmi'
+  paymentMethod: string = 'Transfer Bank Manual'
 ): AccessToken {
-  const randomHex = Math.random().toString(36).substring(2, 7).toUpperCase();
   const invoiceNum = Math.floor(100000 + Math.random() * 900000);
-  const code = `SRT31-25G-${randomHex}`;
   const invoiceId = `INV-25K-${invoiceNum}`;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -119,7 +131,7 @@ export function createUnpaidTokenOrder(
 
   const newOrder: AccessToken = {
     id: `tok-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-    code,
+    code: '',
     invoiceId,
     label: `Paket 25 Generate — ${cleanBuyer}`,
     createdAt: now.toISOString(),
@@ -142,12 +154,12 @@ export function createUnpaidTokenOrder(
 }
 
 /**
- * Tahap 2: Konfirmasi Telah Membayar Rp 25.000.
- * Memvalidasi nomor referensi / nama pengirim & bukti bayar, lalu mengaktifkan isPaid = true
- * sehingga token otomatis aktif dan bisa digunakan untuk login.
+ * Tahap 2: Konfirmasi Telah Membayar Manual Rp 25.000.
+ * Memvalidasi nomor referensi / nama pengirim & bukti bayar, lalu MENERBITKAN (generate)
+ * kode token unik dan mengaktifkan isPaid = true.
  */
 export function confirmPaymentAndActivateToken(
-  tokenIdOrCode: string,
+  tokenIdOrInvoiceOrCode: string,
   paymentRef: string,
   paymentProofName?: string
 ): { success: boolean; message: string; token?: AccessToken } {
@@ -155,33 +167,37 @@ export function confirmPaymentAndActivateToken(
   if (!cleanRef || cleanRef.length < 3) {
     return {
       success: false,
-      message: 'Wajib mengisi Nomor Referensi Transaksi atau Nama Pengirim Rekening sebagai bukti pembayaran!',
+      message: 'Wajib mengisi Nomor Referensi Transaksi / Nama Pengirim / Key Wali sebagai bukti pembayaran manual!',
     };
   }
 
   const tokens = getStoredTokens();
-  const targetUpper = tokenIdOrCode.trim().toUpperCase();
+  const targetUpper = tokenIdOrInvoiceOrCode.trim().toUpperCase();
   let activatedToken: AccessToken | undefined;
   const nowIso = new Date().toISOString();
 
   const updated = tokens.map((t) => {
     if (
-      t.id === tokenIdOrCode ||
-      t.code.toUpperCase() === targetUpper ||
-      t.invoiceId.toUpperCase() === targetUpper
+      t.id === tokenIdOrInvoiceOrCode ||
+      t.invoiceId.toUpperCase() === targetUpper ||
+      (t.code && t.code.toUpperCase() === targetUpper)
     ) {
-      // Jika sebelumnya kuota habis (0), isi ulang menjadi 25 generate
       const currentRem = Math.max(0, t.quotaTotal - t.quotaUsed);
       const nextQuotaTotal = currentRem <= 0 ? PACKAGE_QUOTA_GENERATES : t.quotaTotal;
       const nextQuotaUsed = currentRem <= 0 ? 0 : t.quotaUsed;
+      const mintedCode =
+        t.code && t.code.startsWith('SRT31-')
+          ? t.code
+          : mintUniqueTokenCode(nextQuotaTotal);
 
       activatedToken = {
         ...t,
+        code: mintedCode,
         isPaid: true,
         paymentStatus: 'PAID',
         paymentConfirmedAt: nowIso,
         paymentRef: cleanRef,
-        paymentProofName: paymentProofName || t.paymentProofName || 'Bukti Terverifikasi',
+        paymentProofName: paymentProofName || t.paymentProofName || 'Bukti Transfer Manual',
         isActive: true,
         quotaTotal: nextQuotaTotal,
         quotaUsed: nextQuotaUsed,
@@ -195,14 +211,14 @@ export function confirmPaymentAndActivateToken(
   if (!activatedToken) {
     return {
       success: false,
-      message: 'Data tagihan/token tidak ditemukan. Silakan buat pesanan baru.',
+      message: 'Data tagihan pembayaran tidak ditemukan. Silakan buat tagihan baru.',
     };
   }
 
   saveTokens(updated);
   return {
     success: true,
-    message: `Konfirmasi pembayaran Rp 25.000 (${cleanRef}) berhasil! Token ${activatedToken.code} kini AKTIF dengan 25 kuota generate laporan.`,
+    message: `Konfirmasi pembayaran manual Rp 25.000 (${cleanRef}) berhasil! Token ${activatedToken.code} telah digenerate (25 kuota aktif).`,
     token: activatedToken,
   };
 }
@@ -296,8 +312,13 @@ export function toggleTokenPaymentStatus(id: string): AccessToken[] {
   const updated = tokens.map((t) => {
     if (t.id === id) {
       const nextPaid = !t.isPaid;
+      const mintedCode =
+        nextPaid && (!t.code || !t.code.startsWith('SRT31-'))
+          ? mintUniqueTokenCode(t.quotaTotal || PACKAGE_QUOTA_GENERATES)
+          : t.code;
       return {
         ...t,
+        code: mintedCode,
         isPaid: nextPaid,
         paymentStatus: (nextPaid ? 'PAID' : 'UNPAID') as 'PAID' | 'UNPAID',
         paymentConfirmedAt: nextPaid ? new Date().toISOString() : undefined,
@@ -370,13 +391,20 @@ export function validateAndUseToken(code: string): {
   }
 
   const upperCode = cleanCode.toUpperCase();
+  if (upperCode === 'BELUM-TERBIT' || upperCode === 'MENUNGGU-KONFIRMASI') {
+    return {
+      valid: false,
+      message: `Token belum digenerate! Silakan lakukan pembayaran manual Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) terlebih dahulu.`,
+    };
+  }
+
   const tokens = getStoredTokens();
-  const found = tokens.find((t) => t.code.toUpperCase() === upperCode);
+  const found = tokens.find((t) => t.code && t.code.toUpperCase() === upperCode);
 
   if (!found) {
     return {
       valid: false,
-      message: `Kode token tidak ditemukan! Anda tidak dapat login sebelum membayar Rp 25.000 dan melakukan Konfirmasi Pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}).`,
+      message: `Kode token tidak ditemukan! Anda tidak dapat login sebelum membayar manual Rp 25.000 dan melakukan Konfirmasi Pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) agar token digenerate.`,
     };
   }
 
@@ -386,7 +414,7 @@ export function validateAndUseToken(code: string): {
       valid: false,
       isUnpaid: true,
       token: found,
-      message: `Login Ditolak! Token ${found.code} (Tagihan ${found.invoiceId}) BELUM DIBAYAR. Silakan selesaikan pembayaran Rp 25.000 dan lakukan Konfirmasi Pembayaran Key Wali (${WALI_CONFIRMATION_KEY}) terlebih dahulu.`,
+      message: `Login Ditolak! Tagihan ${found.invoiceId} BELUM DIBAYAR. Silakan selesaikan pembayaran manual Rp 25.000 dan konfirmasi ke Key Wali (${WALI_CONFIRMATION_KEY}) agar token digenerate.`,
     };
   }
 

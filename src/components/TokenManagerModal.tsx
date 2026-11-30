@@ -329,20 +329,22 @@ export const TokenManagerModal: React.FC<TokenManagerModalProps> = ({
 
                           <div className="flex items-center gap-2">
                             <code className="bg-slate-100 text-slate-900 border border-slate-200 font-mono font-bold text-xs px-2.5 py-1 rounded-md">
-                              {tok.code}
+                              {tok.code || `${tok.invoiceId} · Menunggu Konfirmasi`}
                             </code>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(tok.code, tok.id)}
-                              className="p-1 hover:bg-slate-100 rounded text-slate-600 transition-colors cursor-pointer"
-                              title="Salin Kode Token"
-                            >
-                              {copiedId === tok.id ? (
-                                <Check className="w-4 h-4 text-emerald-600" />
-                              ) : (
-                                <Copy className="w-4 h-4 text-slate-600" />
-                              )}
-                            </button>
+                            {tok.code && (
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(tok.code, tok.id)}
+                                className="p-1 hover:bg-slate-100 rounded text-slate-600 transition-colors cursor-pointer"
+                                title="Salin Kode Token"
+                              >
+                                {copiedId === tok.id ? (
+                                  <Check className="w-4 h-4 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-4 h-4 text-slate-600" />
+                                )}
+                              </button>
+                            )}
                             {tok.paymentRef && (
                               <span className="text-[11px] text-slate-500 font-mono">
                                 Ref: {tok.paymentRef}
@@ -372,17 +374,19 @@ export const TokenManagerModal: React.FC<TokenManagerModalProps> = ({
                                 : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
                             }`}
                           >
-                            {tok.isPaid ? 'Batalkan Bayar' : 'Setujui Bayar'}
+                            {tok.isPaid ? 'Batalkan Bayar' : 'Setujui & Generate Token'}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleTopUp(tok.id, tok.code)}
-                            className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
-                            title="Tambah +25 Generate (Rp 25.000)"
-                          >
-                            <RefreshCw className="w-3 h-3" />
-                            <span>+25</span>
-                          </button>
+                          {tok.code && (
+                            <button
+                              type="button"
+                              onClick={() => handleTopUp(tok.id, tok.code)}
+                              className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                              title="Tambah +25 Generate (Rp 25.000)"
+                            >
+                              <RefreshCw className="w-3 h-3" />
+                              <span>+25</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleToggle(tok.id)}

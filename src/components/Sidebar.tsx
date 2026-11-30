@@ -28,15 +28,24 @@ import {
   FileText,
   ChevronDown,
   ChevronUp,
-  BookOpen
+  BookOpen,
+  BellRing,
+  CheckCircle2,
+  TableProperties,
+  ImagePlus
 } from 'lucide-react';
-import { ReportInputs, ReportOutputs, ArchiveItem, CustomRhkTemplate } from '../types';
+import { ReportInputs, ReportOutputs, ArchiveItem, CustomRhkTemplate, LaporanKegiatanTambahanRow } from '../types';
 import { RHK_DATA, DAILY_PRESETS } from '../data/presets';
 import { DEFAULT_KEMENSOS_LOGO } from '../utils/kemensosLogo';
 import { compressImage } from '../utils/imageCompressor';
 import { SkpDiagnosisResult } from '../utils/skpProblemMatcher';
 import { SCIENTIFIC_JOURNAL_PRESETS, generateContextualReferences } from '../utils/specialReportGenerator';
 import { downloadReportJsonFile } from '../utils/autoNumberAndJson';
+import {
+  getSelectedProblemSubtitle,
+  getPresetsForRhk,
+  buildDefaultLaporanKegiatanRows
+} from '../utils/laporanKegiatanTambahan';
 
 const SkpDiagnosisModal = React.lazy(() =>
   import('./SkpDiagnosisModal').then((m) => ({ default: m.SkpDiagnosisModal }))
@@ -47,10 +56,13 @@ interface SidebarProps {
   setInputs: React.Dispatch<React.SetStateAction<ReportInputs>>;
   outputs?: ReportOutputs;
   setOutputs?: React.Dispatch<React.SetStateAction<ReportOutputs>>;
-  onGenerateReport: () => void;
+  onGenerateReport: (overrideInputs?: ReportInputs) => void;
   onGenerateAI: () => void;
   onGenerateFromProblem?: (problemText: string, enableSpecialMode?: boolean) => void;
   isAiGenerating: boolean;
+  needsRegenerate?: boolean;
+  hasGeneratedToday?: boolean;
+  lastGeneratedTimeLabel?: string | null;
   archives: ArchiveItem[];
   onSaveToArchive: () => void;
   onExportArchivesJson?: () => void;
@@ -91,6 +103,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onGenerateAI,
   onGenerateFromProblem,
   isAiGenerating,
+  needsRegenerate,
+  hasGeneratedToday,
+  lastGeneratedTimeLabel,
   archives,
   onSaveToArchive,
   onExportArchivesJson,
@@ -290,7 +305,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ...prev,
         rhk: diag.recommendedRhk,
         skenario: '',
+        dailyPreset: '',
         judul: officialJudul,
+        subJudulPermasalahan: '',
         permasalahan: prev.permasalahan && prev.permasalahan.trim() ? prev.permasalahan : diag.gambaranKasus,
         solusi: diag.solusiLaporan,
         metodeIntervensiPeksos: diag.metodeIntervensiPeksos,
@@ -301,6 +318,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         next.subTopikKeluargaKesehatan = diag.subTopikKeluargaKesehatan;
         next.aktifFiturKunjungan = true;
       }
+      next.subJudulPermasalahan = getSelectedProblemSubtitle(next);
       return next;
     });
 
@@ -309,23 +327,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }, 50);
   };
 
+  const isBuiltInProblemText = (text: string): boolean => {
+    const clean = (text || '').trim();
+    if (!clean) return true;
+    if (inputs.skenario !== '' || inputs.dailyPreset !== '') return true;
+    if (clean.toLowerCase().includes('kurang konsentrasi, mudah terdistraksi')) return true;
+    return Object.values(RHK_DATA).some((r) => r.scenarios.some((sc) => sc.p === clean));
+  };
+
   const handleRhkChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const rhkVal = e.target.value;
     setScenarioSearchQuery('');
     if (rhkVal === 'custom') {
-      setInputs((prev) => ({
-        ...prev,
+      const nextInputs: ReportInputs = {
+        ...inputs,
         rhk: rhkVal,
+        dailyPreset: '',
         skenario: '',
-        judul: prev.customTitle ? prev.customTitle.toUpperCase() : 'BIMBINGAN KHUSUS / CUSTOM'
-      }));
+        subJudulPermasalahan: '',
+        judul: inputs.customTitle ? inputs.customTitle.toUpperCase() : 'BIMBINGAN KHUSUS / CUSTOM'
+      };
+      nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+      setInputs(nextInputs);
+      onGenerateReport(nextInputs);
     } else if (RHK_DATA[rhkVal]) {
-      setInputs((prev) => ({
-        ...prev,
+      const scenarios = RHK_DATA[rhkVal].scenarios || [];
+      const shouldLoadDefaultScenario = isBuiltInProblemText(inputs.permasalahan) && scenarios.length > 0;
+      const firstScenario = shouldLoadDefaultScenario ? scenarios[0] : null;
+      const nextInputs: ReportInputs = {
+        ...inputs,
         rhk: rhkVal,
-        skenario: '',
-        judul: RHK_DATA[rhkVal].judul
-      }));
+        dailyPreset: '',
+        skenario: firstScenario ? '0' : '',
+        subJudulPermasalahan: '',
+        judul: RHK_DATA[rhkVal].judul,
+        ...(firstScenario ? { permasalahan: firstScenario.p, solusi: firstScenario.s } : {})
+      };
+      nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+      setInputs(nextInputs);
+      onGenerateReport(nextInputs);
     }
   };
 
@@ -334,17 +374,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (inputs.rhk !== 'custom' && indexStr !== '' && RHK_DATA[inputs.rhk]) {
       const scenario = RHK_DATA[inputs.rhk].scenarios[parseInt(indexStr, 10)];
       if (scenario) {
-        setInputs((prev) => ({
-          ...prev,
+        const nextInputs: ReportInputs = {
+          ...inputs,
+          dailyPreset: '',
           skenario: indexStr,
+          subJudulPermasalahan: '',
           permasalahan: scenario.p,
           solusi: scenario.s,
           judul: RHK_DATA[inputs.rhk].judul
-        }));
+        };
+        nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+        setInputs(nextInputs);
+        onGenerateReport(nextInputs);
+        return;
       }
-    } else {
-      setInputs((prev) => ({ ...prev, skenario: indexStr }));
     }
+    setInputs((prev) => ({ ...prev, skenario: indexStr }));
   };
 
   const applyDailyPresetKey = (key: string) => {
@@ -363,33 +408,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ? 'Upacara Bendera (Pelatihan Petugas Upacara)'
         : undefined;
 
-    setInputs((prev) => {
-      const officialJudul = RHK_DATA[preset.targetRhk]?.judul || preset.judul;
-      const next: ReportInputs = {
-        ...prev,
-        dailyPreset: key,
-        rhk: preset.targetRhk,
-        skenario: '',
-        judul: officialJudul,
-        permasalahan: preset.permasalahan,
-        solusi: preset.solusi,
-        ...(preset.mekanisme ? { tahapanIntervensiPeksos: preset.mekanisme.join('\n') } : {}),
-        ...(upacaraName ? { jenisUpacara: upacaraName, aktifFiturUpacara: true } : {})
-      };
+    const officialJudul = RHK_DATA[preset.targetRhk]?.judul || preset.judul;
+    const nextInputs: ReportInputs = {
+      ...inputs,
+      dailyPreset: key,
+      rhk: preset.targetRhk,
+      skenario: '',
+      subJudulPermasalahan: '',
+      judul: officialJudul,
+      permasalahan: preset.permasalahan,
+      solusi: preset.solusi,
+      ...(preset.mekanisme ? { tahapanIntervensiPeksos: preset.mekanisme.join('\n') } : {}),
+      ...(upacaraName ? { jenisUpacara: upacaraName, aktifFiturUpacara: true } : {})
+    };
 
-      if (key === 'kunjungan_ortu') {
-        next.aktifFiturKunjungan = true;
-        next.subTopikKeluargaKesehatan = 'kunjungan';
-      } else if (key === 'kesehatan_anak') {
-        next.aktifFiturKunjungan = true;
-        next.subTopikKeluargaKesehatan = 'kesehatan';
-      } else if (key === 'konsultasi_perkembangan') {
-        next.aktifFiturKunjungan = true;
-        next.subTopikKeluargaKesehatan = 'konsultasi';
-      }
+    if (key === 'kunjungan_ortu') {
+      nextInputs.aktifFiturKunjungan = true;
+      nextInputs.subTopikKeluargaKesehatan = 'kunjungan';
+    } else if (key === 'kesehatan_anak') {
+      nextInputs.aktifFiturKunjungan = true;
+      nextInputs.subTopikKeluargaKesehatan = 'kesehatan';
+    } else if (key === 'konsultasi_perkembangan') {
+      nextInputs.aktifFiturKunjungan = true;
+      nextInputs.subTopikKeluargaKesehatan = 'konsultasi';
+    }
 
-      return next;
-    });
+    nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+    setInputs(nextInputs);
+    onGenerateReport(nextInputs);
   };
 
   const handleDailyPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -478,11 +524,124 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setSelectedArchiveIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
+  const currentRhkPresets = getPresetsForRhk(inputs.rhk || '1');
+  const kegiatanTambahanRows: LaporanKegiatanTambahanRow[] = inputs.laporanKegiatanTambahanRows || [];
+  const totalExtraPhotosCount = kegiatanTambahanRows.reduce(
+    (sum, r) => sum + (r.fotos?.length || 0),
+    0
+  );
+
+  const handleToggleLaporanKegiatanTambahan = () => {
+    const nextVal = !inputs.aktifFiturLaporanKegiatanTambahan;
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturLaporanKegiatanTambahan: nextVal,
+      laporanKegiatanTambahanRows:
+        nextVal && (!prev.laporanKegiatanTambahanRows || prev.laporanKegiatanTambahanRows.length === 0)
+          ? buildDefaultLaporanKegiatanRows(prev)
+          : prev.laporanKegiatanTambahanRows
+    }));
+    if (showToast) {
+      showToast(
+        nextVal
+          ? 'Tabel Laporan Kegiatan Tambahan diaktifkan (ON).'
+          : 'Tabel Laporan Kegiatan Tambahan dinonaktifkan (OFF).',
+        nextVal ? 'success' : 'info'
+      );
+    }
+  };
+
+  const handleAddPresetKegiatanRow = (namaKegiatan: string, keterangan: string) => {
+    const newRow: LaporanKegiatanTambahanRow = {
+      id: `keg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      namaKegiatan,
+      fotos: [],
+      keterangan
+    };
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturLaporanKegiatanTambahan: true,
+      laporanKegiatanTambahanRows: [...(prev.laporanKegiatanTambahanRows || []), newRow]
+    }));
+    if (showToast) showToast('Pilihan kegiatan ditambahkan ke tabel.', 'success');
+  };
+
+  const handleAddEmptyKegiatanRow = () => {
+    const newRow: LaporanKegiatanTambahanRow = {
+      id: `keg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      namaKegiatan: '',
+      fotos: [],
+      keterangan: ''
+    };
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturLaporanKegiatanTambahan: true,
+      laporanKegiatanTambahanRows: [...(prev.laporanKegiatanTambahanRows || []), newRow]
+    }));
+  };
+
+  const handleUpdateKegiatanRow = (rowId: string, patch: Partial<LaporanKegiatanTambahanRow>) => {
+    setInputs((prev) => ({
+      ...prev,
+      laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).map((r) =>
+        r.id === rowId ? { ...r, ...patch } : r
+      )
+    }));
+  };
+
+  const handleRemoveKegiatanRow = (rowId: string) => {
+    setInputs((prev) => ({
+      ...prev,
+      laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).filter((r) => r.id !== rowId)
+    }));
+  };
+
+  const handleUploadKegiatanRowPhotos = async (rowId: string, files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploadingState((prev) => ({ ...prev, [rowId]: true }));
+    try {
+      const compressedList: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImage(files[i], {
+          maxWidth: 1100,
+          maxHeight: 1100,
+          quality: 0.78
+        });
+        compressedList.push(compressed);
+      }
+      setInputs((prev) => ({
+        ...prev,
+        laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).map((r) =>
+          r.id === rowId ? { ...r, fotos: [...(r.fotos || []), ...compressedList] } : r
+        )
+      }));
+      if (showToast) {
+        showToast(`${compressedList.length} foto berhasil ditambahkan (unlimited).`, 'success');
+      }
+    } catch {
+      if (showToast) showToast('Gagal memproses foto kegiatan.', 'error');
+    } finally {
+      setUploadingState((prev) => ({ ...prev, [rowId]: false }));
+    }
+  };
+
+  const handleRemoveKegiatanRowPhoto = (rowId: string, photoIdx: number) => {
+    setInputs((prev) => ({
+      ...prev,
+      laporanKegiatanTambahanRows: (prev.laporanKegiatanTambahanRows || []).map((r) =>
+        r.id === rowId
+          ? { ...r, fotos: (r.fotos || []).filter((_, idx) => idx !== photoIdx) }
+          : r
+      )
+    }));
+  };
+
   const activeSpecialCount = [
     inputs.aktifFiturUpacara,
     inputs.aktifFiturKunjungan,
     inputs.sertakanDetailSuratTugas,
-    inputs.aktifFiturPelatihan
+    inputs.aktifFiturPelatihan,
+    inputs.aktifFiturLaporanKegiatanTambahan
   ].filter(Boolean).length;
 
   return (
@@ -541,7 +700,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Foto {(inputs.foto1Src || inputs.foto2Src) ? '•' : ''}
+              Foto {(inputs.foto1Src || inputs.foto2Src || totalExtraPhotosCount > 0) ? '•' : ''}
             </button>
             <button
               type="button"
@@ -556,6 +715,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Sticky Pengingat Generate di Sidebar (Selalu terlihat di tab mana pun saat ada perubahan belum di-generate) */}
+        {needsRegenerate && (
+          <div className="px-3 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <BellRing className="w-3.5 h-3.5 text-amber-600 animate-pulse shrink-0" />
+              <span className="text-[11px] font-bold text-amber-950 truncate">
+                Ada perubahan belum di-generate!
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onGenerateReport()}
+              className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Generate Sekarang
+            </button>
+          </div>
+        )}
 
         {/* Tab Content Viewport */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
@@ -1022,18 +1200,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           onChange={(e) => {
                             const found = customTemplates.find((t) => t.id === e.target.value);
                             if (found) {
-                              setInputs((prev) => ({
-                                ...prev,
+                              const nextInputs: ReportInputs = {
+                                ...inputs,
                                 rhk: found.targetRhk || '1',
                                 judul:
                                   RHK_DATA[found.targetRhk]?.judul ||
                                   found.judul ||
                                   'TEMPLATE RHK KUSTOM',
+                                subJudulPermasalahan: '',
                                 permasalahan: found.permasalahan,
                                 solusi: found.solusi,
                                 skenario: '',
                                 dailyPreset: ''
-                              }));
+                              };
+                              nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+                              setInputs(nextInputs);
+                              onGenerateReport(nextInputs);
                             }
                           }}
                           className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-800 cursor-pointer"
@@ -1143,6 +1325,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
 
                     <div>
+                      <div className="flex items-center justify-between mb-1 gap-1">
+                        <label className="block text-xs font-semibold text-slate-700">
+                          Judul Kecil Permasalahan RHK (Subjudul)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              subJudulPermasalahan: getSelectedProblemSubtitle({
+                                ...prev,
+                                subJudulPermasalahan: ''
+                              })
+                            }))
+                          }
+                          className="text-[10.5px] font-semibold text-blue-600 hover:underline cursor-pointer shrink-0"
+                        >
+                          Auto-Sesuaikan
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={inputs.subJudulPermasalahan ?? getSelectedProblemSubtitle(inputs)}
+                        onChange={(e) =>
+                          setInputs((prev) => ({ ...prev, subJudulPermasalahan: e.target.value }))
+                        }
+                        placeholder="Otomatis mengikuti permasalahan RHK yang dipilih..."
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-slate-50/60 text-slate-900 font-medium focus:outline-none focus:border-blue-600"
+                      />
+                    </div>
+
+                    <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-xs font-semibold text-slate-700">
                           Permasalahan / Dinamika Lapangan
@@ -1231,7 +1445,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onClick={() => {
                           const textToUse = quickProblemInput.trim() || inputs.permasalahan;
                           if (onGenerateFromProblem) {
-                            onGenerateFromProblem(textToUse, true);
+                            onGenerateFromProblem(textToUse, false);
                           }
                         }}
                         className="py-2 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
@@ -1244,7 +1458,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         ) : (
                           <>
                             <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                            <span>AI → Laporan Khusus</span>
+                            <span>AI → Laporan Formal</span>
                           </>
                         )}
                       </button>
@@ -1254,7 +1468,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onClick={() => {
                           const textToUse = quickProblemInput.trim() || inputs.permasalahan;
                           if (onGenerateFromProblem) {
-                            onGenerateFromProblem(textToUse, false);
+                            onGenerateFromProblem(textToUse, Boolean(inputs.modeLaporanKhusus));
                           }
                         }}
                         className="py-2 px-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
@@ -1268,7 +1482,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {/* =====================================================================
-                  ACCORDION 4: COVER PUSDIKLATBANGPROF, JURNAL ILMIAH & TATA NASKAH DINAS
+                  ACCORDION 4: TATA NASKAH DINAS FORMAL (PERMENSOS RI NO. 8 TAHUN 2022)
                  ===================================================================== */}
               <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
                 <button
@@ -1283,11 +1497,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </span>
                     <div className="min-w-0">
                       <span className="block text-xs font-bold text-slate-900 truncate">
-                        Cover, Jurnal Ilmiah & Tata Naskah Dinas
+                        Tata Naskah Dinas (Permensos 8/2022)
                       </span>
                       <span className="block text-[10px] text-slate-500 truncate">
-                        Cover {inputs.tampilkanCoverPenelitian !== false ? 'ON' : 'OFF'} · Jurnal{' '}
-                        {inputs.aktifFiturJurnalIlmiah !== false ? 'ON' : 'OFF'} · Permensos 8/2022
+                        {Boolean(inputs.aktifFiturJurnalIlmiah) || Boolean(inputs.tampilkanCoverPenelitian) || Boolean(inputs.modeLaporanKhusus)
+                          ? `Mode Alternatif Aktif · Permensos 8/2022`
+                          : `Laporan Kerja Formal (I–V) · Permensos 8/2022`}
                       </span>
                     </div>
                   </div>
@@ -1300,37 +1515,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {openFormSections.cover_jurnal_tnd && (
                   <div className="p-3 border-t border-slate-200 space-y-3 bg-white">
-                    {/* Switch Tombol Laporan Khusus + Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2) */}
-                    <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/80 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <span className="block text-xs font-bold text-slate-900">
-                            Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2)
-                          </span>
-                          <span className="block text-[10.5px] text-slate-500 leading-tight mt-0.5">
-                            Hal. 1 Cover PUSDIKLATBANGPROF · Hal. 2 Daftar Isi Justify
-                          </span>
-                        </div>
+                    {(Boolean(inputs.aktifFiturJurnalIlmiah) ||
+                      Boolean(inputs.tampilkanCoverPenelitian) ||
+                      Boolean(inputs.modeLaporanKhusus) ||
+                      (() => {
+                        try {
+                          return localStorage.getItem('peksos_hidden_journal_unlocked') === 'true';
+                        } catch {
+                          return false;
+                        }
+                      })()) && (
+                      <>
+                        {/* Switch Tombol Laporan Khusus + Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2) */}
+                        <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/80 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <span className="block text-xs font-bold text-slate-900">
+                                Cover Penelitian (Hal. 1) & Daftar Isi (Hal. 2)
+                              </span>
+                              <span className="block text-[10.5px] text-slate-500 leading-tight mt-0.5">
+                                Hal. 1 Cover PUSDIKLATBANGPROF · Hal. 2 Daftar Isi Justify
+                              </span>
+                            </div>
                         <button
                           type="button"
                           role="switch"
-                          aria-checked={inputs.tampilkanCoverPenelitian !== false}
+                          aria-checked={Boolean(inputs.tampilkanCoverPenelitian)}
                           onClick={() =>
                             setInputs((prev) => ({
                               ...prev,
-                              tampilkanCoverPenelitian:
-                                prev.tampilkanCoverPenelitian === false ? true : false
+                              tampilkanCoverPenelitian: !Boolean(prev.tampilkanCoverPenelitian)
                             }))
                           }
                           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none ${
-                            inputs.tampilkanCoverPenelitian !== false
+                            Boolean(inputs.tampilkanCoverPenelitian)
                               ? 'bg-blue-600'
                               : 'bg-slate-300'
                           }`}
                         >
                           <span
                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
-                              inputs.tampilkanCoverPenelitian !== false
+                              Boolean(inputs.tampilkanCoverPenelitian)
                                 ? 'translate-x-5'
                                 : 'translate-x-0'
                             }`}
@@ -1338,7 +1563,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </button>
                       </div>
 
-                      {inputs.tampilkanCoverPenelitian !== false && (
+                      {Boolean(inputs.tampilkanCoverPenelitian) && (
                         <div className="grid grid-cols-1 gap-1.5 pt-1 border-t border-slate-200/80">
                           <label className="text-[10.5px] font-semibold text-slate-700">
                             Pilihan Gaya Cover Penelitian (Halaman 1):
@@ -1377,7 +1602,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           >
                             {inputs.modeLaporanKhusus
                               ? 'BAB A–G + TABEL KEGIATAN'
-                              : 'BAB STANDAR (A–F)'}
+                              : 'LAPORAN FORMAL (I–V)'}
                           </strong>
                         </span>
                         <button
@@ -1391,7 +1616,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer"
                         >
                           {inputs.modeLaporanKhusus
-                            ? 'Ubah ke Bab A–F →'
+                            ? 'Ubah ke Formal (I–V) →'
                             : 'Ubah ke Bab A–G + Tabel →'}
                         </button>
                       </div>
@@ -1414,10 +1639,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <button
                           type="button"
                           role="switch"
-                          aria-checked={inputs.aktifFiturJurnalIlmiah !== false}
+                          aria-checked={Boolean(inputs.aktifFiturJurnalIlmiah)}
                           onClick={() => {
-                            const nextVal =
-                              inputs.aktifFiturJurnalIlmiah === false ? true : false;
+                            const nextVal = !Boolean(inputs.aktifFiturJurnalIlmiah);
                             setInputs((prev) => ({
                               ...prev,
                               aktifFiturJurnalIlmiah: nextVal
@@ -1432,14 +1656,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             }
                           }}
                           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none ${
-                            inputs.aktifFiturJurnalIlmiah !== false
+                            Boolean(inputs.aktifFiturJurnalIlmiah)
                               ? 'bg-indigo-600'
                               : 'bg-slate-300'
                           }`}
                         >
                           <span
                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
-                              inputs.aktifFiturJurnalIlmiah !== false
+                              Boolean(inputs.aktifFiturJurnalIlmiah)
                                 ? 'translate-x-5'
                                 : 'translate-x-0'
                             }`}
@@ -1447,7 +1671,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </button>
                       </div>
 
-                      {inputs.aktifFiturJurnalIlmiah !== false && (
+                      {Boolean(inputs.aktifFiturJurnalIlmiah) && (
                         <div className="space-y-2 pt-1.5 border-t border-indigo-200/70">
                           <div>
                             <label className="block text-[10.5px] font-semibold text-slate-700 mb-1">
@@ -1635,6 +1859,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </div>
                       )}
                     </div>
+                      </>
+                    )}
 
                     {/* Standar Tata Naskah Dinas (Permensos RI Nomor 8 Tahun 2022) */}
                     <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
@@ -1947,23 +2173,109 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               {inputs.aktifFiturPelatihan ? 'ON' : 'OFF'}
                             </span>
                           </button>
+                          <button
+                            type="button"
+                            onClick={handleToggleLaporanKegiatanTambahan}
+                            className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-left font-medium flex items-center justify-between cursor-pointer transition-colors ${
+                              inputs.aktifFiturLaporanKegiatanTambahan
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="truncate flex items-center gap-1.5">
+                              <TableProperties className="w-3.5 h-3.5 shrink-0" />
+                              <span>Tabel Laporan Kegiatan (Foto Unlimited)</span>
+                            </span>
+                            <span className="font-mono text-[10px] font-semibold shrink-0">
+                              {inputs.aktifFiturLaporanKegiatanTambahan ? 'ON' : 'OFF'}
+                            </span>
+                          </button>
                         </div>
+
+                        {inputs.aktifFiturLaporanKegiatanTambahan && (
+                          <div className="mt-2 p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-[10.5px] font-bold text-emerald-950">
+                                Pilihan Kegiatan RHK {inputs.rhk || '1'} ({kegiatanTambahanRows.length} baris · {totalExtraPhotosCount} foto)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('foto')}
+                                className="text-[10.5px] font-bold text-emerald-700 hover:underline cursor-pointer shrink-0"
+                              >
+                                Kelola & Upload Foto →
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              {currentRhkPresets.map((preset, idx) => (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() =>
+                                    handleAddPresetKegiatanRow(preset.namaKegiatan, preset.keterangan)
+                                  }
+                                  className="px-2 py-1 rounded bg-white hover:bg-emerald-100 border border-emerald-200 text-[10px] font-semibold text-emerald-950 text-left cursor-pointer"
+                                >
+                                  + {preset.namaKegiatan}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Primary Generate Buttons & Draft Controls (Always Visible at Bottom of Tab 1) */}
+              {/* Primary Generate Buttons & Reminder (Always Visible at Bottom of Tab 1) */}
               <div className="pt-2 border-t border-slate-200 space-y-2.5">
+                {/* Kartu Pengingat Agar Tidak Lupa Generate */}
+                {needsRegenerate ? (
+                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-2">
+                    <BellRing className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 animate-pulse" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-bold text-amber-950 leading-snug">
+                        Pengingat: Jangan lupa klik Generate Laporan!
+                      </p>
+                      <p className="text-[10.5px] text-amber-800 leading-snug mt-0.5">
+                        Perubahan RHK, masalah, atau tanggal belum diterapkan ke dokumen & nomor surat.
+                      </p>
+                    </div>
+                  </div>
+                ) : !hasGeneratedToday ? (
+                  <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2">
+                    <BellRing className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-bold text-slate-900 leading-snug">
+                        Pengingat Harian Generate
+                      </p>
+                      <p className="text-[10.5px] text-slate-600 leading-snug mt-0.5">
+                        Pilih RHK untuk auto-generate, atau klik Generate Laporan agar tercatat hari ini.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[10.5px] text-emerald-800">
+                    <span className="flex items-center gap-1.5 font-semibold truncate">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>Sudah di-generate hari ini{lastGeneratedTimeLabel ? ` (${lastGeneratedTimeLabel})` : ''}</span>
+                    </span>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={onGenerateReport}
-                    className="py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-2xs"
+                    onClick={() => onGenerateReport()}
+                    className={`py-2.5 px-3 font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-2xs ${
+                      needsRegenerate
+                        ? 'bg-amber-600 hover:bg-amber-700 text-white ring-2 ring-amber-300'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                    }`}
                   >
                     <Wand2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Susun Laporan</span>
+                    <span>{needsRegenerate ? 'Generate Sekarang!' : 'Generate Laporan'}</span>
                   </button>
                   <button
                     type="button"
@@ -2851,6 +3163,161 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Fitur Tambahan: Tabel Laporan Kegiatan (Switch ON/OFF, Pilihan per RHK & Foto Unlimited) */}
+              <div
+                className={`p-3 rounded-xl border space-y-3 transition-colors ${
+                  inputs.aktifFiturLaporanKegiatanTambahan
+                    ? 'bg-emerald-50/50 border-emerald-300'
+                    : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <TableProperties className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Tabel Laporan Kegiatan Tambahan</span>
+                    </span>
+                    <p className="text-[10.5px] text-slate-600 mt-0.5 leading-snug">
+                      Aktifkan (ON) untuk mencetak tabel No, Nama Kegiatan, Foto (Unlimited), Keterangan & Tanda Tangan di akhir laporan.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(inputs.aktifFiturLaporanKegiatanTambahan)}
+                    onClick={handleToggleLaporanKegiatanTambahan}
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                      inputs.aktifFiturLaporanKegiatanTambahan ? 'bg-emerald-600' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ${
+                        inputs.aktifFiturLaporanKegiatanTambahan ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {inputs.aktifFiturLaporanKegiatanTambahan && (
+                  <div className="space-y-3 pt-2 border-t border-emerald-200/80">
+                    <div>
+                      <span className="block text-[10.5px] font-bold text-emerald-950 mb-1">
+                        Pilihan Laporan Tambahan Kegiatan RHK {inputs.rhk || '1'}:
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {currentRhkPresets.map((preset, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() =>
+                              handleAddPresetKegiatanRow(preset.namaKegiatan, preset.keterangan)
+                            }
+                            className="px-2 py-1 rounded-md bg-white hover:bg-emerald-100 border border-emerald-200 text-[10px] font-semibold text-emerald-950 text-left cursor-pointer"
+                          >
+                            + {preset.namaKegiatan}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {kegiatanTambahanRows.map((row, idx) => (
+                        <div
+                          key={row.id}
+                          className="p-2.5 rounded-lg border border-emerald-200 bg-white space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-slate-900">
+                              Baris #{idx + 1} · {(row.fotos || []).length} Foto
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveKegiatanRow(row.id)}
+                              className="text-[10.5px] font-semibold text-red-600 hover:underline flex items-center gap-0.5 cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Hapus</span>
+                            </button>
+                          </div>
+
+                          <input
+                            type="text"
+                            value={row.namaKegiatan}
+                            onChange={(e) =>
+                              handleUpdateKegiatanRow(row.id, { namaKegiatan: e.target.value })
+                            }
+                            placeholder="Nama Kegiatan..."
+                            className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50/50 font-semibold"
+                          />
+
+                          <textarea
+                            rows={2}
+                            value={row.keterangan}
+                            onChange={(e) =>
+                              handleUpdateKegiatanRow(row.id, { keterangan: e.target.value })
+                            }
+                            placeholder="Keterangan Kegiatan..."
+                            className="w-full text-[11px] p-1.5 border border-slate-200 rounded bg-slate-50/50"
+                          />
+
+                          <div className="space-y-1.5">
+                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-semibold cursor-pointer">
+                              <ImagePlus className="w-3.5 h-3.5" />
+                              <span>
+                                {uploadingState[row.id]
+                                  ? 'Memproses foto...'
+                                  : 'Upload Foto (Unlimited)'}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={(e) => {
+                                  handleUploadKegiatanRowPhotos(row.id, e.target.files);
+                                  e.target.value = '';
+                                }}
+                                className="hidden"
+                              />
+                            </label>
+
+                            {row.fotos && row.fotos.length > 0 && (
+                              <div className="grid grid-cols-3 gap-1.5">
+                                {row.fotos.map((src, pIdx) => (
+                                  <div key={pIdx} className="relative">
+                                    <img
+                                      src={src}
+                                      alt={`Kegiatan ${idx + 1} Foto ${pIdx + 1}`}
+                                      className="w-full h-16 object-cover rounded border border-slate-200"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveKegiatanRowPhoto(row.id, pIdx)}
+                                      className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer"
+                                      title="Hapus foto"
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAddEmptyKegiatanRow}
+                      className="w-full py-1.5 px-2.5 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-900 font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Tambah Baris Kegiatan Kosong</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

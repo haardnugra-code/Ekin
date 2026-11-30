@@ -1,0 +1,75 @@
+import { WALI_CONFIRMATION_KEY } from './tokenManager';
+
+export type LandingThemeStyle = 'soft_modern' | 'institutional_clean' | 'editorial_dark';
+
+export interface LandingPagePluginConfig {
+  enabled: boolean;
+  showOnStartup: boolean;
+  themeStyle: LandingThemeStyle;
+  brandName: string;
+  heroKicker: string;
+  heroHeadline: string;
+  heroAccentText: string;
+  heroSubheadline: string;
+  heroImageSrc: string;
+  heroStatBadgeText: string;
+  ctaPrimaryText: string;
+  ctaSecondaryText: string;
+  priceLabel: string;
+  waliContactPhone: string;
+  showStatsSection: boolean;
+  showFeaturesSection: boolean;
+  showDashboardShowcase: boolean;
+  showPricingSection: boolean;
+}
+
+const LANDING_PLUGIN_STORAGE_KEY = 'peksos_landing_plugin_config_v2';
+
+export const DEFAULT_LANDING_PLUGIN_CONFIG: LandingPagePluginConfig = {
+  enabled: true,
+  showOnStartup: false,
+  themeStyle: 'soft_modern',
+  brandName: 'e-Kinerja Wali Asuh',
+  heroKicker: 'Pusat Pendidikan, Pelatihan, dan Pengembangan Profesi · Permensos RI No. 8/2022',
+  heroHeadline: 'Tingkatkan Kinerja Dengan',
+  heroAccentText: 'Laporan Kerja Formal',
+  heroSubheadline:
+    'Sistem penyusunan laporan kinerja formal sesuai Tata Naskah Dinas Permensos RI Nomor 8 Tahun 2022 dengan variasi parafrase unik, arsip otomatis, serta ekspor Word dan PDF.',
+  heroImageSrc: '',
+  heroStatBadgeText: '1.000+ Kasus RHK',
+  ctaPrimaryText: 'Buka Dashboard',
+  ctaSecondaryText: 'Susun Laporan',
+  priceLabel: 'Rp 25.000 / 25 Generate',
+  waliContactPhone: WALI_CONFIRMATION_KEY,
+  showStatsSection: false,
+  showFeaturesSection: false,
+  showDashboardShowcase: false,
+  showPricingSection: true,
+};
+
+export function loadLandingPluginConfig(): LandingPagePluginConfig {
+  try {
+    const raw = localStorage.getItem(LANDING_PLUGIN_STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_LANDING_PLUGIN_CONFIG };
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_LANDING_PLUGIN_CONFIG,
+      ...parsed,
+    };
+  } catch {
+    return { ...DEFAULT_LANDING_PLUGIN_CONFIG };
+  }
+}
+
+export function saveLandingPluginConfig(config: LandingPagePluginConfig): void {
+  try {
+    localStorage.setItem(LANDING_PLUGIN_STORAGE_KEY, JSON.stringify(config));
+  } catch (err) {
+    console.warn('Gagal menyimpan konfigurasi Plugin Landing Page:', err);
+  }
+}
+
+export function resetLandingPluginConfig(): LandingPagePluginConfig {
+  saveLandingPluginConfig(DEFAULT_LANDING_PLUGIN_CONFIG);
+  return { ...DEFAULT_LANDING_PLUGIN_CONFIG };
+}

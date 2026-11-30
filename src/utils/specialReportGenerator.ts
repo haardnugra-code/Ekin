@@ -3,6 +3,7 @@ import { RHK_DATA, DEFAULT_DASAR_HUKUM } from '../data/presets';
 import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import { diagnoseSkpProblem } from './skpProblemMatcher';
 import { generateDynamicRecommendation } from './recommendationGenerator';
+import { generateParaphrasedFormalReport } from './paraphraseEngine';
 
 export interface ScientificJournalPreset {
   id: string;
@@ -361,114 +362,57 @@ export function buildSpecialReportFromProblem(
     RHK_DATA[rhkKey]?.judul ||
     'BIMBINGAN DAN PENDAMPINGAN PESERTA DIDIK SEKOLAH RAKYAT';
 
-  const pLower = problemText.charAt(0).toLowerCase() + problemText.slice(1);
-  const sLower = solutionText.charAt(0).toLowerCase() + solutionText.slice(1);
-  const tanggalLaporan = inputs.tanggal || '30 Juli 2026';
   const unitKerja = inputs.kopUnitKerja || 'Sekolah Rakyat Terintegrasi 31 Palembang';
 
   const scholarly = generateContextualReferences(rhkKey, problemText, solutionText, unitKerja);
+  const paraphrased = generateParaphrasedFormalReport(
+    { ...inputs, rhk: rhkKey, judul: judulText },
+    problemText,
+    solutionText
+  );
 
-  const khususLatarBelakang = `Penyelenggaraan layanan pendidikan dan pengasuhan berasrama di ${unitKerja} Kementerian Sosial Republik Indonesia merupakan instrumen strategis pembangunan kesejahteraan sosial untuk membentuk peserta didik yang berkarakter tangguh, mandiri, sehat secara biopsikososial, serta unggul secara akademik (Kementerian Sosial RI, 2025; Suharto, 2014). Dalam kerangka pelaksanaan tugas pokok Wali Asuh / Pekerja Sosial pada ${ctx.namaRhk} yang menitikberatkan pada ${ctx.fokusUtama}, hasil observasi klinis dan pemantauan harian di asrama mengidentifikasi adanya dinamika permasalahan aktual, yakni: ${pLower}
+  const khususDasarPelaksanaan = paraphrased.dasarIntro;
 
-Merujuk pada kajian literatur pekerjaan sosial (${ctx.sitasiTeori}; Zastrow & Kirst-Ashman, 2019), hambatan adaptasi dan perilaku peserta didik di lingkungan asrama tidak dapat dipisahkan dari interaksi antara faktor internal individu dan tata kelola lingkungan mikrosistemnya (Person-in-Environment). Apabila kondisi tersebut tidak segera direspons melalui intervensi yang sistematis dan berbasis bukti (evidence-based intervention), dikhawatirkan dapat menurunkan keberfungsian sosial anak serta mengganggu kohesivitas kelompok di asrama (Hepworth et al., 2017). Oleh sebab itu, Wali Asuh merancang dan mengimplementasikan intervensi terukur berbasis ${ctx.pendekatanPeksos}, yaitu dengan ${sLower}`;
-
-  const khususDasarPelaksanaan = `Pelaksanaan kegiatan asesmen, intervensi pekerjaan sosial, dan penyusunan laporan ilmiah kinerja pada ${ctx.namaRhk} di ${unitKerja} ini berlandaskan pada kerangka teoretis keilmuan serta mandat regulasi sebagai berikut:`;
-
-  const khususTujuan = `1. Tujuan Umum (General Objective):
-   Meningkatkan keberfungsian sosial (social functioning), kemandirian fungsional, regulasi diri, serta kesejahteraan psikososial peserta didik di lingkungan ${unitKerja} sesuai standar pelayanan rehabilitasi dan perlindungan sosial Kementerian Sosial RI (Pusdiklatbangprof Kemensos RI, 2026).
-2. Tujuan Khusus (Specific Objectives):
-   a. Melakukan asesmen diagnostik yang objektif guna memetakan faktor determinan terkait kondisi di mana ${pLower}
-   b. Mengimplementasikan metode intervensi ${ctx.pendekatanPeksos} secara terukur melalui langkah operasional: ${sLower}
-   c. Mengevaluasi efektivitas intervensi terhadap pencapaian indikator perubahan perilaku peserta didik, meliputi ${ctx.indikatorKeberhasilan}.`;
-
-  const khususPelaksanaan = `Metodologi pelaksanaan intervensi pekerjaan sosial ini menggunakan pendekatan praktik langsung (direct social work practice) yang dilaksanakan pada tanggal ${tanggalLaporan} bertempat di ${unitKerja} (Hepworth et al., 2017; Payne, 2020). Prosedur operasional pelaksanaan mengikuti siklus pemecahan masalah ilmiah sebagai berikut:
-1. Tahap Engagement & Asesmen Diagnostik (Engagement & Biopsychosocial Assessment): Membangun relasi kepercayaan yang empatik dan bebas penghakiman (non-judgmental rapport building), dilanjutkan dengan observasi perilaku serta wawancara mikro untuk mengidentifikasi akar permasalahan di mana ${pLower}
-2. Tahap Perumusan Rencana & Kontrak Perilaku (Intervention Planning & Contracting): Merumuskan sasaran perubahan perilaku secara partisipatif bersama peserta didik berdasarkan kerangka ${ctx.pendekatanPeksos}.
-3. Tahap Implementasi Intervensi Terarah (Core Intervention Implementation): Melaksanakan langkah penyelesaian masalah secara sistematis, konsisten, dan humanis, yaitu dengan ${sLower}
-4. Tahap Evaluasi, Penguatan & Terminasi Bertahap (Evaluation & Positive Reinforcement): Mengukur respons langsung perubahan perilaku peserta didik, memberikan penguatan positif (positive reinforcement), serta mendokumentasikan progres ke dalam instrumen buku log pengasuhan asrama.`;
-
-  const khususHasil = `Berdasarkan evaluasi empiris pasca-pelaksanaan intervensi pekerjaan sosial pada ${ctx.namaRhk}, diperoleh temuan hasil kegiatan dan capaian keberfungsian sosial sebagai berikut:
-1. Efektivitas Resolusi Masalah: Permasalahan peserta didik berhasil ditangani secara konstruktif. Peserta didik menunjukkan respons kooperatif, keterbukaan komunikasi, serta komitmen internal untuk menjalankan kesepakatan perilaku yang telah dirumuskan bersama Wali Asuh.
-2. Indikator Perubahan Perilaku Terukur: Tercapainya progres signifikan pada aspek ${ctx.indikatorKeberhasilan} sebagai dampak langsung dari penerapan intervensi ${sLower} Temuan ini sejalan dengan postulat teoretis ${ctx.sitasiTeori} mengenai efektivitas pendampingan terstruktur di lingkungan asrama.
-3. Stabilitas Ekosistem Asrama: Dinamika psikososial dan keteraturan rutinitas di kamar asrama kembali berjalan harmonis, kondusif, serta mendukung keberlanjutan iklim belajar dan pengasuhan positif.`;
-
-  const khususKendala = ctx.kendalaUmum;
-  const khususTindakLanjut = ctx.tindakLanjutUmum;
-
-  const khususSimpulan = `Berdasarkan rangkaian asesmen, implementasi intervensi, dan evaluasi yang telah dilaksanakan pada ${ctx.namaRhk} terkait "${judulText}" di ${unitKerja}, dapat disimpulkan bahwa penerapan pendekatan ${ctx.pendekatanPeksos} melalui langkah ${sLower} terbukti efektif dan akuntabel dalam mengatasi permasalahan peserta didik serta meningkatkan kualitas keberfungsian sosial anak di lingkungan asrama.`;
-
-  const khususSaran = `1. Saran Praktis Operasional: Diperlukan kesinambungan pemantauan harian (longitudinal monitoring) antar-sif Wali Asuh guna menjaga konsistensi perubahan perilaku positif (maintenance phase) yang telah dicapai peserta didik.
-2. Saran Kolaborasi Multidisiplin: Perlu penguatan sinergi terpadu antara Wali Asuh, Dewan Guru, Tenaga Medis/UKS, serta Orang Tua/Wali agar intervensi pengasuhan berjalan holistik sesuai prinsip kepentingan terbaik bagi anak (the best interests of the child).`;
-
-  const tabelKegiatan: SpecialReportTableRow[] = [
-    {
-      id: 'row-1',
-      tanggal: tanggalLaporan,
-      namaKegiatan: `1. Tahap Engagement & Asesmen Diagnostik (${ctx.namaRhk.split('—')[0].trim()}): ${judulText}`,
-      hasilKegiatan: `Terpetakannya profil biopsikososial dan akar permasalahan peserta didik terkait: ${problemText}`,
-      kendala: 'Pada fase awal kontak, peserta didik sempat menunjukkan mekanisme pertahanan diri (keengganan bercerita secara terbuka).',
-      saran: 'Terapkan teknik active listening dan komunikasi empatik tanpa penghakiman (non-judgmental attitude) di ruang konsultasi yang nyaman.'
-    },
-    {
-      id: 'row-2',
-      tanggal: tanggalLaporan,
-      namaKegiatan: `2. Implementasi Intervensi Pekerjaan Sosial (${ctx.pendekatanPeksos.split(',')[0]})`,
-      hasilKegiatan: `Terlaksananya intervensi terarah: ${solutionText} Peserta didik berpartisipasi aktif dan menunjukkan perubahan perilaku adaptif.`,
-      kendala: ctx.kendalaUmum,
-      saran: 'Berikan penguatan positif (positive reinforcement) secara konsisten setiap kali peserta didik berhasil memenuhi target perilaku harian.'
-    },
-    {
-      id: 'row-3',
-      tanggal: tanggalLaporan,
-      namaKegiatan: '3. Evaluasi Keberfungsian Sosial & Perumusan Rencana Tindak Lanjut (RTL)',
-      hasilKegiatan: `Tercapainya indikator ${ctx.indikatorKeberhasilan} serta terdokumentasikannya rekam jejak intervensi pada Buku Log Asrama.`,
-      kendala: 'Memerlukan sinkronisasi pengawasan berkelanjutan pada pergantian sif Wali Asuh berikutnya.',
-      saran: ctx.tindakLanjutUmum
-    }
-  ];
-
-  const rekomendasi = generateDynamicRecommendation({
-    rhk: rhkKey,
-    judul: judulText,
-    permasalahan: problemText,
-    solusi: solutionText
-  });
-
-  const khususMetodologiIlmiah = `Pendekatan kajian yang digunakan dalam laporan intervensi ini adalah Penelitian Tindakan Praktik Pekerjaan Sosial (Action Research in Social Work Practice) dengan desain subjek tunggal (Single-Subject Design A-B) yang mengombinasikan observasi partisipatif terstruktur, wawancara konseling mikro, serta dokumentasi instrumen buku log asrama di ${unitKerja} (Hepworth et al., 2017; Payne, 2020).`;
-
-  const khususPembahasanIlmiah = `Temuan empiris dari pelaksanaan intervensi pada ${ctx.namaRhk} mengonfirmasi relevansi kerangka teoretis ${ctx.pendekatanPeksos} (${ctx.sitasiTeori}). Secara ilmiah, perubahan perilaku peserta didik dari kondisi awal (${pLower}) menuju tercapainya ${ctx.indikatorKeberhasilan} terjadi karena adanya keselarasan antara penguatan positif yang terukur dan modifikasi ekosistem mikrosistem asrama yang suportif (Person-in-Environment). Hal ini memperkuat bukti ilmiah bahwa intervensi pekerjaan sosial yang terstruktur dan humanis efektif meningkatkan keberfungsian sosial anak di asrama Sekolah Rakyat.`;
+  const rekomendasi =
+    paraphrased.rekomendasi ||
+    generateDynamicRecommendation({
+      rhk: rhkKey,
+      judul: judulText,
+      permasalahan: problemText,
+      solusi: solutionText
+    });
 
   return {
     recommendedRhk: rhkKey,
     judul: judulText,
     permasalahan: problemText,
     solusi: solutionText,
-    umum: `Dalam pelaksanaan tugas sebagai Wali Asuh di ${unitKerja}, kegiatan bimbingan dan pengasuhan kepada peserta didik dilaksanakan merespon dinamika asrama di mana ditemukan indikasi bahwa ${pLower} Kegiatan pendampingan ini dilakukan sebagai bentuk pengasuhan anak yang terintegrasi di lingkungan sekolah.`,
-    maksud: `Memberikan gambaran pelaksanaan intervensi pekerjaan sosial dan kegiatan bimbingan harian terkait permasalahan ${pLower}`,
-    tujuan: `Untuk mengontrol, membina, dan memberikan pendampingan yang tepat guna menyelesaikan kendala yang dihadapi peserta didik melalui intervensi yang terukur.`,
-    ruang: `Ruang lingkup kegiatan difokuskan pada upaya ${sLower} dalam kerangka pembinaan karakter dan pengasuhan peserta didik di Sekolah Rakyat.`,
-    kegiatan: khususPelaksanaan,
-    hasil: khususHasil,
-    simpulan: khususSimpulan,
-    saran: khususSaran,
+    umum: paraphrased.umum,
+    maksud: paraphrased.maksud,
+    tujuan: paraphrased.tujuan,
+    ruang: paraphrased.ruang,
+    kegiatan: paraphrased.kegiatan,
+    hasil: paraphrased.hasil,
+    simpulan: paraphrased.simpulan,
+    saran: paraphrased.saran,
     rekomendasi,
-    penutup: `Demikian laporan ilmiah pelaksanaan kegiatan dan intervensi pekerjaan sosial ini disusun sebagai bentuk akuntabilitas kinerja Wali Asuh di ${unitKerja} agar dapat dipergunakan sebagaimana mestinya.`,
-    khususAbstrak: scholarly.abstrak,
+    penutup: paraphrased.penutup,
+    khususAbstrak: paraphrased.khususAbstrak || scholarly.abstrak,
     khususKataKunci: scholarly.kataKunci,
     khususKajianTeori: scholarly.kajianTeori,
-    khususMetodologiIlmiah,
-    khususPembahasanIlmiah,
-    khususLatarBelakang,
+    khususMetodologiIlmiah: paraphrased.khususMetodologiIlmiah,
+    khususPembahasanIlmiah: paraphrased.khususPembahasanIlmiah,
+    khususLatarBelakang: paraphrased.khususLatarBelakang,
     khususDasarPelaksanaan,
-    khususTujuan,
-    khususPelaksanaan,
-    khususHasil,
-    khususKendala,
-    khususTindakLanjut,
-    khususSimpulan,
-    khususSaran,
+    khususTujuan: paraphrased.khususTujuan,
+    khususPelaksanaan: paraphrased.khususPelaksanaan,
+    khususHasil: paraphrased.khususHasil,
+    khususKendala: paraphrased.khususKendala,
+    khususTindakLanjut: paraphrased.khususTindakLanjut,
+    khususSimpulan: paraphrased.khususSimpulan,
+    khususSaran: paraphrased.khususSaran,
     khususReferensi: scholarly.referensi,
-    tabelKegiatan
+    tabelKegiatan: paraphrased.tabelKegiatan
   };
 }
 

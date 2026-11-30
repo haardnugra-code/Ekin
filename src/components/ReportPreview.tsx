@@ -13,9 +13,11 @@ import {
   Plus,
   Trash2,
   BookOpenCheck,
-  BookOpen
+  BookOpen,
+  ImagePlus,
+  TableProperties
 } from 'lucide-react';
-import { ReportInputs, ReportOutputs, SpecialReportTableRow } from '../types';
+import { ReportInputs, ReportOutputs, SpecialReportTableRow, LaporanKegiatanTambahanRow } from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST, RHK_DATA } from '../data/presets';
 import { getRecommendationVariations, generateDynamicRecommendation } from '../utils/recommendationGenerator';
 import {
@@ -24,6 +26,11 @@ import {
   generateContextualReferences
 } from '../utils/specialReportGenerator';
 import { compressImage } from '../utils/imageCompressor';
+import {
+  getSelectedProblemSubtitle,
+  getPresetsForRhk,
+  buildDefaultLaporanKegiatanRows
+} from '../utils/laporanKegiatanTambahan';
 
 interface ReportPreviewProps {
   inputs: ReportInputs;
@@ -98,8 +105,20 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   const foto2InputRef = useRef<HTMLInputElement>(null);
 
   const isSpecialMode = Boolean(inputs.modeLaporanKhusus);
-  const showResearchCover = inputs.tampilkanCoverPenelitian !== false;
-  const isJournalActive = inputs.aktifFiturJurnalIlmiah !== false;
+  const showResearchCover = Boolean(inputs.tampilkanCoverPenelitian);
+  const isJournalActive = Boolean(inputs.aktifFiturJurnalIlmiah);
+  const isHiddenJournalUnlocked = (() => {
+    try {
+      return (
+        localStorage.getItem('peksos_hidden_journal_unlocked') === 'true' ||
+        isSpecialMode ||
+        showResearchCover ||
+        isJournalActive
+      );
+    } catch {
+      return isSpecialMode || showResearchCover || isJournalActive;
+    }
+  })();
   const coverStyle = inputs.gayaCoverPenelitian || 'penelitian_resmi';
 
   // Fallback defaults for Special Report & Scientific Journal fields if not yet populated in outputs
@@ -226,6 +245,136 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
     }
   };
 
+  const isExtraActivityActive = Boolean(inputs.aktifFiturLaporanKegiatanTambahan);
+  const extraActivityRows: LaporanKegiatanTambahanRow[] = React.useMemo(() => {
+    if (Array.isArray(inputs.laporanKegiatanTambahanRows) && inputs.laporanKegiatanTambahanRows.length > 0) {
+      return inputs.laporanKegiatanTambahanRows;
+    }
+    return buildDefaultLaporanKegiatanRows(inputs);
+  }, [inputs.laporanKegiatanTambahanRows, inputs.rhk, inputs.dailyPreset, inputs.skenario, inputs.permasalahan, inputs.subJudulPermasalahan]);
+
+  const rhkActivityPresets = React.useMemo(
+    () => getPresetsForRhk(inputs.rhk || '1'),
+    [inputs.rhk]
+  );
+
+  const handleToggleExtraActivity = () => {
+    setInputs((prev) => {
+      const nextVal = !Boolean(prev.aktifFiturLaporanKegiatanTambahan);
+      const nextRows =
+        nextVal && (!prev.laporanKegiatanTambahanRows || prev.laporanKegiatanTambahanRows.length === 0)
+          ? buildDefaultLaporanKegiatanRows(prev)
+          : prev.laporanKegiatanTambahanRows;
+      return {
+        ...prev,
+        aktifFiturLaporanKegiatanTambahan: nextVal,
+        laporanKegiatanTambahanRows: nextRows,
+      };
+    });
+  };
+
+  const handleUpdateExtraActivityRow = (
+    idx: number,
+    field: 'namaKegiatan' | 'keterangan',
+    val: string
+  ) => {
+    setInputs((prev) => {
+      const base =
+        Array.isArray(prev.laporanKegiatanTambahanRows) && prev.laporanKegiatanTambahanRows.length > 0
+          ? [...prev.laporanKegiatanTambahanRows]
+          : buildDefaultLaporanKegiatanRows(prev);
+      if (base[idx]) {
+        base[idx] = { ...base[idx], [field]: val };
+      }
+      return { ...prev, laporanKegiatanTambahanRows: base };
+    });
+  };
+
+  const handleAddExtraActivityRow = (preset?: { namaKegiatan: string; keterangan: string }) => {
+    setInputs((prev) => {
+      const base =
+        Array.isArray(prev.laporanKegiatanTambahanRows) && prev.laporanKegiatanTambahanRows.length > 0
+          ? [...prev.laporanKegiatanTambahanRows]
+          : buildDefaultLaporanKegiatanRows(prev);
+      base.push({
+        id: `lkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        namaKegiatan: preset?.namaKegiatan || `Kegiatan Pendampingan RHK ${prev.rhk === 'custom' ? 'Khusus' : prev.rhk}`,
+        fotos: [],
+        keterangan:
+          preset?.keterangan ||
+          'Kegiatan dilaksanakan secara tertib, terstruktur, dan terdokumentasi sesuai rencana kerja pengasuhan.',
+      });
+      return {
+        ...prev,
+        aktifFiturLaporanKegiatanTambahan: true,
+        laporanKegiatanTambahanRows: base,
+      };
+    });
+  };
+
+  const handleDeleteExtraActivityRow = (idx: number) => {
+    setInputs((prev) => {
+      const base =
+        Array.isArray(prev.laporanKegiatanTambahanRows) && prev.laporanKegiatanTambahanRows.length > 0
+          ? [...prev.laporanKegiatanTambahanRows]
+          : buildDefaultLaporanKegiatanRows(prev);
+      if (base.length <= 1) return prev;
+      base.splice(idx, 1);
+      return { ...prev, laporanKegiatanTambahanRows: base };
+    });
+  };
+
+  const handleExtraActivityPhotoUpload = async (
+    rowIdx: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files: File[] = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+    try {
+      const compressedList: string[] = [];
+      for (const file of files) {
+        const compressed = await compressImage(file, {
+          maxWidth: 900,
+          maxHeight: 900,
+          quality: 0.72,
+        });
+        compressedList.push(compressed);
+      }
+      setInputs((prev) => {
+        const base =
+          Array.isArray(prev.laporanKegiatanTambahanRows) && prev.laporanKegiatanTambahanRows.length > 0
+            ? [...prev.laporanKegiatanTambahanRows]
+            : buildDefaultLaporanKegiatanRows(prev);
+        if (base[rowIdx]) {
+          base[rowIdx] = {
+            ...base[rowIdx],
+            fotos: [...(base[rowIdx].fotos || []), ...compressedList],
+          };
+        }
+        return { ...prev, laporanKegiatanTambahanRows: base };
+      });
+    } catch (err) {
+      console.error('Gagal mengunggah foto tambahan kegiatan:', err);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleDeleteExtraActivityPhoto = (rowIdx: number, photoIdx: number) => {
+    setInputs((prev) => {
+      const base =
+        Array.isArray(prev.laporanKegiatanTambahanRows) && prev.laporanKegiatanTambahanRows.length > 0
+          ? [...prev.laporanKegiatanTambahanRows]
+          : buildDefaultLaporanKegiatanRows(prev);
+      if (base[rowIdx]) {
+        const nextFotos = [...(base[rowIdx].fotos || [])];
+        nextFotos.splice(photoIdx, 1);
+        base[rowIdx] = { ...base[rowIdx], fotos: nextFotos };
+      }
+      return { ...prev, laporanKegiatanTambahanRows: base };
+    });
+  };
+
   const Editable = (props: EditableContentProps) => (
     <EditableContent {...props} isFocusMode={focusActive} />
   );
@@ -323,23 +472,23 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
   const renderKopSurat = () => (
     <div
-      className="kop-surat avoid-break border-b-[4px] border-black pb-2.5 mb-5 flex items-center justify-between"
+      className="kop-surat avoid-break border-b-[4px] border-black pb-2.5 mb-5 flex items-center justify-between gap-1"
       style={{ borderBottomStyle: 'double', fontFamily: activeFontIsi }}
     >
       {inputs.logoSrc ? (
-        <div className="w-24 flex-shrink-0 pr-2 flex justify-center">
+        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pr-1 sm:pr-2 flex justify-center">
           <img
             src={inputs.logoSrc}
             alt="Logo Kop Instansi 1"
             referrerPolicy="no-referrer"
-            className="max-w-full h-auto max-h-20 object-contain"
+            className="max-w-full h-auto max-h-12 sm:max-h-16 md:max-h-20 object-contain"
           />
         </div>
       ) : inputs.showLogo2 !== false && inputs.logo2Src ? (
-        <div className="w-24 flex-shrink-0 pr-2" />
+        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pr-1 sm:pr-2" />
       ) : null}
 
-      <div className="flex-1 text-center px-1">
+      <div className="flex-1 text-center px-1 min-w-0">
         {(inputs.kopInstansiUtama ?? 'KEMENTERIAN SOSIAL REPUBLIK INDONESIA') && (
           <h1
             contentEditable
@@ -385,16 +534,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       </div>
 
       {inputs.showLogo2 !== false && inputs.logo2Src ? (
-        <div className="w-24 flex-shrink-0 pl-2 flex justify-center">
+        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pl-1 sm:pl-2 flex justify-center">
           <img
             src={inputs.logo2Src}
             alt="Logo Kop Instansi 2"
             referrerPolicy="no-referrer"
-            className="max-w-full h-auto max-h-20 object-contain"
+            className="max-w-full h-auto max-h-12 sm:max-h-16 md:max-h-20 object-contain"
           />
         </div>
       ) : inputs.logoSrc ? (
-        <div className="w-24 flex-shrink-0 pl-2" />
+        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pl-1 sm:pl-2" />
       ) : null}
     </div>
   );
@@ -504,72 +653,80 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         {!focusActive ? (
           <>
             <div className="flex items-center gap-1.5 flex-wrap">
-              {/* SWITCH FORMAT LAPORAN & FITUR COVER PENELITIAN / JURNAL ILMIAH */}
-              <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setInputs((prev) => ({ ...prev, modeLaporanKhusus: false }))}
-                  className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    !isSpecialMode
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Bab Standar (A–F)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInputs((prev) => ({ ...prev, modeLaporanKhusus: true }))}
-                  className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
-                    isSpecialMode
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'text-slate-700 hover:text-slate-900'
-                  }`}
-                  title="Aktifkan Format Laporan Khusus (Bab A s.d. G + Tabel Matriks Kegiatan)"
-                >
-                  <BookOpenCheck className="w-3.5 h-3.5" />
-                  <span>Laporan Khusus</span>
-                </button>
-              </div>
+              {isHiddenJournalUnlocked ? (
+                <>
+                  {/* SWITCH FORMAT LAPORAN & FITUR COVER PENELITIAN / JURNAL ILMIAH (AKTIF VIA SWITCH TERSEMBUNYI) */}
+                  <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setInputs((prev) => ({ ...prev, modeLaporanKhusus: false }))}
+                      className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        !isSpecialMode
+                          ? 'bg-white text-slate-900 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Laporan Formal (I–V)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInputs((prev) => ({ ...prev, modeLaporanKhusus: true }))}
+                      className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                        isSpecialMode
+                          ? 'bg-blue-600 text-white shadow-2xs'
+                          : 'text-slate-700 hover:text-slate-900'
+                      }`}
+                      title="Aktifkan Format Laporan Khusus (Bab A s.d. G + Tabel Matriks Kegiatan)"
+                    >
+                      <BookOpenCheck className="w-3.5 h-3.5" />
+                      <span>Laporan Khusus</span>
+                    </button>
+                  </div>
 
-              {/* TOMBOL TOGGLE COVER PENELITIAN (HAL 1) & DAFTAR ISI (HAL 2) */}
-              <button
-                type="button"
-                onClick={() =>
-                  setInputs((prev) => ({
-                    ...prev,
-                    tampilkanCoverPenelitian: prev.tampilkanCoverPenelitian === false ? true : false
-                  }))
-                }
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
-                  showResearchCover
-                    ? 'bg-slate-900 border-slate-900 text-white'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-                title="Tampilkan / Sembunyikan Cover Penelitian di Halaman 1 & Daftar Isi di Halaman 2"
-              >
-                <span>Cover & Daftar Isi: {showResearchCover ? 'ON' : 'OFF'}</span>
-              </button>
+                  {/* TOMBOL TOGGLE COVER PENELITIAN (HAL 1) & DAFTAR ISI (HAL 2) */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        tampilkanCoverPenelitian: !Boolean(prev.tampilkanCoverPenelitian)
+                      }))
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                      showResearchCover
+                        ? 'bg-slate-900 border-slate-900 text-white'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                    title="Tampilkan / Sembunyikan Cover Penelitian di Halaman 1 & Daftar Isi di Halaman 2"
+                  >
+                    <span>Cover & Daftar Isi: {showResearchCover ? 'ON' : 'OFF'}</span>
+                  </button>
 
-              {/* TOMBOL TOGGLE FITUR JURNAL ILMIAH */}
-              <button
-                type="button"
-                onClick={() =>
-                  setInputs((prev) => ({
-                    ...prev,
-                    aktifFiturJurnalIlmiah: prev.aktifFiturJurnalIlmiah === false ? true : false
-                  }))
-                }
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
-                  isJournalActive
-                    ? 'bg-indigo-600 border-indigo-600 text-white'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-                title="Aktifkan / Nonaktifkan Fitur Kajian Jurnal Ilmiah, Abstrak & Daftar Pustaka APA"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Jurnal Ilmiah: {isJournalActive ? 'ON' : 'OFF'}</span>
-              </button>
+                  {/* TOMBOL TOGGLE FITUR JURNAL ILMIAH */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturJurnalIlmiah: !Boolean(prev.aktifFiturJurnalIlmiah)
+                      }))
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                      isJournalActive
+                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                    title="Aktifkan / Nonaktifkan Fitur Kajian Jurnal Ilmiah, Abstrak & Daftar Pustaka APA"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Jurnal Ilmiah: {isJournalActive ? 'ON' : 'OFF'}</span>
+                  </button>
+                </>
+              ) : (
+                <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                  Naskah Dinas Formal · Permensos RI No. 8/2022
+                </span>
+              )}
 
               {/* SELECTOR TATA NASKAH DINAS (PERMENSOS NO. 8 TAHUN 2022) */}
               <select
@@ -691,7 +848,21 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={handleToggleExtraActivity}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                  isExtraActivityActive
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+                title="Aktifkan/Matikan Tabel Tambahan Laporan Kegiatan (No, Nama Kegiatan, Foto Unlimited, Keterangan + TTD)"
+              >
+                <TableProperties className="w-3.5 h-3.5" />
+                <span>Tabel Kegiatan: {isExtraActivityActive ? 'ON' : 'OFF'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setInputs((prev) => ({ ...prev, showPageBreakLines: !showPageBreakLines }))}
@@ -719,6 +890,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       inputs.aktifFiturKunjungan && 'Kunjungan',
                       inputs.sertakanDetailSuratTugas && 'Surat Tugas',
                       inputs.aktifFiturPelatihan && 'Pelatihan',
+                      isExtraActivityActive && 'Tabel Kegiatan',
                       isJournalActive && 'Jurnal Ilmiah'
                     ]
                       .filter(Boolean)
@@ -866,6 +1038,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   <Editable
                     html={outputs.judul || inputs.judul}
                     onChange={(v) => handleContentEdit('judul', v)}
+                  />
+                </p>
+                <p className="text-[10pt] font-semibold italic mt-1 text-slate-800 normal-case leading-snug">
+                  Permasalahan:{' '}
+                  <Editable
+                    html={outputs.subJudulPermasalahan || getSelectedProblemSubtitle(inputs)}
+                    onChange={(v) => {
+                      handleContentEdit('subJudulPermasalahan', v);
+                      setInputs((prev) => ({ ...prev, subJudulPermasalahan: v }));
+                    }}
                   />
                 </p>
                 {inputs.nomorSurat && (
@@ -1051,15 +1233,14 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       ...(isJournalActive
                         ? [{ label: 'ABSTRAK KAJIAN ILMIAH & KATA KUNCI (ABSTRACT & KEYWORDS)', page: '2' }]
                         : []),
-                      { label: 'A. PENDAHULUAN (UMUM, MAKSUD & TUJUAN, RUANG LINGKUP, DASAR HUKUM)', page: '3' },
+                      { label: 'I. PENDAHULUAN (UMUM, MAKSUD & TUJUAN, RUANG LINGKUP, DASAR)', page: '3' },
                       ...(isJournalActive
                         ? [{ label: '   • TINJAUAN PUSTAKA & KAJIAN JURNAL ILMIAH PEKERJAAN SOSIAL', page: '3' }]
                         : []),
-                      { label: 'B. KEGIATAN YANG DILAKSANAKAN & METODOLOGI INTERVENSI', page: '3' },
-                      { label: 'C. HASIL YANG DICAPAI & PEMBAHASAN ILMIAH', page: '3' },
-                      { label: 'D. SIMPULAN DAN SARAN', page: '3' },
-                      { label: 'E. REKOMENDASI TINDAK LANJUT', page: '3' },
-                      { label: 'F. PENUTUP & PENGESAHAN', page: '3' },
+                      { label: 'II. KEGIATAN YANG DILAKSANAKAN', page: '3' },
+                      { label: 'III. HASIL YANG DICAPAI', page: '3' },
+                      { label: 'IV. SIMPULAN DAN SARAN (TERMASUK REKOMENDASI TINDAK LANJUT)', page: '3' },
+                      { label: 'V. PENUTUP & PENGESAHAN', page: '3' },
                       ...(isJournalActive
                         ? [{ label: 'DAFTAR PUSTAKA / REFERENSI JURNAL ILMIAH (APA STYLE)', page: '3' }]
                         : []),
@@ -1189,6 +1370,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 <Editable
                   html={outputs.judul || inputs.judul}
                   onChange={(v) => handleContentEdit('judul', v)}
+                />
+              </p>
+              <p className="text-[0.88em] font-semibold italic mt-1 mb-0.5 text-slate-800 normal-case leading-snug">
+                Permasalahan:{' '}
+                <Editable
+                  html={outputs.subJudulPermasalahan || getSelectedProblemSubtitle(inputs)}
+                  onChange={(v) => {
+                    handleContentEdit('subJudulPermasalahan', v);
+                    setInputs((prev) => ({ ...prev, subJudulPermasalahan: v }));
+                  }}
                 />
               </p>
               {inputs.nomorSurat && (
@@ -1489,73 +1680,75 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   </button>
                 </div>
 
-                <table className="w-full border-collapse border border-black text-[10pt]">
-                  <thead>
-                    <tr className="bg-slate-100 text-center font-bold">
-                      <th className="border border-black p-1.5 w-8">No</th>
-                      <th className="border border-black p-1.5 w-24">Tanggal Kegiatan</th>
-                      <th className="border border-black p-1.5 w-36">Nama Kegiatan</th>
-                      <th className="border border-black p-1.5">Hasil Kegiatan</th>
-                      <th className="border border-black p-1.5 w-32">Kendala</th>
-                      <th className="border border-black p-1.5 w-32">Saran</th>
-                      <th className="border border-black p-1 w-7 no-print">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tableRows.map((row, rIdx) => (
-                      <tr key={row.id || rIdx} className="align-top">
-                        <td className="border border-black p-1.5 text-center font-bold tabular-nums">
-                          {rIdx + 1}
-                        </td>
-                        <td className="border border-black p-1.5">
-                          <Editable
-                            html={row.tanggal}
-                            onChange={(v) => handleUpdateTableRow(rIdx, 'tanggal', v)}
-                            className="block"
-                          />
-                        </td>
-                        <td className="border border-black p-1.5 font-semibold">
-                          <Editable
-                            html={row.namaKegiatan}
-                            onChange={(v) => handleUpdateTableRow(rIdx, 'namaKegiatan', v)}
-                            className="block"
-                          />
-                        </td>
-                        <td className="border border-black p-1.5">
-                          <Editable
-                            html={row.hasilKegiatan}
-                            onChange={(v) => handleUpdateTableRow(rIdx, 'hasilKegiatan', v)}
-                            className="block"
-                          />
-                        </td>
-                        <td className="border border-black p-1.5">
-                          <Editable
-                            html={row.kendala}
-                            onChange={(v) => handleUpdateTableRow(rIdx, 'kendala', v)}
-                            className="block"
-                          />
-                        </td>
-                        <td className="border border-black p-1.5">
-                          <Editable
-                            html={row.saran}
-                            onChange={(v) => handleUpdateTableRow(rIdx, 'saran', v)}
-                            className="block"
-                          />
-                        </td>
-                        <td className="border border-black p-1 text-center no-print">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTableRow(rIdx)}
-                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
-                            title="Hapus Baris"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </td>
+                <div className="w-full overflow-x-auto print:overflow-visible">
+                  <table className="w-full min-w-[540px] border-collapse border border-black text-[10pt]">
+                    <thead>
+                      <tr className="bg-slate-100 text-center font-bold">
+                        <th className="border border-black p-1.5 w-8">No</th>
+                        <th className="border border-black p-1.5 w-24">Tanggal Kegiatan</th>
+                        <th className="border border-black p-1.5 w-36">Nama Kegiatan</th>
+                        <th className="border border-black p-1.5">Hasil Kegiatan</th>
+                        <th className="border border-black p-1.5 w-32">Kendala</th>
+                        <th className="border border-black p-1.5 w-32">Saran</th>
+                        <th className="border border-black p-1 w-7 no-print">Aksi</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {tableRows.map((row, rIdx) => (
+                        <tr key={row.id || rIdx} className="align-top">
+                          <td className="border border-black p-1.5 text-center font-bold tabular-nums">
+                            {rIdx + 1}
+                          </td>
+                          <td className="border border-black p-1.5">
+                            <Editable
+                              html={row.tanggal}
+                              onChange={(v) => handleUpdateTableRow(rIdx, 'tanggal', v)}
+                              className="block"
+                            />
+                          </td>
+                          <td className="border border-black p-1.5 font-semibold">
+                            <Editable
+                              html={row.namaKegiatan}
+                              onChange={(v) => handleUpdateTableRow(rIdx, 'namaKegiatan', v)}
+                              className="block"
+                            />
+                          </td>
+                          <td className="border border-black p-1.5">
+                            <Editable
+                              html={row.hasilKegiatan}
+                              onChange={(v) => handleUpdateTableRow(rIdx, 'hasilKegiatan', v)}
+                              className="block"
+                            />
+                          </td>
+                          <td className="border border-black p-1.5">
+                            <Editable
+                              html={row.kendala}
+                              onChange={(v) => handleUpdateTableRow(rIdx, 'kendala', v)}
+                              className="block"
+                            />
+                          </td>
+                          <td className="border border-black p-1.5">
+                            <Editable
+                              html={row.saran}
+                              onChange={(v) => handleUpdateTableRow(rIdx, 'saran', v)}
+                              className="block"
+                            />
+                          </td>
+                          <td className="border border-black p-1 text-center no-print">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTableRow(rIdx)}
+                              className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                              title="Hapus Baris"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               {/* TANDA TANGAN */}
@@ -1613,6 +1806,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 onChange={(v) => handleContentEdit('judul', v)}
               />
             </p>
+            <p className="text-[0.88em] font-semibold italic mt-1 mb-0.5 text-slate-800 normal-case leading-snug">
+              Permasalahan:{' '}
+              <Editable
+                html={outputs.subJudulPermasalahan || getSelectedProblemSubtitle(inputs)}
+                onChange={(v) => {
+                  handleContentEdit('subJudulPermasalahan', v);
+                  setInputs((prev) => ({ ...prev, subJudulPermasalahan: v }));
+                }}
+              />
+            </p>
             {inputs.nomorSurat && (
               <p className="text-[0.85em] font-normal my-0.5 text-black tracking-wider">
                 NOMOR:{' '}
@@ -1635,18 +1838,18 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               lineHeight: inputs.lineHeight || '1.5',
             }}
           >
-            <ol className="list-alpha font-bold pl-6 space-y-2">
-              {/* A. Pendahuluan */}
+            <ol className="list-roman font-bold pl-6 space-y-2.5">
+              {/* I. Pendahuluan */}
               <li style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
                   html={outputs.headerPendahuluan || 'Pendahuluan'}
                   onChange={(v) => handleContentEdit('headerPendahuluan', v)}
                 />
-                <ol className="list-num font-normal pl-6 mt-1 space-y-1">
+                <ol className="list-num font-normal pl-6 mt-1.5 space-y-1.5">
                   <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                     <strong>
                       <Editable
-                        html={outputs.headerUmum || 'UMUM'}
+                        html={outputs.headerUmum || 'Umum'}
                         onChange={(v) => handleContentEdit('headerUmum', v)}
                       />
                     </strong>
@@ -1661,7 +1864,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                     <strong>
                       <Editable
-                        html={outputs.headerMaksudTujuan || 'Maksud dan tujuan'}
+                        html={outputs.headerMaksudTujuan || 'Maksud dan Tujuan'}
                         onChange={(v) => handleContentEdit('headerMaksudTujuan', v)}
                       />
                     </strong>
@@ -1712,7 +1915,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     />
                   </li>
 
-                  {/* DASAR HUKUM */}
+                  {/* 4. Dasar */}
                   <li style={{ marginBottom: inputs.paragraphSpacing }}>
                     <strong>
                       <Editable
@@ -1786,7 +1989,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     </div>
                   </li>
 
-                  {/* 5. Tinjauan Pustaka & Kajian Jurnal Ilmiah (jika aktif di Mode Standar) */}
+                  {/* 5. Tinjauan Pustaka & Kajian Jurnal Ilmiah (hanya jika diaktifkan lewat switch tersembunyi) */}
                   {isJournalActive && (
                     <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                       <strong>Tinjauan Pustaka & Kajian Jurnal Ilmiah</strong>
@@ -1801,10 +2004,10 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 </ol>
               </li>
 
-              {/* B. Kegiatan */}
+              {/* II. Kegiatan yang Dilaksanakan */}
               <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
-                  html={outputs.headerKegiatan || 'Kegiatan yang dilaksanakan'}
+                  html={outputs.headerKegiatan || 'Kegiatan yang Dilaksanakan'}
                   onChange={(v) => handleContentEdit('headerKegiatan', v)}
                 />
                 <br />
@@ -1815,10 +2018,10 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 />
               </li>
 
-              {/* C. Hasil */}
+              {/* III. Hasil yang Dicapai */}
               <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
-                  html={outputs.headerHasil || 'Hasil yang dicapai'}
+                  html={outputs.headerHasil || 'Hasil yang Dicapai'}
                   onChange={(v) => handleContentEdit('headerHasil', v)}
                 />
                 <br />
@@ -1839,13 +2042,13 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 )}
               </li>
 
-              {/* D. Simpulan dan Saran */}
+              {/* IV. Simpulan dan Saran */}
               <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
                   html={outputs.headerSimpulanSaran || 'Simpulan dan Saran'}
                   onChange={(v) => handleContentEdit('headerSimpulanSaran', v)}
                 />
-                <ol className="list-num font-normal pl-6 mt-0.5 space-y-0.5">
+                <ol className="list-num font-normal pl-6 mt-1 space-y-1">
                   <li style={{ marginBottom: inputs.paragraphSpacing }}>
                     <strong>
                       <Editable
@@ -1874,57 +2077,57 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       className="block mt-0.5 text-justify"
                     />
                   </li>
+                  <li className="group/rekomendasi relative" style={{ marginBottom: inputs.paragraphSpacing }}>
+                    <div className="flex flex-wrap items-center justify-between no-print mb-1.5 bg-slate-50 p-2 rounded-lg border border-slate-200 text-[11px] gap-1.5">
+                      <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-blue-600" /> Variasi Rekomendasi Tindak Lanjut:
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {getRecommendationVariations({
+                          rhk: inputs.rhk,
+                          judul: inputs.judul,
+                          permasalahan: inputs.permasalahan,
+                          solusi: inputs.solusi
+                        }).map((varItem, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              setOutputs((prev) => ({ ...prev, rekomendasi: varItem.text }));
+                            }}
+                            className="px-2 py-0.5 bg-white hover:bg-slate-900 hover:text-white text-slate-800 text-[10.5px] font-semibold rounded border border-slate-200 transition-colors cursor-pointer"
+                          >
+                            <span>{varItem.label.split(' ')[0]} {varItem.label.split(' ')[1]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <strong>
+                      <Editable
+                        html={outputs.headerRekomendasi || 'Rekomendasi Tindak Lanjut'}
+                        onChange={(v) => handleContentEdit('headerRekomendasi', v)}
+                      />
+                    </strong>
+                    <br />
+                    <Editable
+                      html={
+                        outputs.rekomendasi ||
+                        generateDynamicRecommendation({
+                          rhk: inputs.rhk,
+                          judul: inputs.judul,
+                          permasalahan: inputs.permasalahan,
+                          solusi: inputs.solusi
+                        })
+                      }
+                      onChange={(v) => handleContentEdit('rekomendasi', v)}
+                      className="font-normal block mt-0.5 text-justify whitespace-pre-line"
+                    />
+                  </li>
                 </ol>
               </li>
 
-              {/* E. Rekomendasi */}
-              <li className="avoid-break group/rekomendasi relative" style={{ marginBottom: inputs.paragraphSpacing }}>
-                <div className="flex flex-wrap items-center justify-between no-print mb-1.5 bg-slate-50 p-2 rounded-lg border border-slate-200 text-[11px] gap-1.5">
-                  <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" /> Variasi Rekomendasi Dinamis:
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {getRecommendationVariations({
-                      rhk: inputs.rhk,
-                      judul: inputs.judul,
-                      permasalahan: inputs.permasalahan,
-                      solusi: inputs.solusi
-                    }).map((varItem, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          setOutputs((prev) => ({ ...prev, rekomendasi: varItem.text }));
-                        }}
-                        className="px-2 py-0.5 bg-white hover:bg-slate-900 hover:text-white text-slate-800 text-[10.5px] font-semibold rounded border border-slate-200 transition-colors cursor-pointer"
-                      >
-                        <span>{varItem.label.split(' ')[0]} {varItem.label.split(' ')[1]}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <Editable
-                  html={outputs.headerRekomendasi || 'Rekomendasi Laporan'}
-                  onChange={(v) => handleContentEdit('headerRekomendasi', v)}
-                />
-                <br />
-                <Editable
-                  html={
-                    outputs.rekomendasi ||
-                    generateDynamicRecommendation({
-                      rhk: inputs.rhk,
-                      judul: inputs.judul,
-                      permasalahan: inputs.permasalahan,
-                      solusi: inputs.solusi
-                    })
-                  }
-                  onChange={(v) => handleContentEdit('rekomendasi', v)}
-                  className="font-normal block mt-0.5 text-justify whitespace-pre-line"
-                />
-              </li>
-
-              {/* F. Penutup + Daftar Pustaka + Tanda Tangan Wali Asuh */}
+              {/* V. Penutup + (Opsional Daftar Pustaka) + Kaki Laporan (Tanda Tangan) */}
               <li className="avoid-break penutup-signature-group" style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
                   html={outputs.headerPenutup || 'Penutup'}
@@ -1978,6 +2181,169 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 onChange={(v) => setInputs((prev) => ({ ...prev, formatNomorHalaman: v }))}
                 className="font-medium"
               />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          HALAMAN TAMBAHAN (SWITCH ON): TABEL LAPORAN KEGIATAN + FOTO UNLIMITED + TTD
+         ===================================================================== */}
+      {isExtraActivityActive && (
+        <div
+          className={`${paperClass} page-break-before flex flex-col relative`}
+          style={paperStyle}
+        >
+          {renderKopSurat()}
+
+          <div
+            className="title-section avoid-break text-center font-bold mb-4"
+            style={{
+              fontFamily: activeFontJudul,
+              fontSize: activeSizeJudul,
+            }}
+          >
+            <p className="uppercase m-0 tracking-wide">LAPORAN KEGIATAN</p>
+            <p className="text-[0.88em] font-semibold uppercase mt-0.5 m-0 leading-snug">
+              {outputs.judul || inputs.judul}
+            </p>
+            <p className="text-[0.84em] font-semibold italic mt-0.5 text-slate-800 normal-case leading-snug">
+              Permasalahan: {outputs.subJudulPermasalahan || getSelectedProblemSubtitle(inputs)}
+            </p>
+          </div>
+
+          {/* Pilihan Laporan Tambahan Kegiatan per RHK & Tombol Tambah Baris (Khusus Layar / Tidak Tercetak) */}
+          {!focusActive && (
+            <div className="no-print mb-3 p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-emerald-950">
+                  Pilihan Laporan Tambahan Kegiatan RHK {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk} (Foto Unlimited):
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleAddExtraActivityRow()}
+                  className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Baris Kosong</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {rhkActivityPresets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleAddExtraActivityRow(preset)}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 text-[10.5px] font-semibold text-emerald-950 transition-colors cursor-pointer text-left"
+                    title={preset.keterangan}
+                  >
+                    + {preset.namaKegiatan}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Tabel Laporan Kegiatan: No | Nama Kegiatan | Foto (Unlimited) | Keterangan Kegiatan */}
+          <div className="w-full overflow-x-auto print:overflow-visible flex-grow">
+            <table className="w-full min-w-[520px] border-collapse border border-black text-[10.5pt]">
+              <thead>
+                <tr className="bg-slate-100 text-center font-bold">
+                  <th className="border border-black p-2 w-10">No</th>
+                  <th className="border border-black p-2 w-[26%]">Nama Kegiatan</th>
+                  <th className="border border-black p-2 w-[34%]">Foto</th>
+                  <th className="border border-black p-2">Keterangan Kegiatan</th>
+                  <th className="border border-black p-1.5 w-9 no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extraActivityRows.map((row, rIdx) => (
+                  <tr key={row.id || rIdx} className="align-top">
+                    <td className="border border-black p-2 text-center font-bold tabular-nums">
+                      {rIdx + 1}
+                    </td>
+                    <td className="border border-black p-2 font-semibold">
+                      <Editable
+                        html={row.namaKegiatan}
+                        onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'namaKegiatan', v)}
+                        className="block"
+                      />
+                    </td>
+                    <td className="border border-black p-2">
+                      <div className="space-y-2">
+                        {Array.isArray(row.fotos) && row.fotos.length > 0 ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            {row.fotos.map((fotoSrc, pIdx) => (
+                              <div key={pIdx} className="relative group/photo border border-slate-300 p-0.5 bg-white">
+                                <img
+                                  src={fotoSrc}
+                                  alt={`Foto ${rIdx + 1}.${pIdx + 1}`}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full max-h-36 object-contain mx-auto"
+                                />
+                                {!focusActive && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteExtraActivityPhoto(rIdx, pIdx)}
+                                    className="no-print absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white rounded p-0.5 opacity-90 sm:opacity-0 sm:group-hover/photo:opacity-100 transition-opacity cursor-pointer"
+                                    title="Hapus Foto Ini"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-[9.5pt] text-slate-400 italic text-center py-2">
+                            Belum ada foto diunggah
+                          </p>
+                        )}
+
+                        {!focusActive && (
+                          <label className="no-print w-full py-1 px-2 bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-400 rounded text-[10px] font-semibold text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>+ Tambah Foto ({row.fotos?.length || 0} · Unlimited)</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              className="hidden"
+                              onChange={(e) => handleExtraActivityPhotoUpload(rIdx, e)}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    </td>
+                    <td className="border border-black p-2 text-justify">
+                      <Editable
+                        html={row.keterangan}
+                        onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'keterangan', v)}
+                        className="block"
+                      />
+                    </td>
+                    <td className="border border-black p-1.5 text-center no-print">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExtraActivityRow(rIdx)}
+                        className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                        title="Hapus Baris Kegiatan"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Di akhir tabel: Tanda Tangan dan Nama */}
+          {renderSignatureSection()}
+
+          {inputs.tampilkanNomorHalaman && (
+            <div className="mt-auto pt-6 w-full flex items-center justify-center text-[9pt] text-gray-500 print:text-black border-t border-gray-100 print:border-none avoid-break shrink-0">
+              {getPageNumberText(showResearchCover ? 4 : 2, showResearchCover ? 5 : 3)}
             </div>
           )}
         </div>

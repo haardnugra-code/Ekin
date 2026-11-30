@@ -7,10 +7,10 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: #f8fafc;
+  background-color: #f5f6f8;
   margin: 0;
   padding: 0;
-  color: #0f172a;
+  color: #111315;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -69,6 +69,16 @@ body {
   margin-top: 0.75rem;
 }
 
+.list-roman {
+  list-style-type: upper-roman;
+  padding-left: 1.65rem;
+  font-weight: bold;
+}
+
+.list-roman > li {
+  margin-top: 0.85rem;
+}
+
 .list-num {
   list-style-type: decimal;
   padding-left: 1.5rem;
@@ -87,6 +97,47 @@ body {
 .avoid-break {
   page-break-inside: avoid !important;
   break-inside: avoid !important;
+}
+
+/* Mobile & Tablet Responsive Paper Preview (Preserves exact 210mm/F4/Legal on Desktop >=768px and @media print) */
+@media screen and (max-width: 767px) {
+  .a4-paper,
+  .a4-paper.paper-size-f4,
+  .a4-paper.paper-size-legal {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    padding: 1.15rem 0.95rem !important;
+    margin: 0 auto 1.25rem auto !important;
+    font-size: 10.5pt !important;
+    border-radius: 0.75rem;
+  }
+
+  .kop-surat h1 {
+    font-size: 10pt !important;
+  }
+
+  .kop-surat h2 {
+    font-size: 9.5pt !important;
+  }
+
+  .kop-surat p {
+    font-size: 7.5pt !important;
+  }
+
+  .laporan-content {
+    text-align: left;
+  }
+
+  .list-roman,
+  .list-alpha {
+    padding-left: 1.2rem;
+  }
+
+  .list-num,
+  .list-num-lower {
+    padding-left: 1.1rem;
+  }
 }
 
 /* Contenteditable highlights on screen */

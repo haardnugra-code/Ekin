@@ -22,6 +22,10 @@ import { saveAs } from 'file-saver';
 import { ReportInputs, ReportOutputs } from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST } from '../data/presets';
 import { DEFAULT_KEMENSOS_LOGO } from './kemensosLogo';
+import {
+  getSelectedProblemSubtitle,
+  buildDefaultLaporanKegiatanRows
+} from './laporanKegiatanTambahan';
 
 /**
  * Helper to convert Image Data URL or HTTP URL to Uint8Array for docx ImageRun
@@ -265,6 +269,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
   const bodyElements: (Paragraph | Table)[] = [];
 
   const isSpecialMode = Boolean(inputs.modeLaporanKhusus);
+  const problemSubtitle = (outputs.subJudulPermasalahan || getSelectedProblemSubtitle(inputs)).trim();
 
   // List Dasar Pelaksanaan (shared)
   const dasarPelaksanaanItems: string[] = [];
@@ -280,8 +285,8 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
   }
   dasarPelaksanaanItems.push(...DASAR_PELAKSANAAN_LIST);
 
-  const showCoverPenelitian = inputs.tampilkanCoverPenelitian !== false;
-  const showJurnalIlmiah = inputs.aktifFiturJurnalIlmiah !== false;
+  const showCoverPenelitian = Boolean(inputs.tampilkanCoverPenelitian);
+  const showJurnalIlmiah = Boolean(inputs.aktifFiturJurnalIlmiah);
   const rhkLabelText =
     inputs.rhk === 'custom'
       ? `RHK KHUSUS (${inputs.customTitle || 'RENCANA HASIL KERJA TAMBAHAN'})`
@@ -358,12 +363,24 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { before: 120, after: 80 },
+        spacing: { before: 120, after: 40 },
         children: [
           new TextRun({
             text: (outputs.judul || inputs.judul).toUpperCase(),
             bold: true,
             size: 28
+          })
+        ]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 80 },
+        children: [
+          new TextRun({
+            text: `Permasalahan: ${problemSubtitle}`,
+            bold: true,
+            italics: true,
+            size: 21
           })
         ]
       })
@@ -705,9 +722,16 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { after: inputs.nomorSurat ? 80 : 180 },
+        spacing: { after: 40 },
         children: [
           new TextRun({ text: (outputs.judul || inputs.judul).toUpperCase(), bold: true, size: 26 })
+        ]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: inputs.nomorSurat ? 80 : 180 },
+        children: [
+          new TextRun({ text: `Permasalahan: ${problemSubtitle}`, bold: true, italics: true, size: 21 })
         ]
       })
     );
@@ -1107,9 +1131,16 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { after: inputs.nomorSurat ? 80 : 180 },
+        spacing: { after: 40 },
         children: [
           new TextRun({ text: (outputs.judul || inputs.judul).toUpperCase(), bold: true, size: 26 }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: inputs.nomorSurat ? 80 : 180 },
+        children: [
+          new TextRun({ text: `Permasalahan: ${problemSubtitle}`, bold: true, italics: true, size: 21 }),
         ],
       })
     );
@@ -1134,10 +1165,10 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
           new TextRun({ text: 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG', bold: true, size: 24 }),
         ],
       }),
-      // A. Pendahuluan
+      // I. Pendahuluan (Permensos RI Nomor 8 Tahun 2022)
       new Paragraph({
         spacing: { before: 120, after: 120 },
-        children: [new TextRun({ text: 'A. Pendahuluan', bold: true, size: 24 })],
+        children: [new TextRun({ text: 'I. Pendahuluan', bold: true, size: 24 })],
       }),
       // 1. Umum
       new Paragraph({
@@ -1234,29 +1265,29 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       );
     });
 
-    // B. Kegiatan Yang Dilaksanakan
+    // II. Kegiatan yang Dilaksanakan
     bodyElements.push(
       new Paragraph({
         spacing: { before: 160, after: 120 },
         alignment: AlignmentType.JUSTIFIED,
         children: [
-          new TextRun({ text: 'B. Kegiatan Yang Dilaksanakan\n', bold: true, size: 24 }),
+          new TextRun({ text: 'II. Kegiatan yang Dilaksanakan\n', bold: true, size: 24 }),
           ...parseHtmlToTextRuns(outputs.kegiatan),
         ],
       }),
-      // C. Hasil Yang Dicapai
+      // III. Hasil yang Dicapai
       new Paragraph({
         spacing: { before: 160, after: 120 },
         alignment: AlignmentType.JUSTIFIED,
         children: [
-          new TextRun({ text: 'C. Hasil Yang Dicapai\n', bold: true, size: 24 }),
+          new TextRun({ text: 'III. Hasil yang Dicapai\n', bold: true, size: 24 }),
           ...parseHtmlToTextRuns(outputs.hasil),
         ],
       }),
-      // D. Simpulan dan Saran
+      // IV. Simpulan dan Saran
       new Paragraph({
         spacing: { before: 160, after: 60 },
-        children: [new TextRun({ text: 'D. Simpulan dan Saran', bold: true, size: 24 })],
+        children: [new TextRun({ text: 'IV. Simpulan dan Saran', bold: true, size: 24 })],
       }),
       new Paragraph({
         spacing: { after: 60 },
@@ -1268,7 +1299,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
         ],
       }),
       new Paragraph({
-        spacing: { after: 120 },
+        spacing: { after: 60 },
         indent: { left: 360 },
         alignment: AlignmentType.JUSTIFIED,
         children: [
@@ -1276,132 +1307,285 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
           ...parseHtmlToTextRuns(outputs.saran),
         ],
       }),
-      // E. Rekomendasi
       new Paragraph({
-        spacing: { before: 160, after: 120 },
+        spacing: { after: 120 },
+        indent: { left: 360 },
         alignment: AlignmentType.JUSTIFIED,
         children: [
-          new TextRun({ text: 'E. Rekomendasi\n', bold: true, size: 24 }),
+          new TextRun({ text: '3. Rekomendasi Tindak Lanjut\n', bold: true, size: 24 }),
           ...parseHtmlToTextRuns(
             outputs.rekomendasi ||
             '1. Pendampingan berkala oleh Wali Asuh.\n2. Evaluasi perkembangan perilaku peserta didik secara berkelanjutan.'
           ),
         ],
       }),
-      // F. Penutup
+      // V. Penutup
       new Paragraph({
         spacing: { before: 160, after: 200 },
         alignment: AlignmentType.JUSTIFIED,
         children: [
-          new TextRun({ text: 'F. Penutup\n', bold: true, size: 24 }),
+          new TextRun({ text: 'V. Penutup\n', bold: true, size: 24 }),
           ...parseHtmlToTextRuns(outputs.penutup),
         ],
       })
     );
   }
 
-  // 4. Signature Section
-  const signatureCellChildren: (Paragraph | Table)[] = [
-    new Paragraph({
-      children: [
-        new TextRun({ text: `Dibuat di       : ${outputs.tempat || inputs.tempat}`, size: 24 }),
-      ],
-    }),
-    new Paragraph({
-      spacing: { after: 80 },
-      children: [
-        new TextRun({ text: `Pada Tanggal : ${outputs.tanggal || inputs.tanggal}`, size: 24 }),
-      ],
-    }),
-  ];
-
-  const sigImages: ImageRun[] = [];
-  if (qrBuffer) {
-    sigImages.push(
-      new ImageRun({
-        data: qrBuffer,
-        transformation: { width: 55, height: 55 },
-        type: getImageType(inputs.qrCodeSrc),
-      })
-    );
-  }
-  if (ttdBuffer) {
-    sigImages.push(
-      new ImageRun({
-        data: ttdBuffer,
-        transformation: { width: 100, height: 45 },
-        type: getImageType(inputs.ttdSrc),
-      })
-    );
-  }
-
-  if (sigImages.length > 0) {
-    signatureCellChildren.push(
+  // 4. Signature Section Builder (Reusable for Main Report & Optional Laporan Kegiatan Page)
+  const buildSignatureTable = () => {
+    const sigChildren: (Paragraph | Table)[] = [
       new Paragraph({
-        spacing: { before: 40, after: 80 },
-        children: sigImages,
-      })
-    );
-  } else {
-    signatureCellChildren.push(
-      new Paragraph({
-        spacing: { before: 400, after: 400 },
-        children: [new TextRun({ text: ' ', size: 24 })],
-      })
-    );
-  }
-
-  signatureCellChildren.push(
-    new Paragraph({
-      children: [
-        new TextRun({
-          text: outputs.nama || inputs.nama,
-          bold: true,
-          underline: {},
-          size: 24,
-        }),
-      ],
-    }),
-    new Paragraph({
-      children: [
-        new TextRun({
-          text: `NIP. ${outputs.nip || inputs.nip}`,
-          size: 24,
-        }),
-      ],
-    })
-  );
-
-  const signatureTable = new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    borders: {
-      top: noBorder,
-      bottom: noBorder,
-      left: noBorder,
-      right: noBorder,
-      insideHorizontal: noBorder,
-      insideVertical: noBorder,
-    },
-    rows: [
-      new TableRow({
         children: [
-          new TableCell({
-            width: { size: 55, type: WidthType.PERCENTAGE },
-            borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
-            children: [],
-          }),
-          new TableCell({
-            width: { size: 45, type: WidthType.PERCENTAGE },
-            borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
-            children: signatureCellChildren,
+          new TextRun({ text: `Dibuat di       : ${outputs.tempat || inputs.tempat}`, size: 24 }),
+        ],
+      }),
+      new Paragraph({
+        spacing: { after: 80 },
+        children: [
+          new TextRun({ text: `Pada Tanggal : ${outputs.tanggal || inputs.tanggal}`, size: 24 }),
+        ],
+      }),
+    ];
+
+    const sigImages: ImageRun[] = [];
+    if (qrBuffer) {
+      sigImages.push(
+        new ImageRun({
+          data: qrBuffer,
+          transformation: { width: 55, height: 55 },
+          type: getImageType(inputs.qrCodeSrc),
+        })
+      );
+    }
+    if (ttdBuffer) {
+      sigImages.push(
+        new ImageRun({
+          data: ttdBuffer,
+          transformation: { width: 100, height: 45 },
+          type: getImageType(inputs.ttdSrc),
+        })
+      );
+    }
+
+    if (sigImages.length > 0) {
+      sigChildren.push(
+        new Paragraph({
+          spacing: { before: 40, after: 80 },
+          children: sigImages,
+        })
+      );
+    } else {
+      sigChildren.push(
+        new Paragraph({
+          spacing: { before: 400, after: 400 },
+          children: [new TextRun({ text: ' ', size: 24 })],
+        })
+      );
+    }
+
+    sigChildren.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: outputs.nama || inputs.nama,
+            bold: true,
+            underline: {},
+            size: 24,
           }),
         ],
       }),
-    ],
-  });
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: `NIP. ${outputs.nip || inputs.nip}`,
+            size: 24,
+          }),
+        ],
+      })
+    );
 
-  // 5. Lampiran Dokumentasi Table (if any photo exists)
+    return new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: {
+        top: noBorder,
+        bottom: noBorder,
+        left: noBorder,
+        right: noBorder,
+        insideHorizontal: noBorder,
+        insideVertical: noBorder,
+      },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 55, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              children: [],
+            }),
+            new TableCell({
+              width: { size: 45, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              children: sigChildren,
+            }),
+          ],
+        }),
+      ],
+    });
+  };
+
+  const signatureTable = buildSignatureTable();
+
+  // 5. Optional Switch-ON "LAPORAN KEGIATAN" Table (No, Nama Kegiatan, Foto Unlimited, Keterangan Kegiatan + TTD)
   const docElements: (Paragraph | Table)[] = [];
+
+  if (Boolean(inputs.aktifFiturLaporanKegiatanTambahan)) {
+    const extraRows =
+      Array.isArray(inputs.laporanKegiatanTambahanRows) && inputs.laporanKegiatanTambahanRows.length > 0
+        ? inputs.laporanKegiatanTambahanRows
+        : buildDefaultLaporanKegiatanRows(inputs);
+
+    const blackBorder = {
+      top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+      bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+      left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+      right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+    };
+
+    const extraTableRows: TableRow[] = [
+      new TableRow({
+        children: [
+          { label: 'No', width: 8 },
+          { label: 'Nama Kegiatan', width: 25 },
+          { label: 'Foto', width: 34 },
+          { label: 'Keterangan Kegiatan', width: 33 },
+        ].map(
+          (col) =>
+            new TableCell({
+              width: { size: col.width, type: WidthType.PERCENTAGE },
+              borders: blackBorder,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: col.label, bold: true, size: 22 })],
+                }),
+              ],
+            })
+        ),
+      }),
+    ];
+
+    for (let rIdx = 0; rIdx < extraRows.length; rIdx++) {
+      const row = extraRows[rIdx];
+      const fotoParagraphs: Paragraph[] = [];
+      const rowFotos = Array.isArray(row.fotos) ? row.fotos : [];
+
+      for (let pIdx = 0; pIdx < rowFotos.length; pIdx++) {
+        const src = rowFotos[pIdx];
+        const buf = await getImageBuffer(src);
+        if (buf) {
+          fotoParagraphs.push(
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { before: 60, after: 60 },
+              children: [
+                new ImageRun({
+                  data: buf,
+                  transformation: { width: 175, height: 120 },
+                  type: getImageType(src),
+                }),
+              ],
+            })
+          );
+        }
+      }
+
+      if (fotoParagraphs.length === 0) {
+        fotoParagraphs.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: '-', size: 20 })],
+          })
+        );
+      }
+
+      extraTableRows.push(
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 8, type: WidthType.PERCENTAGE },
+              borders: blackBorder,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: `${rIdx + 1}.`, bold: true, size: 21 })],
+                }),
+              ],
+            }),
+            new TableCell({
+              width: { size: 25, type: WidthType.PERCENTAGE },
+              borders: blackBorder,
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({ text: row.namaKegiatan || '-', bold: true, size: 21 }),
+                  ],
+                }),
+              ],
+            }),
+            new TableCell({
+              width: { size: 34, type: WidthType.PERCENTAGE },
+              borders: blackBorder,
+              children: fotoParagraphs,
+            }),
+            new TableCell({
+              width: { size: 33, type: WidthType.PERCENTAGE },
+              borders: blackBorder,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  children: parseHtmlToTextRuns(row.keterangan || '-', { size: 21 }),
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+    }
+
+    docElements.push(
+      new Paragraph({
+        children: [new PageBreak()],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 120, after: 40 },
+        children: [new TextRun({ text: 'LAPORAN KEGIATAN', bold: true, size: 28 })],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 40 },
+        children: [
+          new TextRun({ text: (outputs.judul || inputs.judul).toUpperCase(), bold: true, size: 22 }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 180 },
+        children: [
+          new TextRun({ text: `Permasalahan: ${problemSubtitle}`, bold: true, italics: true, size: 20 }),
+        ],
+      }),
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: extraTableRows,
+      }),
+      new Paragraph({
+        spacing: { before: 200, after: 40 },
+        children: [],
+      }),
+      buildSignatureTable()
+    );
+  }
 
   if (foto1Buffer || foto2Buffer) {
     docElements.push(

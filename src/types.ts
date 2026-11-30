@@ -119,6 +119,17 @@ export interface ReportInputs {
   marginBottom?: string;
   marginLeft?: string;
   marginRight?: string;
+  // Judul Kecil Permasalahan RHK & Fitur Tambahan Tabel Laporan Kegiatan (Foto Unlimited)
+  subJudulPermasalahan?: string;
+  aktifFiturLaporanKegiatanTambahan?: boolean;
+  laporanKegiatanTambahanRows?: LaporanKegiatanTambahanRow[];
+}
+
+export interface LaporanKegiatanTambahanRow {
+  id: string;
+  namaKegiatan: string;
+  fotos: string[];
+  keterangan: string;
 }
 
 export interface SpecialReportTableRow {
@@ -140,6 +151,7 @@ export interface CustomJournalEntry {
 
 export interface ReportOutputs {
   judul: string;
+  subJudulPermasalahan?: string;
   umum: string;
   maksud: string;
   tujuan: string;
