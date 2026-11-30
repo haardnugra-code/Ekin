@@ -123,6 +123,19 @@ export interface ReportInputs {
   subJudulPermasalahan?: string;
   aktifFiturLaporanKegiatanTambahan?: boolean;
   laporanKegiatanTambahanRows?: LaporanKegiatanTambahanRow[];
+  // Pengaturan Skala Foto (Laporan & Dokumentasi) + Tambahan Foto Dokumentasi Unlimited
+  skalaFotoLaporan?: number;
+  skalaFotoDokumentasi?: number;
+  foto1Scale?: number;
+  foto2Scale?: number;
+  fotoDokumentasiTambahan?: FotoDokumentasiItem[];
+}
+
+export interface FotoDokumentasiItem {
+  id: string;
+  src: string;
+  caption: string;
+  scale?: number;
 }
 
 export interface LaporanKegiatanTambahanRow {

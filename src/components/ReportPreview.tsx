@@ -17,7 +17,13 @@ import {
   ImagePlus,
   TableProperties
 } from 'lucide-react';
-import { ReportInputs, ReportOutputs, SpecialReportTableRow, LaporanKegiatanTambahanRow } from '../types';
+import {
+  ReportInputs,
+  ReportOutputs,
+  SpecialReportTableRow,
+  LaporanKegiatanTambahanRow,
+  FotoDokumentasiItem
+} from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST, RHK_DATA } from '../data/presets';
 import { getRecommendationVariations, generateDynamicRecommendation } from '../utils/recommendationGenerator';
 import {
@@ -103,6 +109,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
   const foto1InputRef = useRef<HTMLInputElement>(null);
   const foto2InputRef = useRef<HTMLInputElement>(null);
+  const extraDocInputRef = useRef<HTMLInputElement>(null);
 
   const isSpecialMode = Boolean(inputs.modeLaporanKhusus);
   const showResearchCover = Boolean(inputs.tampilkanCoverPenelitian);
@@ -243,6 +250,116 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
     } finally {
       e.target.value = '';
     }
+  };
+
+  const handleAddPreviewDocPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+    try {
+      const compressedList: string[] = [];
+      for (const file of files) {
+        const compressed = await compressImage(file, {
+          maxWidth: 1200,
+          maxHeight: 1200,
+          quality: 0.8
+        });
+        compressedList.push(compressed);
+      }
+      setInputs((prev) => {
+        const activeJudul = prev.judul || prev.customTitle || 'Kegiatan Pengasuhan';
+        let nextFoto1 = prev.foto1Src;
+        let nextCaption1 = prev.foto1Caption;
+        let nextFoto2 = prev.foto2Src;
+        let nextCaption2 = prev.foto2Caption;
+        const nextExtra = [...(prev.fotoDokumentasiTambahan || [])];
+
+        for (const src of compressedList) {
+          if (!nextFoto1) {
+            nextFoto1 = src;
+            if (!nextCaption1 || nextCaption1 === 'Foto 1. Pelaksanaan Kegiatan') {
+              nextCaption1 = `Foto 1. Pelaksanaan ${activeJudul}`;
+            }
+          } else if (!nextFoto2) {
+            nextFoto2 = src;
+            if (!nextCaption2 || nextCaption2 === 'Foto 2. Kondisi Lapangan') {
+              nextCaption2 = `Foto 2. Evaluasi ${activeJudul}`;
+            }
+          } else {
+            const emptyIdx = nextExtra.findIndex((item) => !item.src);
+            if (emptyIdx !== -1) {
+              nextExtra[emptyIdx] = { ...nextExtra[emptyIdx], src };
+            } else {
+              const nextNum = nextExtra.length + 3;
+              nextExtra.push({
+                id: `doc-foto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${nextNum}`,
+                src,
+                caption: `Foto ${nextNum}. Dokumentasi ${activeJudul}`,
+                scale: prev.skalaFotoDokumentasi || 100
+              });
+            }
+          }
+        }
+
+        return {
+          ...prev,
+          foto1Src: nextFoto1,
+          foto1Caption: nextCaption1,
+          foto2Src: nextFoto2,
+          foto2Caption: nextCaption2,
+          fotoDokumentasiTambahan: nextExtra
+        };
+      });
+    } catch (err) {
+      console.error('Gagal menambah foto dokumentasi:', err);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleReplaceExtraDocPhoto = async (
+    itemId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file, {
+        maxWidth: 1200,
+        maxHeight: 1200,
+        quality: 0.8
+      });
+      setInputs((prev) => ({
+        ...prev,
+        fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((item) =>
+          item.id === itemId ? { ...item, src: compressed } : item
+        )
+      }));
+    } catch (err) {
+      console.error('Gagal mengganti foto dokumentasi:', err);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleUpdateExtraDocPhoto = (
+    itemId: string,
+    patch: Partial<FotoDokumentasiItem>
+  ) => {
+    setInputs((prev) => ({
+      ...prev,
+      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((item) =>
+        item.id === itemId ? { ...item, ...patch } : item
+      )
+    }));
+  };
+
+  const handleRemoveExtraDocPhoto = (itemId: string) => {
+    setInputs((prev) => ({
+      ...prev,
+      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).filter(
+        (item) => item.id !== itemId
+      )
+    }));
   };
 
   const isExtraActivityActive = Boolean(inputs.aktifFiturLaporanKegiatanTambahan);
@@ -434,7 +551,13 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       .replace('{total}', String(totalPages));
   };
 
-  const hasPhotos = inputs.foto1Src || inputs.foto2Src;
+  const extraDocPhotos: FotoDokumentasiItem[] = inputs.fotoDokumentasiTambahan || [];
+  const hasPhotos =
+    Boolean(inputs.foto1Src) ||
+    Boolean(inputs.foto2Src) ||
+    extraDocPhotos.some((p) => Boolean(p.src));
+  const reportPhotoScale = inputs.skalaFotoLaporan || 100;
+  const docPhotoScale = inputs.skalaFotoDokumentasi || 100;
 
   const currentPaperSize = inputs.paperSize || 'A4';
   const paperHeightMm = currentPaperSize === 'F4' ? 330 : currentPaperSize === 'Legal' ? 355.6 : 297;
@@ -2212,21 +2335,78 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             </p>
           </div>
 
-          {/* Pilihan Laporan Tambahan Kegiatan per RHK & Tombol Tambah Baris (Khusus Layar / Tidak Tercetak) */}
+          {/* Pilihan Laporan Tambahan Kegiatan per RHK, Skala Foto Laporan & Tombol Tambah Baris (Khusus Layar / Tidak Tercetak) */}
           {!focusActive && (
-            <div className="no-print mb-3 p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
+            <div className="no-print mb-3 p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold text-emerald-950">
                   Pilihan Laporan Tambahan Kegiatan RHK {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk} (Foto Unlimited):
                 </span>
-                <button
-                  type="button"
-                  onClick={() => handleAddExtraActivityRow()}
-                  className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Tambah Baris Kosong</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Pengaturan Skala Foto di Laporan */}
+                  <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-emerald-300 text-[10.5px]">
+                    <span className="font-bold text-slate-700">Skala Foto Laporan:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          skalaFotoLaporan: Math.max(40, (prev.skalaFotoLaporan || 100) - 10)
+                        }))
+                      }
+                      className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      title="Perkecil foto di tabel laporan"
+                    >
+                      -
+                    </button>
+                    <input
+                      type="range"
+                      min={40}
+                      max={160}
+                      step={5}
+                      value={reportPhotoScale}
+                      onChange={(e) =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          skalaFotoLaporan: parseInt(e.target.value, 10) || 100
+                        }))
+                      }
+                      className="w-20 accent-emerald-600 cursor-pointer"
+                    />
+                    <span className="font-mono font-bold text-emerald-800 tabular-nums min-w-[2.4rem] text-center">
+                      {reportPhotoScale}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          skalaFotoLaporan: Math.min(160, (prev.skalaFotoLaporan || 100) + 10)
+                        }))
+                      }
+                      className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      title="Perbesar foto di tabel laporan"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInputs((prev) => ({ ...prev, skalaFotoLaporan: 100 }))}
+                      className="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddExtraActivityRow()}
+                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Tambah Baris Kosong</span>
+                  </button>
+                </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {rhkActivityPresets.map((preset) => (
@@ -2257,83 +2437,100 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 </tr>
               </thead>
               <tbody>
-                {extraActivityRows.map((row, rIdx) => (
-                  <tr key={row.id || rIdx} className="align-top">
-                    <td className="border border-black p-2 text-center font-bold tabular-nums">
-                      {rIdx + 1}
-                    </td>
-                    <td className="border border-black p-2 font-semibold">
-                      <Editable
-                        html={row.namaKegiatan}
-                        onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'namaKegiatan', v)}
-                        className="block"
-                      />
-                    </td>
-                    <td className="border border-black p-2">
-                      <div className="space-y-2">
-                        {Array.isArray(row.fotos) && row.fotos.length > 0 ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            {row.fotos.map((fotoSrc, pIdx) => (
-                              <div key={pIdx} className="relative group/photo border border-slate-300 p-0.5 bg-white">
-                                <img
-                                  src={fotoSrc}
-                                  alt={`Foto ${rIdx + 1}.${pIdx + 1}`}
-                                  referrerPolicy="no-referrer"
-                                  className="w-full max-h-36 object-contain mx-auto"
-                                />
-                                {!focusActive && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteExtraActivityPhoto(rIdx, pIdx)}
-                                    className="no-print absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white rounded p-0.5 opacity-90 sm:opacity-0 sm:group-hover/photo:opacity-100 transition-opacity cursor-pointer"
-                                    title="Hapus Foto Ini"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                  </button>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="text-[9.5pt] text-slate-400 italic text-center py-2">
-                            Belum ada foto diunggah
-                          </p>
-                        )}
+                {extraActivityRows.map((row, rIdx) => {
+                  const rowPhotoMaxHeightPx = Math.round(144 * (reportPhotoScale / 100));
+                  const rowPhotoWidthPct = Math.min(100, Math.round(100 * (reportPhotoScale / 100)));
+                  const useSingleColGrid =
+                    (row.fotos?.length || 0) <= 1 || reportPhotoScale >= 120;
+                  return (
+                    <tr key={row.id || rIdx} className="align-top">
+                      <td className="border border-black p-2 text-center font-bold tabular-nums">
+                        {rIdx + 1}
+                      </td>
+                      <td className="border border-black p-2 font-semibold">
+                        <Editable
+                          html={row.namaKegiatan}
+                          onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'namaKegiatan', v)}
+                          className="block"
+                        />
+                      </td>
+                      <td className="border border-black p-2">
+                        <div className="space-y-2">
+                          {Array.isArray(row.fotos) && row.fotos.length > 0 ? (
+                            <div
+                              className={`grid gap-1.5 ${
+                                useSingleColGrid ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+                              }`}
+                            >
+                              {row.fotos.map((fotoSrc, pIdx) => (
+                                <div
+                                  key={pIdx}
+                                  className="relative group/photo border border-slate-300 p-0.5 bg-white flex items-center justify-center"
+                                >
+                                  <img
+                                    src={fotoSrc}
+                                    alt={`Foto ${rIdx + 1}.${pIdx + 1}`}
+                                    referrerPolicy="no-referrer"
+                                    style={{
+                                      maxHeight: `${rowPhotoMaxHeightPx}px`,
+                                      width: `${rowPhotoWidthPct}%`,
+                                    }}
+                                    className="object-contain mx-auto"
+                                  />
+                                  {!focusActive && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteExtraActivityPhoto(rIdx, pIdx)}
+                                      className="no-print absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white rounded p-0.5 opacity-90 sm:opacity-0 sm:group-hover/photo:opacity-100 transition-opacity cursor-pointer"
+                                      title="Hapus Foto Ini"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-[9.5pt] text-slate-400 italic text-center py-2">
+                              Belum ada foto diunggah
+                            </p>
+                          )}
 
-                        {!focusActive && (
-                          <label className="no-print w-full py-1 px-2 bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-400 rounded text-[10px] font-semibold text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
-                            <ImagePlus className="w-3.5 h-3.5 text-emerald-700" />
-                            <span>+ Tambah Foto ({row.fotos?.length || 0} · Unlimited)</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              multiple
-                              className="hidden"
-                              onChange={(e) => handleExtraActivityPhotoUpload(rIdx, e)}
-                            />
-                          </label>
-                        )}
-                      </div>
-                    </td>
-                    <td className="border border-black p-2 text-justify">
-                      <Editable
-                        html={row.keterangan}
-                        onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'keterangan', v)}
-                        className="block"
-                      />
-                    </td>
-                    <td className="border border-black p-1.5 text-center no-print">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteExtraActivityRow(rIdx)}
-                        className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
-                        title="Hapus Baris Kegiatan"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                          {!focusActive && (
+                            <label className="no-print w-full py-1 px-2 bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-400 rounded text-[10px] font-semibold text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
+                              <ImagePlus className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>+ Tambah Foto ({row.fotos?.length || 0} · Unlimited)</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                className="hidden"
+                                onChange={(e) => handleExtraActivityPhotoUpload(rIdx, e)}
+                              />
+                            </label>
+                          )}
+                        </div>
+                      </td>
+                      <td className="border border-black p-2 text-justify">
+                        <Editable
+                          html={row.keterangan}
+                          onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'keterangan', v)}
+                          className="block"
+                        />
+                      </td>
+                      <td className="border border-black p-1.5 text-center no-print">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteExtraActivityRow(rIdx)}
+                          className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                          title="Hapus Baris Kegiatan"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -2355,7 +2552,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         style={paperStyle}
       >
         <div
-          className="text-center font-bold mb-6 uppercase w-full avoid-break"
+          className="text-center font-bold mb-4 uppercase w-full avoid-break"
           style={{
             fontFamily: activeFontJudul,
             fontSize: activeSizeJudul,
@@ -2378,49 +2575,368 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           className="hidden"
           onChange={(e) => handlePreviewPhotoUpload('foto2Src', e)}
         />
+        <input
+          type="file"
+          ref={extraDocInputRef}
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={handleAddPreviewDocPhotos}
+        />
+
+        {/* Menu Atur Skala Foto Dokumentasi & Opsi Tambah Foto (Khusus Layar / Tidak Tercetak) */}
+        {!focusActive && (
+          <div className="no-print w-full mb-5 p-2.5 bg-blue-50/75 border border-blue-200 rounded-xl flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="font-bold text-slate-800">Skala Foto Dokumentasi:</span>
+              <div className="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-blue-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = Math.max(40, docPhotoScale - 10);
+                    setInputs((prev) => ({
+                      ...prev,
+                      skalaFotoDokumentasi: nextVal,
+                      foto1Scale: nextVal,
+                      foto2Scale: nextVal,
+                      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((p) => ({
+                        ...p,
+                        scale: nextVal
+                      }))
+                    }));
+                  }}
+                  className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                >
+                  -
+                </button>
+                <input
+                  type="range"
+                  min={40}
+                  max={160}
+                  step={5}
+                  value={docPhotoScale}
+                  onChange={(e) => {
+                    const nextVal = parseInt(e.target.value, 10) || 100;
+                    setInputs((prev) => ({
+                      ...prev,
+                      skalaFotoDokumentasi: nextVal,
+                      foto1Scale: nextVal,
+                      foto2Scale: nextVal,
+                      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((p) => ({
+                        ...p,
+                        scale: nextVal
+                      }))
+                    }));
+                  }}
+                  className="w-24 accent-blue-600 cursor-pointer"
+                />
+                <span className="font-mono font-bold text-blue-700 tabular-nums min-w-[2.5rem] text-center">
+                  {docPhotoScale}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = Math.min(160, docPhotoScale + 10);
+                    setInputs((prev) => ({
+                      ...prev,
+                      skalaFotoDokumentasi: nextVal,
+                      foto1Scale: nextVal,
+                      foto2Scale: nextVal,
+                      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((p) => ({
+                        ...p,
+                        scale: nextVal
+                      }))
+                    }));
+                  }}
+                  className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+              <div className="flex items-center gap-1">
+                {[70, 100, 125, 150].map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        skalaFotoDokumentasi: val,
+                        foto1Scale: val,
+                        foto2Scale: val,
+                        fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((p) => ({
+                          ...p,
+                          scale: val
+                        }))
+                      }))
+                    }
+                    className={`px-2 py-1 rounded-md text-[10px] font-semibold border cursor-pointer ${
+                      docPhotoScale === val
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {val}%
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => extraDocInputRef.current?.click()}
+              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <ImagePlus className="w-3.5 h-3.5" />
+              <span>+ Tambah Foto Dokumentasi</span>
+            </button>
+          </div>
+        )}
 
         <div className="space-y-8 flex flex-col items-center justify-center w-full flex-grow">
-          {inputs.foto1Src && (
-            <div className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group">
-              <div className="relative cursor-pointer" onClick={() => foto1InputRef.current?.click()} title="Klik untuk mengganti Foto 1">
-                <img
-                  src={inputs.foto1Src}
-                  alt="Dokumentasi 1"
-                  referrerPolicy="no-referrer"
-                  className="max-w-full max-h-80 object-contain border border-gray-400 p-1 shadow-xs"
-                />
-                <div className="no-print absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/75 text-white text-[10px] px-2 py-1 rounded-lg flex items-center gap-1 font-sans font-semibold">
-                  <Upload className="w-3 h-3 text-blue-300" /> Ganti Foto 1
+          {inputs.foto1Src && (() => {
+            const scale1 = (inputs.foto1Scale || docPhotoScale) / 100;
+            const maxH1 = Math.round(320 * scale1);
+            const widthPct1 = Math.min(100, Math.round(85 * scale1));
+            return (
+              <div className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group">
+                <div
+                  className="relative flex flex-col items-center justify-center w-full"
+                >
+                  <img
+                    src={inputs.foto1Src}
+                    alt="Dokumentasi 1"
+                    referrerPolicy="no-referrer"
+                    onClick={() => foto1InputRef.current?.click()}
+                    title="Klik untuk mengganti Foto 1"
+                    style={{
+                      maxHeight: `${maxH1}px`,
+                      width: `${widthPct1}%`,
+                    }}
+                    className="object-contain border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
+                  />
+                  {!focusActive && (
+                    <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                        Skala: {inputs.foto1Scale || docPhotoScale}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            foto1Scale: Math.max(40, (prev.foto1Scale || docPhotoScale) - 10)
+                          }))
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            foto1Scale: Math.min(160, (prev.foto1Scale || docPhotoScale) + 10)
+                          }))
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => foto1InputRef.current?.click()}
+                        className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Upload className="w-3 h-3" /> Ganti Foto 1
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInputs((prev) => ({ ...prev, foto1Src: '' }))}
+                        className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  )}
                 </div>
+                <p className="text-sm mt-2.5 italic text-gray-800 font-bold cursor-text text-center">
+                  <Editable
+                    html={inputs.foto1Caption || 'Foto 1. Pelaksanaan Kegiatan'}
+                    onChange={(v) => setInputs((prev) => ({ ...prev, foto1Caption: v }))}
+                  />
+                </p>
               </div>
-              <p className="text-sm mt-3 italic text-gray-800 font-bold cursor-text">
-                <Editable
-                  html={inputs.foto1Caption || 'Foto 1. Pelaksanaan Kegiatan'}
-                  onChange={(v) => setInputs((prev) => ({ ...prev, foto1Caption: v }))}
-                />
-              </p>
-            </div>
-          )}
+            );
+          })()}
 
-          {inputs.foto2Src && (
-            <div className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group">
-              <div className="relative cursor-pointer" onClick={() => foto2InputRef.current?.click()} title="Klik untuk mengganti Foto 2">
-                <img
-                  src={inputs.foto2Src}
-                  alt="Dokumentasi 2"
-                  referrerPolicy="no-referrer"
-                  className="max-w-full max-h-80 object-contain border border-gray-400 p-1 shadow-xs"
-                />
-                <div className="no-print absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/75 text-white text-[10px] px-2 py-1 rounded-lg flex items-center gap-1 font-sans font-semibold">
-                  <Upload className="w-3 h-3 text-blue-300" /> Ganti Foto 2
+          {inputs.foto2Src && (() => {
+            const scale2 = (inputs.foto2Scale || docPhotoScale) / 100;
+            const maxH2 = Math.round(320 * scale2);
+            const widthPct2 = Math.min(100, Math.round(85 * scale2));
+            return (
+              <div className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group">
+                <div className="relative flex flex-col items-center justify-center w-full">
+                  <img
+                    src={inputs.foto2Src}
+                    alt="Dokumentasi 2"
+                    referrerPolicy="no-referrer"
+                    onClick={() => foto2InputRef.current?.click()}
+                    title="Klik untuk mengganti Foto 2"
+                    style={{
+                      maxHeight: `${maxH2}px`,
+                      width: `${widthPct2}%`,
+                    }}
+                    className="object-contain border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
+                  />
+                  {!focusActive && (
+                    <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                        Skala: {inputs.foto2Scale || docPhotoScale}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            foto2Scale: Math.max(40, (prev.foto2Scale || docPhotoScale) - 10)
+                          }))
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            foto2Scale: Math.min(160, (prev.foto2Scale || docPhotoScale) + 10)
+                          }))
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => foto2InputRef.current?.click()}
+                        className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Upload className="w-3 h-3" /> Ganti Foto 2
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInputs((prev) => ({ ...prev, foto2Src: '' }))}
+                        className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  )}
                 </div>
+                <p className="text-sm mt-2.5 italic text-gray-800 font-bold cursor-text text-center">
+                  <Editable
+                    html={inputs.foto2Caption || 'Foto 2. Kondisi Lapangan'}
+                    onChange={(v) => setInputs((prev) => ({ ...prev, foto2Caption: v }))}
+                  />
+                </p>
               </div>
-              <p className="text-sm mt-3 italic text-gray-800 font-bold cursor-text">
-                <Editable
-                  html={inputs.foto2Caption || 'Foto 2. Kondisi Lapangan'}
-                  onChange={(v) => setInputs((prev) => ({ ...prev, foto2Caption: v }))}
-                />
-              </p>
+            );
+          })()}
+
+          {/* Foto Dokumentasi Tambahan (Foto 3, 4, dst.) */}
+          {extraDocPhotos.map((item, idx) => {
+            if (!item.src) return null;
+            const photoNum = idx + 3;
+            const itemScalePct = item.scale || docPhotoScale;
+            const scaleFactor = itemScalePct / 100;
+            const maxH = Math.round(320 * scaleFactor);
+            const widthPct = Math.min(100, Math.round(85 * scaleFactor));
+            return (
+              <div
+                key={item.id}
+                className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group"
+              >
+                <div className="relative flex flex-col items-center justify-center w-full">
+                  <img
+                    src={item.src}
+                    alt={`Dokumentasi ${photoNum}`}
+                    referrerPolicy="no-referrer"
+                    style={{
+                      maxHeight: `${maxH}px`,
+                      width: `${widthPct}%`,
+                    }}
+                    className="object-contain border border-gray-400 p-1 shadow-xs bg-white"
+                  />
+                  {!focusActive && (
+                    <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                        Skala: {itemScalePct}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateExtraDocPhoto(item.id, {
+                            scale: Math.max(40, itemScalePct - 10)
+                          })
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateExtraDocPhoto(item.id, {
+                            scale: Math.min(160, itemScalePct + 10)
+                          })
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                      >
+                        +
+                      </button>
+                      <label className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer">
+                        <Upload className="w-3 h-3" />
+                        <span>Ganti Foto {photoNum}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleReplaceExtraDocPhoto(item.id, e)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveExtraDocPhoto(item.id)}
+                        className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm mt-2.5 italic text-gray-800 font-bold cursor-text text-center">
+                  <Editable
+                    html={item.caption || `Foto ${photoNum}. Dokumentasi Kegiatan`}
+                    onChange={(v) => handleUpdateExtraDocPhoto(item.id, { caption: v })}
+                  />
+                </p>
+              </div>
+            );
+          })}
+
+          {hasPhotos && !focusActive && (
+            <div className="no-print pt-2">
+              <button
+                type="button"
+                onClick={() => extraDocInputRef.current?.click()}
+                className="px-4 py-2 rounded-xl border border-dashed border-blue-400 bg-blue-50/60 hover:bg-blue-100/70 text-blue-800 font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Tambah Foto Dokumentasi Lainnya</span>
+              </button>
             </div>
           )}
 
@@ -2431,9 +2947,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </div>
               <p className="font-semibold text-sm text-slate-800 mb-1">Upload Foto Dokumentasi Kegiatan</p>
               <p className="text-xs text-slate-500 mb-4 text-center max-w-md">
-                Foto akan otomatis dikompresi dan ditampilkan pada halaman Lampiran Dokumentasi.
+                Foto akan otomatis dikompresi, dapat diatur skalanya, dan ditampilkan pada halaman Lampiran Dokumentasi.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => foto1InputRef.current?.click()}
@@ -2447,6 +2963,13 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-semibold rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Unggah Foto 2
+                </button>
+                <button
+                  type="button"
+                  onClick={() => extraDocInputRef.current?.click()}
+                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" /> + Tambah Banyak Foto
                 </button>
               </div>
             </div>

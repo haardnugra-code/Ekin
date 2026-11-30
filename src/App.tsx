@@ -29,7 +29,6 @@ import { generateParaphrasedFormalReport } from './utils/paraphraseEngine';
 import { incrementAndFormatNomorSurat, downloadReportJsonFile } from './utils/autoNumberAndJson';
 import { getSelectedProblemSubtitle, buildDefaultLaporanKegiatanRows } from './utils/laporanKegiatanTambahan';
 
-const LoginModal = React.lazy(() => import('./components/LoginModal').then((m) => ({ default: m.LoginModal })));
 const EditArchiveModal = React.lazy(() => import('./components/EditArchiveModal').then((m) => ({ default: m.EditArchiveModal })));
 const PustakaRhkModal = React.lazy(() => import('./components/PustakaRhkModal').then((m) => ({ default: m.PustakaRhkModal })));
 const ReportCalendarModal = React.lazy(() => import('./components/ReportCalendarModal').then((m) => ({ default: m.ReportCalendarModal })));
@@ -219,6 +218,9 @@ export default function App() {
     foto2Src: "",
     foto1Caption: "Foto 1. Pelaksanaan Kegiatan",
     foto2Caption: "Foto 2. Kondisi Lapangan",
+    skalaFotoLaporan: 100,
+    skalaFotoDokumentasi: 100,
+    fotoDokumentasiTambahan: [],
     tampilkanNomorHalaman: true,
     formatNomorHalaman: "- {n} -",
     kopInstansiUtama: "KEMENTERIAN SOSIAL REPUBLIK INDONESIA",
@@ -1161,6 +1163,13 @@ export default function App() {
         foto2Src: item.foto2Src || "",
         foto1Caption: item.foto1Caption || "Foto 1. Pelaksanaan Kegiatan",
         foto2Caption: item.foto2Caption || "Foto 2. Kondisi Lapangan",
+        skalaFotoLaporan: item.skalaFotoLaporan || 100,
+        skalaFotoDokumentasi: item.skalaFotoDokumentasi || 100,
+        foto1Scale: item.foto1Scale,
+        foto2Scale: item.foto2Scale,
+        fotoDokumentasiTambahan: Array.isArray(item.fotoDokumentasiTambahan)
+          ? item.fotoDokumentasiTambahan
+          : [],
         tampilkanNomorHalaman: item.tampilkanNomorHalaman !== undefined ? item.tampilkanNomorHalaman : true,
         formatNomorHalaman: item.formatNomorHalaman || "- {n} -"
       };
@@ -1458,8 +1467,8 @@ export default function App() {
         <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
       )}
 
-      {/* Landing Page Plugin View (Controlled from Settings) */}
-      {isLandingOpen && landingPluginConfig.enabled && (
+      {/* New Landing Page (Controlled from Settings — also replaces the old black login screen when logged out) */}
+      {(!isLoggedIn || (isLandingOpen && landingPluginConfig.enabled)) && (
         <LandingPageView
           config={landingPluginConfig}
           totalTemplates={Object.keys(DAILY_PRESETS).length}
@@ -1479,24 +1488,16 @@ export default function App() {
           }}
           onUpdateConfig={setLandingPluginConfig}
           onShowToast={showToast}
+          exhaustedMessage={exhaustedMessage}
+          onLoginSuccess={() => {
+            setTokenSession(checkActiveTokenSession());
+            setExhaustedMessage(null);
+            setIsLoggedIn(true);
+            setIsLandingOpen(false);
+            sessionStorage.removeItem('peksos_logged_out');
+            sessionStorage.setItem('isLoggedIn', 'true');
+          }}
         />
-      )}
-
-      {/* Login Modal Overlay if logged out or quota exhausted (when landing page is closed) */}
-      {!isLoggedIn && !isLandingOpen && (
-        <Suspense fallback={null}>
-          <LoginModal
-            onLoginSuccess={() => {
-              setTokenSession(checkActiveTokenSession());
-              setExhaustedMessage(null);
-              setIsLoggedIn(true);
-              sessionStorage.removeItem('peksos_logged_out');
-              sessionStorage.setItem('isLoggedIn', 'true');
-            }}
-            showToast={showToast}
-            exhaustedMessage={exhaustedMessage}
-          />
-        </Suspense>
       )}
 
       {/* Floating Exit Focus Mode Button */}

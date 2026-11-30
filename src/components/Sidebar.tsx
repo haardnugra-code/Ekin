@@ -34,7 +34,14 @@ import {
   TableProperties,
   ImagePlus
 } from 'lucide-react';
-import { ReportInputs, ReportOutputs, ArchiveItem, CustomRhkTemplate, LaporanKegiatanTambahanRow } from '../types';
+import {
+  ReportInputs,
+  ReportOutputs,
+  ArchiveItem,
+  CustomRhkTemplate,
+  LaporanKegiatanTambahanRow,
+  FotoDokumentasiItem
+} from '../types';
 import { RHK_DATA, DAILY_PRESETS } from '../data/presets';
 import { DEFAULT_KEMENSOS_LOGO } from '../utils/kemensosLogo';
 import { compressImage } from '../utils/imageCompressor';
@@ -477,7 +484,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       .join(' ');
   };
 
-  const getCaptionSuggestions = (judul: string, photoIndex: 1 | 2): string[] => {
+  const getCaptionSuggestions = (judul: string, photoIndex: number): string[] => {
     const titleFormatted = formatTitleForCaption(judul) || 'Kegiatan Pengasuhan';
     if (photoIndex === 1) {
       return [
@@ -486,10 +493,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
         `Foto 1. Pendampingan & Pembinaan Peserta Didik`
       ];
     }
+    if (photoIndex === 2) {
+      return [
+        `Foto 2. Evaluasi & Pendampingan ${titleFormatted}`,
+        `Foto 2. Respons & Perkembangan Peserta Didik`,
+        `Foto 2. Hasil Pembinaan & Intervensi Lapangan`
+      ];
+    }
     return [
-      `Foto 2. Evaluasi & Pendampingan ${titleFormatted}`,
-      `Foto 2. Respons & Perkembangan Peserta Didik`,
-      `Foto 2. Hasil Pembinaan & Intervensi Lapangan`
+      `Foto ${photoIndex}. Dokumentasi Lanjutan ${titleFormatted}`,
+      `Foto ${photoIndex}. Monitoring & Evaluasi Peserta Didik`,
+      `Foto ${photoIndex}. Tindak Lanjut Pembinaan di Asrama`
     ];
   };
 
@@ -526,10 +540,140 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const currentRhkPresets = getPresetsForRhk(inputs.rhk || '1');
   const kegiatanTambahanRows: LaporanKegiatanTambahanRow[] = inputs.laporanKegiatanTambahanRows || [];
-  const totalExtraPhotosCount = kegiatanTambahanRows.reduce(
-    (sum, r) => sum + (r.fotos?.length || 0),
-    0
-  );
+  const extraDocPhotos: FotoDokumentasiItem[] = inputs.fotoDokumentasiTambahan || [];
+  const totalExtraPhotosCount =
+    kegiatanTambahanRows.reduce((sum, r) => sum + (r.fotos?.length || 0), 0) +
+    extraDocPhotos.filter((p) => Boolean(p.src)).length;
+
+  const handleAddEmptyDocPhotoSlot = () => {
+    setInputs((prev) => {
+      const currentList = prev.fotoDokumentasiTambahan || [];
+      const nextNum = currentList.length + 3;
+      const cleanTitle = formatTitleForCaption(prev.judul || prev.customTitle || 'Kegiatan Pengasuhan');
+      const newSlot: FotoDokumentasiItem = {
+        id: `doc-foto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        src: '',
+        caption: `Foto ${nextNum}. Dokumentasi ${cleanTitle}`,
+        scale: prev.skalaFotoDokumentasi || 100
+      };
+      return {
+        ...prev,
+        fotoDokumentasiTambahan: [...currentList, newSlot]
+      };
+    });
+    if (showToast) showToast('Slot foto dokumentasi baru ditambahkan.', 'success');
+  };
+
+  const handleUploadNewDocPhotos = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploadingState((prev) => ({ ...prev, addDocPhotos: true }));
+    try {
+      const compressedList: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImage(files[i], {
+          maxWidth: 1200,
+          maxHeight: 1200,
+          quality: 0.8
+        });
+        compressedList.push(compressed);
+      }
+      setInputs((prev) => {
+        const cleanTitle = formatTitleForCaption(prev.judul || prev.customTitle || 'Kegiatan Pengasuhan');
+        let nextFoto1 = prev.foto1Src;
+        let nextCaption1 = prev.foto1Caption;
+        let nextFoto2 = prev.foto2Src;
+        let nextCaption2 = prev.foto2Caption;
+        const nextExtra = [...(prev.fotoDokumentasiTambahan || [])];
+
+        for (const src of compressedList) {
+          if (!nextFoto1) {
+            nextFoto1 = src;
+            if (!nextCaption1 || nextCaption1 === 'Foto 1. Pelaksanaan Kegiatan') {
+              nextCaption1 = `Foto 1. Pelaksanaan ${cleanTitle}`;
+            }
+          } else if (!nextFoto2) {
+            nextFoto2 = src;
+            if (!nextCaption2 || nextCaption2 === 'Foto 2. Kondisi Lapangan') {
+              nextCaption2 = `Foto 2. Evaluasi & Pendampingan ${cleanTitle}`;
+            }
+          } else {
+            const emptySlotIdx = nextExtra.findIndex((item) => !item.src);
+            if (emptySlotIdx !== -1) {
+              nextExtra[emptySlotIdx] = { ...nextExtra[emptySlotIdx], src };
+            } else {
+              const nextNum = nextExtra.length + 3;
+              nextExtra.push({
+                id: `doc-foto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${nextNum}`,
+                src,
+                caption: `Foto ${nextNum}. Dokumentasi ${cleanTitle}`,
+                scale: prev.skalaFotoDokumentasi || 100
+              });
+            }
+          }
+        }
+
+        return {
+          ...prev,
+          foto1Src: nextFoto1,
+          foto1Caption: nextCaption1,
+          foto2Src: nextFoto2,
+          foto2Caption: nextCaption2,
+          fotoDokumentasiTambahan: nextExtra
+        };
+      });
+      if (showToast) {
+        showToast(`${compressedList.length} foto dokumentasi berhasil ditambahkan.`, 'success');
+      }
+    } catch {
+      if (showToast) showToast('Gagal memproses foto dokumentasi.', 'error');
+    } finally {
+      setUploadingState((prev) => ({ ...prev, addDocPhotos: false }));
+    }
+  };
+
+  const handleUploadSingleExtraDocPhoto = async (
+    itemId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingState((prev) => ({ ...prev, [itemId]: true }));
+    try {
+      const resultData = await compressImage(file, { maxWidth: 1200, maxHeight: 1200, quality: 0.8 });
+      setInputs((prev) => ({
+        ...prev,
+        fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((item) =>
+          item.id === itemId ? { ...item, src: resultData } : item
+        )
+      }));
+      if (showToast) showToast('Foto dokumentasi berhasil diunggah.', 'success');
+    } catch {
+      if (showToast) showToast('Gagal mengunggah foto dokumentasi.', 'error');
+    } finally {
+      setUploadingState((prev) => ({ ...prev, [itemId]: false }));
+      e.target.value = '';
+    }
+  };
+
+  const handleUpdateExtraDocPhoto = (
+    itemId: string,
+    patch: Partial<FotoDokumentasiItem>
+  ) => {
+    setInputs((prev) => ({
+      ...prev,
+      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((item) =>
+        item.id === itemId ? { ...item, ...patch } : item
+      )
+    }));
+  };
+
+  const handleRemoveExtraDocPhoto = (itemId: string) => {
+    setInputs((prev) => ({
+      ...prev,
+      fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).filter((item) => item.id !== itemId)
+    }));
+    if (showToast) showToast('Foto dokumentasi tambahan dihapus.', 'info');
+  };
 
   const handleToggleLaporanKegiatanTambahan = () => {
     const nextVal = !inputs.aktifFiturLaporanKegiatanTambahan;
@@ -3041,6 +3185,150 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* TAB 3: FOTO DOKUMENTASI */}
           {activeTab === 'foto' && (
             <div className="space-y-4">
+              {/* MENU ATUR SKALA FOTO (LAPORAN & DOKUMENTASI) */}
+              <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <Sliders className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>Menu Atur Skala Foto</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputs((prev) => ({
+                        ...prev,
+                        skalaFotoLaporan: 100,
+                        skalaFotoDokumentasi: 100,
+                        foto1Scale: undefined,
+                        foto2Scale: undefined,
+                        fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((item) => ({
+                          ...item,
+                          scale: undefined
+                        }))
+                      }));
+                      if (showToast) showToast('Skala seluruh foto direset ke 100%.', 'info');
+                    }}
+                    className="text-[10.5px] font-semibold text-blue-700 hover:underline cursor-pointer"
+                  >
+                    Reset 100%
+                  </button>
+                </div>
+
+                {/* 1. Skala Foto di Laporan (Tabel Kegiatan) */}
+                <div className="p-2.5 bg-white rounded-lg border border-blue-100 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-slate-800">
+                      1. Skala Foto di Laporan (Tabel)
+                    </span>
+                    <span className="font-mono font-bold text-blue-700 tabular-nums">
+                      {inputs.skalaFotoLaporan || 100}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={40}
+                    max={160}
+                    step={5}
+                    value={inputs.skalaFotoLaporan || 100}
+                    onChange={(e) =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        skalaFotoLaporan: parseInt(e.target.value, 10) || 100
+                      }))
+                    }
+                    className="w-full accent-blue-600 cursor-pointer"
+                  />
+                  <div className="grid grid-cols-4 gap-1 pt-0.5">
+                    {[
+                      { label: 'Kecil 70%', val: 70 },
+                      { label: 'Normal 100%', val: 100 },
+                      { label: 'Besar 125%', val: 125 },
+                      { label: 'Penuh 150%', val: 150 }
+                    ].map((preset) => (
+                      <button
+                        key={preset.val}
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({ ...prev, skalaFotoLaporan: preset.val }))
+                        }
+                        className={`py-1 px-1.5 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
+                          (inputs.skalaFotoLaporan || 100) === preset.val
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. Skala Foto di Lampiran Dokumentasi */}
+                <div className="p-2.5 bg-white rounded-lg border border-blue-100 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-slate-800">
+                      2. Skala Foto Dokumentasi
+                    </span>
+                    <span className="font-mono font-bold text-blue-700 tabular-nums">
+                      {inputs.skalaFotoDokumentasi || 100}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={40}
+                    max={160}
+                    step={5}
+                    value={inputs.skalaFotoDokumentasi || 100}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10) || 100;
+                      setInputs((prev) => ({
+                        ...prev,
+                        skalaFotoDokumentasi: val,
+                        foto1Scale: val,
+                        foto2Scale: val,
+                        fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((p) => ({
+                          ...p,
+                          scale: val
+                        }))
+                      }));
+                    }}
+                    className="w-full accent-blue-600 cursor-pointer"
+                  />
+                  <div className="grid grid-cols-4 gap-1 pt-0.5">
+                    {[
+                      { label: 'Kecil 70%', val: 70 },
+                      { label: 'Normal 100%', val: 100 },
+                      { label: 'Besar 125%', val: 125 },
+                      { label: 'Penuh 150%', val: 150 }
+                    ].map((preset) => (
+                      <button
+                        key={preset.val}
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            skalaFotoDokumentasi: preset.val,
+                            foto1Scale: preset.val,
+                            foto2Scale: preset.val,
+                            fotoDokumentasiTambahan: (prev.fotoDokumentasiTambahan || []).map((p) => ({
+                              ...p,
+                              scale: preset.val
+                            }))
+                          }))
+                        }
+                        className={`py-1 px-1.5 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
+                          (inputs.skalaFotoDokumentasi || 100) === preset.val
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               {/* Foto 1 */}
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between">
@@ -3067,12 +3355,52 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
 
                 {inputs.foto1Src && (
-                  <img
-                    src={inputs.foto1Src}
-                    alt="Preview Foto 1"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-36 object-cover rounded-lg border border-slate-200 bg-white"
-                  />
+                  <div className="space-y-2">
+                    <img
+                      src={inputs.foto1Src}
+                      alt="Preview Foto 1"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-36 object-cover rounded-lg border border-slate-200 bg-white"
+                    />
+                    <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                      <span className="text-[10.5px] font-semibold text-slate-700">
+                        Skala Foto 1: {inputs.foto1Scale || inputs.skalaFotoDokumentasi || 100}%
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              foto1Scale: Math.max(40, (prev.foto1Scale || prev.skalaFotoDokumentasi || 100) - 10)
+                            }))
+                          }
+                          className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInputs((prev) => ({ ...prev, foto1Scale: 100 }))}
+                          className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[10px] cursor-pointer"
+                        >
+                          100%
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              foto1Scale: Math.min(160, (prev.foto1Scale || prev.skalaFotoDokumentasi || 100) + 10)
+                            }))
+                          }
+                          className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 )}
 
                 <div>
@@ -3129,12 +3457,52 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
 
                 {inputs.foto2Src && (
-                  <img
-                    src={inputs.foto2Src}
-                    alt="Preview Foto 2"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-36 object-cover rounded-lg border border-slate-200 bg-white"
-                  />
+                  <div className="space-y-2">
+                    <img
+                      src={inputs.foto2Src}
+                      alt="Preview Foto 2"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-36 object-cover rounded-lg border border-slate-200 bg-white"
+                    />
+                    <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                      <span className="text-[10.5px] font-semibold text-slate-700">
+                        Skala Foto 2: {inputs.foto2Scale || inputs.skalaFotoDokumentasi || 100}%
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              foto2Scale: Math.max(40, (prev.foto2Scale || prev.skalaFotoDokumentasi || 100) - 10)
+                            }))
+                          }
+                          className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInputs((prev) => ({ ...prev, foto2Scale: 100 }))}
+                          className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[10px] cursor-pointer"
+                        >
+                          100%
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              foto2Scale: Math.min(160, (prev.foto2Scale || prev.skalaFotoDokumentasi || 100) + 10)
+                            }))
+                          }
+                          className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 )}
 
                 <div>
@@ -3162,6 +3530,161 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {sugg}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              {/* Daftar Foto Dokumentasi Tambahan (Foto 3, 4, dst.) */}
+              {extraDocPhotos.map((item, idx) => {
+                const photoNum = idx + 3;
+                const currentScale = item.scale || inputs.skalaFotoDokumentasi || 100;
+                return (
+                  <div
+                    key={item.id}
+                    className="p-3 bg-slate-50 rounded-lg border border-blue-200 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                        <span>Foto Dokumentasi {photoNum}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveExtraDocPhoto(item.id)}
+                        className="text-[11px] font-semibold text-red-600 hover:underline flex items-center gap-0.5 cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Hapus Slot</span>
+                      </button>
+                    </div>
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleUploadSingleExtraDocPhoto(item.id, e)}
+                      className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-white file:text-slate-800 file:font-semibold cursor-pointer"
+                    />
+
+                    {item.src && (
+                      <div className="space-y-2">
+                        <img
+                          src={item.src}
+                          alt={`Preview Foto ${photoNum}`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-36 object-cover rounded-lg border border-slate-200 bg-white"
+                        />
+                        <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                          <span className="text-[10.5px] font-semibold text-slate-700">
+                            Skala Foto {photoNum}: {currentScale}%
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateExtraDocPhoto(item.id, {
+                                  scale: Math.max(40, currentScale - 10)
+                                })
+                              }
+                              className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateExtraDocPhoto(item.id, { scale: 100 })}
+                              className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[10px] cursor-pointer"
+                            >
+                              100%
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateExtraDocPhoto(item.id, {
+                                  scale: Math.min(160, currentScale + 10)
+                                })
+                              }
+                              className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                        Caption Foto {photoNum}
+                      </label>
+                      <input
+                        type="text"
+                        value={item.caption || ''}
+                        onChange={(e) =>
+                          handleUpdateExtraDocPhoto(item.id, { caption: e.target.value })
+                        }
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                        placeholder={`Foto ${photoNum}. Dokumentasi Kegiatan`}
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-semibold text-slate-500">
+                        Saran Caption Cepat:
+                      </span>
+                      {getCaptionSuggestions(
+                        inputs.judul || inputs.customTitle || '',
+                        photoNum
+                      ).map((sugg, sIdx) => (
+                        <button
+                          key={sIdx}
+                          type="button"
+                          onClick={() =>
+                            handleUpdateExtraDocPhoto(item.id, { caption: sugg })
+                          }
+                          className="w-full text-left text-[11px] px-2.5 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 truncate cursor-pointer"
+                        >
+                          {sugg}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* OPSI TAMBAH FOTO DOKUMENTASI */}
+              <div className="p-3 bg-blue-50/50 rounded-xl border border-dashed border-blue-300 space-y-2">
+                <span className="block text-xs font-bold text-slate-800">
+                  Opsi Tambah Foto Dokumentasi
+                </span>
+                <p className="text-[10.5px] text-slate-600 leading-snug">
+                  Tambahkan foto dokumentasi ke-3, ke-4, dan seterusnya untuk halaman Lampiran Dokumentasi Kegiatan.
+                </p>
+                <div className="grid grid-cols-1 gap-1.5">
+                  <label className="w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                    <ImagePlus className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {uploadingState.addDocPhotos
+                        ? 'Memproses Foto...'
+                        : '+ Upload Tambah Foto Dokumentasi'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => {
+                        handleUploadNewDocPhotos(e.target.files);
+                        e.target.value = '';
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAddEmptyDocPhotoSlot}
+                    className="w-full py-1.5 px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>Tambah Slot Foto Dokumentasi Baru</span>
+                  </button>
                 </div>
               </div>
 

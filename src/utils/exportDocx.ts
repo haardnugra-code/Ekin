@@ -1474,6 +1474,10 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
     ];
 
+    const reportPhotoScaleFactor = Math.max(0.4, Math.min(1.6, (inputs.skalaFotoLaporan || 100) / 100));
+    const reportPhotoW = Math.round(175 * reportPhotoScaleFactor);
+    const reportPhotoH = Math.round(120 * reportPhotoScaleFactor);
+
     for (let rIdx = 0; rIdx < extraRows.length; rIdx++) {
       const row = extraRows[rIdx];
       const fotoParagraphs: Paragraph[] = [];
@@ -1490,7 +1494,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
               children: [
                 new ImageRun({
                   data: buf,
-                  transformation: { width: 175, height: 120 },
+                  transformation: { width: reportPhotoW, height: reportPhotoH },
                   type: getImageType(src),
                 }),
               ],
@@ -1587,7 +1591,30 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     );
   }
 
-  if (foto1Buffer || foto2Buffer) {
+  const extraDocItems = Array.isArray(inputs.fotoDokumentasiTambahan)
+    ? inputs.fotoDokumentasiTambahan.filter((item) => Boolean(item.src))
+    : [];
+  const extraDocBuffers: {
+    buf: ArrayBuffer;
+    src: string;
+    caption: string;
+    scale: number;
+  }[] = [];
+
+  for (let i = 0; i < extraDocItems.length; i++) {
+    const item = extraDocItems[i];
+    const buf = await getImageBuffer(item.src);
+    if (buf) {
+      extraDocBuffers.push({
+        buf,
+        src: item.src,
+        caption: item.caption || `Foto ${i + 3}. Dokumentasi Kegiatan`,
+        scale: item.scale || inputs.skalaFotoDokumentasi || 100,
+      });
+    }
+  }
+
+  if (foto1Buffer || foto2Buffer || extraDocBuffers.length > 0) {
     docElements.push(
       new Paragraph({
         children: [new PageBreak()],
@@ -1602,8 +1629,17 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     );
 
     const photoRows: TableRow[] = [];
+    const baseDocScale = inputs.skalaFotoDokumentasi || 100;
 
-    if (foto1Buffer) {
+    const pushDocPhotoRow = (
+      buf: ArrayBuffer,
+      src: string,
+      captionText: string,
+      scalePct: number
+    ) => {
+      const factor = Math.max(0.4, Math.min(1.6, scalePct / 100));
+      const w = Math.round(340 * factor);
+      const h = Math.round(220 * factor);
       photoRows.push(
         new TableRow({
           children: [
@@ -1621,9 +1657,9 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
                   spacing: { before: 120, after: 80 },
                   children: [
                     new ImageRun({
-                      data: foto1Buffer,
-                      transformation: { width: 340, height: 220 },
-                      type: getImageType(inputs.foto1Src),
+                      data: buf,
+                      transformation: { width: w, height: h },
+                      type: getImageType(src),
                     }),
                   ],
                 }),
@@ -1632,7 +1668,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
                   spacing: { after: 120 },
                   children: [
                     new TextRun({
-                      text: inputs.foto1Caption || 'Foto 1. Pelaksanaan Kegiatan',
+                      text: captionText,
                       italics: true,
                       size: 22,
                     }),
@@ -1642,49 +1678,29 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
             }),
           ],
         })
+      );
+    };
+
+    if (foto1Buffer) {
+      pushDocPhotoRow(
+        foto1Buffer,
+        inputs.foto1Src,
+        inputs.foto1Caption || 'Foto 1. Pelaksanaan Kegiatan',
+        inputs.foto1Scale || baseDocScale
       );
     }
 
     if (foto2Buffer) {
-      photoRows.push(
-        new TableRow({
-          children: [
-            new TableCell({
-              width: { size: 100, type: WidthType.PERCENTAGE },
-              borders: {
-                top: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-                bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-                left: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-                right: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-              },
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  spacing: { before: 120, after: 80 },
-                  children: [
-                    new ImageRun({
-                      data: foto2Buffer,
-                      transformation: { width: 340, height: 220 },
-                      type: getImageType(inputs.foto2Src),
-                    }),
-                  ],
-                }),
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  spacing: { after: 120 },
-                  children: [
-                    new TextRun({
-                      text: inputs.foto2Caption || 'Foto 2. Kondisi Lapangan',
-                      italics: true,
-                      size: 22,
-                    }),
-                  ],
-                }),
-              ],
-            }),
-          ],
-        })
+      pushDocPhotoRow(
+        foto2Buffer,
+        inputs.foto2Src,
+        inputs.foto2Caption || 'Foto 2. Kondisi Lapangan',
+        inputs.foto2Scale || baseDocScale
       );
+    }
+
+    for (const extraItem of extraDocBuffers) {
+      pushDocPhotoRow(extraItem.buf, extraItem.src, extraItem.caption, extraItem.scale);
     }
 
     docElements.push(

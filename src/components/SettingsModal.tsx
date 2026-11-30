@@ -384,9 +384,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }
                         className="w-full text-[11px] p-2 border border-gray-200 rounded-xl bg-white font-medium text-gray-900 cursor-pointer"
                       >
-                        <option value="soft_modern">Soft Modern (Gaya Dashboard Minimalis)</option>
+                        <option value="soft_modern">Soft Modern (Biru Kobalt & Krem Hangat)</option>
                         <option value="institutional_clean">Institusional Putih Bersih</option>
-                        <option value="editorial_dark">Editorial Dark Kontras Tinggi</option>
                       </select>
                     </div>
                     <div>

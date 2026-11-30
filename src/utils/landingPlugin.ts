@@ -1,6 +1,6 @@
 import { WALI_CONFIRMATION_KEY } from './tokenManager';
 
-export type LandingThemeStyle = 'soft_modern' | 'institutional_clean' | 'editorial_dark';
+export type LandingThemeStyle = 'soft_modern' | 'institutional_clean';
 
 export interface LandingPagePluginConfig {
   enabled: boolean;
@@ -27,7 +27,7 @@ const LANDING_PLUGIN_STORAGE_KEY = 'peksos_landing_plugin_config_v2';
 
 export const DEFAULT_LANDING_PLUGIN_CONFIG: LandingPagePluginConfig = {
   enabled: true,
-  showOnStartup: false,
+  showOnStartup: true,
   themeStyle: 'soft_modern',
   brandName: 'e-Kinerja Wali Asuh',
   heroKicker: 'Pusat Pendidikan, Pelatihan, dan Pengembangan Profesi · Permensos RI No. 8/2022',
@@ -52,9 +52,12 @@ export function loadLandingPluginConfig(): LandingPagePluginConfig {
     const raw = localStorage.getItem(LANDING_PLUGIN_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_LANDING_PLUGIN_CONFIG };
     const parsed = JSON.parse(raw);
+    const cleanTheme: LandingThemeStyle =
+      parsed.themeStyle === 'institutional_clean' ? 'institutional_clean' : 'soft_modern';
     return {
       ...DEFAULT_LANDING_PLUGIN_CONFIG,
       ...parsed,
+      themeStyle: cleanTheme,
     };
   } catch {
     return { ...DEFAULT_LANDING_PLUGIN_CONFIG };

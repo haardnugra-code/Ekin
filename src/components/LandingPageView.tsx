@@ -13,10 +13,12 @@ import {
   Mail,
   CheckCircle2,
   Loader2,
+  Key,
 } from 'lucide-react';
 import { LandingPagePluginConfig } from '../utils/landingPlugin';
 import { WALI_CONFIRMATION_WA } from '../utils/tokenManager';
 import { compressImage } from '../utils/imageCompressor';
+import { LoginModal } from './LoginModal';
 import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
 
 interface LandingPageViewProps {
@@ -29,6 +31,8 @@ interface LandingPageViewProps {
   onOpenSettingsPlugin?: () => void;
   onUpdateConfig?: React.Dispatch<React.SetStateAction<LandingPagePluginConfig>>;
   onShowToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
+  onLoginSuccess?: () => void;
+  exhaustedMessage?: string | null;
 }
 
 const FourPointStar: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -52,32 +56,29 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
   onOpenSettingsPlugin,
   onUpdateConfig,
   onShowToast,
+  onLoginSuccess,
+  exhaustedMessage,
 }) => {
   const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
+  const [showTokenPanelWhileLoggedIn, setShowTokenPanelWhileLoggedIn] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const isDark = config.themeStyle === 'editorial_dark';
   const isInstitutional = config.themeStyle === 'institutional_clean';
 
-  const pageBg = isDark
-    ? 'bg-[#0E1117] text-[#F3F4F6]'
-    : isInstitutional
+  const pageBg = isInstitutional
     ? 'bg-white text-[#1E2025]'
     : 'bg-[#FCFBF9] text-[#1E2025]';
 
-  const navBg = isDark
-    ? 'bg-[#161B22]/95 border-[#252B36]'
-    : isInstitutional
+  const navBg = isInstitutional
     ? 'bg-[#EEF2FA]/95 border-[#DCE3F5]'
     : 'bg-[#DCE3F5]/95 border-[#CBD5EE]';
 
-  const surfaceCard = isDark
-    ? 'bg-[#161B22] border-[#2B313B]'
-    : 'bg-white border-[#E2E8F5] shadow-[0_6px_24px_rgba(45,69,135,0.06)]';
+  const surfaceCard =
+    'bg-white border-[#E2E8F5] shadow-[0_6px_24px_rgba(45,69,135,0.06)]';
 
-  const mutedText = isDark ? 'text-[#9CA3AF]' : 'text-[#5C6475]';
+  const mutedText = 'text-[#5C6475]';
   const cobaltAccent = '#3B58A6';
 
   const cleanWaPhone = (config.waliContactPhone || '081352264191').replace(/[^0-9]/g, '');
@@ -107,7 +108,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
       headline: 'Dokumentasi Kegiatan &',
       accent: 'Foto Tak Terbatas',
       subheadline:
-        'Tambahkan tabel Laporan Kegiatan per RHK dengan foto unlimited, tanda tangan QR digital, serta ekspor langsung ke Word (.docx) dan cetak PDF.',
+        'Tambahkan tabel Laporan Kegiatan per RHK dengan foto unlimited, pengaturan skala foto, tanda tangan QR digital, serta ekspor langsung ke Word (.docx) dan PDF.',
     },
   ];
 
@@ -162,6 +163,22 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
     }
   };
 
+  const handlePrimaryAction = () => {
+    if (isLoggedIn) {
+      onEnterDashboard();
+    } else {
+      scrollToSection('landing-login');
+    }
+  };
+
+  const handleSecondaryAction = () => {
+    if (isLoggedIn) {
+      onEnterEditor();
+    } else {
+      scrollToSection('landing-login');
+    }
+  };
+
   return (
     <div
       className={`fixed inset-0 z-[90] overflow-y-auto flex flex-col justify-between no-print ${pageBg}`}
@@ -179,9 +196,9 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             }}
             className="text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0 flex items-center gap-1"
           >
-            <span className={isDark ? 'text-white' : 'text-[#1E2025]'}>{brandFirstWord}</span>
+            <span className="text-[#1E2025]">{brandFirstWord}</span>
             {brandRestWords && (
-              <span style={{ color: isDark ? '#7AA2FF' : cobaltAccent }}>{brandRestWords}</span>
+              <span style={{ color: cobaltAccent }}>{brandRestWords}</span>
             )}
           </a>
 
@@ -191,7 +208,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               type="button"
               onClick={() => scrollToSection('landing-beranda')}
               className="whitespace-nowrap shrink-0 cursor-pointer font-semibold transition-colors"
-              style={{ color: isDark ? '#7AA2FF' : cobaltAccent }}
+              style={{ color: cobaltAccent }}
             >
               Beranda
             </button>
@@ -204,17 +221,17 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('landing-wali')}
+              onClick={() => scrollToSection('landing-login')}
               className={`whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:underline ${mutedText}`}
             >
-              Wali Asuh
+              Aktivasi & Token
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('landing-kontak')}
               className={`whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:underline ${mutedText}`}
             >
-              Kontak
+              Kontak Wali
             </button>
           </nav>
 
@@ -224,28 +241,28 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenSettingsPlugin}
-                className={`text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${mutedText} hover:text-current`}
+                className={`text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${mutedText} hover:text-[#1E2025]`}
               >
                 <Sliders className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Atur Plugin</span>
+                <span className="hidden sm:inline">Atur Landing Page</span>
               </button>
             ) : (
               <button
                 type="button"
-                onClick={onEnterEditor}
-                className={`text-xs sm:text-[13px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${mutedText} hover:text-current`}
+                onClick={() => scrollToSection('landing-login')}
+                className={`text-xs sm:text-[13px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${mutedText} hover:text-[#1E2025]`}
               >
-                Masuk
+                Masuk Token
               </button>
             )}
 
             <button
               type="button"
-              onClick={onEnterDashboard}
+              onClick={handlePrimaryAction}
               className="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-[13px] font-semibold text-white transition-transform active:scale-95 cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
               style={{ backgroundColor: cobaltAccent }}
             >
-              {config.ctaPrimaryText}
+              {isLoggedIn ? config.ctaPrimaryText : 'Aktivasi / Masuk'}
             </button>
           </div>
         </div>
@@ -275,14 +292,14 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 style={{ textWrap: 'balance' }}
                 className="text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.14]"
               >
-                <span className={isDark ? 'text-white' : 'text-[#1E2025]'}>
+                <span className="text-[#1E2025]">
                   {activeSlide.headline}{' '}
                 </span>
                 <span
                   className="inline-block font-extrabold"
                   style={{
                     color: 'transparent',
-                    WebkitTextStroke: isDark ? '1.6px #82A6FF' : `1.6px ${cobaltAccent}`,
+                    WebkitTextStroke: `1.6px ${cobaltAccent}`,
                   }}
                 >
                   {activeSlide.accent}
@@ -299,7 +316,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={onEnterDashboard}
+                  onClick={handlePrimaryAction}
                   className="px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-2 transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap shadow-sm"
                   style={{ backgroundColor: cobaltAccent }}
                 >
@@ -309,12 +326,8 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={onEnterEditor}
-                  className={`px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                    isDark
-                      ? 'bg-transparent border-[#343C4B] hover:bg-[#1E2430] text-white'
-                      : 'bg-white border-[#B9C2D3] hover:bg-[#F3F6FC] text-[#2F3747]'
-                  }`}
+                  onClick={handleSecondaryAction}
+                  className="px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold border bg-white border-[#B9C2D3] hover:bg-[#F3F6FC] text-[#2F3747] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {config.ctaSecondaryText}
                 </button>
@@ -344,8 +357,8 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => scrollToSection('landing-wali')}
-                    title="Standar Kemensos"
+                    onClick={() => scrollToSection('landing-login')}
+                    title="Aktivasi & Login Token"
                     className="w-7 h-7 rounded-full flex items-center justify-center text-white transition-transform hover:scale-105 cursor-pointer"
                     style={{ backgroundColor: cobaltAccent }}
                   >
@@ -368,7 +381,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold hover:underline"
-                  style={{ color: isDark ? '#7AA2FF' : cobaltAccent }}
+                  style={{ color: cobaltAccent }}
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Hubungi Wali : {config.waliContactPhone || '081352264191'}</span>
@@ -382,7 +395,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 {/* Outer Offset Cobalt Outline Arch */}
                 <div
                   className="absolute inset-0 -top-1 left-2 right-4 bottom-3 rounded-tl-[160px] sm:rounded-tl-[200px] rounded-tr-[24px] rounded-bl-[24px] rounded-br-[96px] pointer-events-none"
-                  style={{ border: `1.5px solid ${isDark ? '#587BE0' : cobaltAccent}` }}
+                  style={{ border: `1.5px solid ${cobaltAccent}` }}
                 />
 
                 {/* Filled Cobalt Arch Container Hosting the Photo */}
@@ -487,11 +500,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     isActive ? 'w-6' : 'w-2.5'
                   }`}
                   style={{
-                    backgroundColor: isActive
-                      ? cobaltAccent
-                      : isDark
-                      ? '#384152'
-                      : '#222630',
+                    backgroundColor: isActive ? cobaltAccent : '#222630',
                   }}
                 />
               );
@@ -499,10 +508,30 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
           </div>
         </section>
 
+        {/* SECTION: AKTIVASI, KONFIRMASI PEMBAYARAN MANUAL & LOGIN TOKEN */}
+        {(!isLoggedIn || showTokenPanelWhileLoggedIn) && onLoginSuccess && (
+          <section
+            id="landing-login"
+            className="border-t border-[#E6ECF8] bg-[#F4F7FC] py-10 sm:py-12"
+          >
+            <div className="max-w-[1160px] mx-auto px-4 sm:px-8">
+              <LoginModal
+                onLoginSuccess={onLoginSuccess}
+                showToast={(msg, type) => {
+                  if (onShowToast) onShowToast(msg, type);
+                }}
+                exhaustedMessage={exhaustedMessage}
+                waliContactPhone={config.waliContactPhone || '081352264191'}
+                priceLabel={config.priceLabel || 'Rp 25.000 / 25 Generate'}
+              />
+            </div>
+          </section>
+        )}
+
         {/* SECTION: PROGRAM RHK & KEUNGGULAN NASKAH DINAS */}
         <section
           id="landing-program"
-          className={`border-t ${isDark ? 'border-[#202632] bg-[#12161E]' : 'border-[#E6ECF8] bg-white'}`}
+          className="border-t border-[#E6ECF8] bg-white"
         >
           <div className="max-w-[1160px] mx-auto px-4 sm:px-8 py-12 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -577,9 +606,9 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 <div className="text-xs font-bold" style={{ color: cobaltAccent }}>
                   03. Tabel Kegiatan & Foto Unlimited
                 </div>
-                <h3 className="text-sm font-bold">Dokumentasi RHK Fleksibel</h3>
+                <h3 className="text-sm font-bold">Skala Foto & Dokumentasi Fleksibel</h3>
                 <p className={`text-xs leading-relaxed ${mutedText}`}>
-                  Aktifkan sakelar Tabel Laporan Kegiatan untuk melampirkan foto kegiatan tak terbatas dan tanda tangan akhir.
+                  Atur skala foto laporan dan lampiran dokumentasi dengan bebas, tambah foto dokumentasi unlimited, serta tanda tangan akhir.
                 </p>
               </div>
             </div>
@@ -622,13 +651,26 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                   <MessageCircle className="w-4 h-4" />
                   <span>Konfirmasi ({config.waliContactPhone || '081352264191'})</span>
                 </a>
+                {isLoggedIn && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowTokenPanelWhileLoggedIn((prev) => !prev);
+                      setTimeout(() => scrollToSection('landing-login'), 80);
+                    }}
+                    className="px-4 py-3 rounded-full border border-[#CBD5EE] bg-[#F8FAFF] hover:bg-[#EEF2FA] text-[#284083] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Key className="w-4 h-4" />
+                    <span>{showTokenPanelWhileLoggedIn ? 'Tutup Panel Token' : 'Kelola Token'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={onEnterDashboard}
+                  onClick={handlePrimaryAction}
                   className="px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   style={{ backgroundColor: cobaltAccent }}
                 >
-                  <span>Masuk Aplikasi</span>
+                  <span>{isLoggedIn ? 'Masuk Dashboard' : 'Aktivasi & Masuk'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -638,7 +680,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
       </main>
 
       {/* Quiet Minimal Footer */}
-      <footer className={`border-t py-5 ${isDark ? 'border-[#222730]' : 'border-[#E5EAF5] bg-white'}`}>
+      <footer className="border-t py-5 border-[#E5EAF5] bg-white">
         <div
           className={`max-w-[1160px] mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-3 text-xs ${mutedText}`}
         >

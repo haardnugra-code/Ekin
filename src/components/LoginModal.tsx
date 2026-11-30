@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Plus,
   Trash2,
-  FileText,
   Eye,
   EyeOff,
   AlertTriangle,
@@ -44,15 +43,16 @@ interface LoginModalProps {
   onLoginSuccess: () => void;
   showToast: (msg: string, type: 'success' | 'error' | 'info') => void;
   exhaustedMessage?: string | null;
+  waliContactPhone?: string;
+  priceLabel?: string;
 }
-
-const HERO_IMAGE_URL = '/src/assets/images/hero_laporan_ekinerja_1794262673132.jpg';
-const DOC_PREVIEW_IMAGE_URL = '/src/assets/images/preview_dokumen_resmi_1794262673907.jpg';
 
 export const LoginModal: React.FC<LoginModalProps> = ({
   onLoginSuccess,
   showToast,
   exhaustedMessage,
+  waliContactPhone = WALI_CONFIRMATION_KEY,
+  priceLabel = 'Rp 25.000 / 25 Generate',
 }) => {
   const [allTokens, setAllTokens] = useState<AccessToken[]>(() => getStoredTokens());
   const hasAnyPaidActiveToken = allTokens.some(
@@ -86,10 +86,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [newAdminTokenLabel, setNewAdminTokenLabel] = useState('');
   const [newAdminTokenQuota, setNewAdminTokenQuota] = useState(25);
-
-  // Image error fallbacks (Zero-Broken-Image Policy)
-  const [heroImgError, setHeroImgError] = useState(false);
-  const [docImgError, setDocImgError] = useState(false);
 
   const refreshTokensList = () => {
     setAllTokens(getStoredTokens());
@@ -281,886 +277,746 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const paidTokens = allTokens.filter((t) => t.isPaid);
   const totalRevenue = paidTokens.reduce((acc, t) => acc + (t.pricePaid || PACKAGE_PRICE_IDR), 0);
 
+  const cleanWaPhone = (waliContactPhone || WALI_CONFIRMATION_KEY).replace(/[^0-9]/g, '');
+  const waNumber = cleanWaPhone.startsWith('0')
+    ? '62' + cleanWaPhone.slice(1)
+    : cleanWaPhone || WALI_CONFIRMATION_WA;
+
   return (
-    <div className="fixed inset-0 z-[100] bg-slate-950 text-slate-100 overflow-y-auto no-print">
-      <div className="min-h-screen w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        {/* LEFT COLUMN (7 Cols): Iklan Jasa Laporan e-Kinerja & Kajian Intervensi */}
-        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-slate-950">
-          <div className="space-y-6">
-            {/* Top Unboxed Kicker Metadata */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              <span className="font-semibold text-amber-400">Jasa & Generator Laporan Resmi</span>
-              <span aria-hidden="true">·</span>
-              <span>Standar Permensos RI No. 8 Tahun 2022</span>
-              <span aria-hidden="true">·</span>
-              <span>300 Skenario Kasus RHK 1–6</span>
-            </div>
-
-            {/* Expressive Hook Headline in Fraunces Display Serif */}
-            <div className="space-y-3 max-w-2xl">
-              <h1
-                style={{ fontFamily: "'Fraunces', Georgia, serif", textWrap: 'balance' }}
-                className="text-2xl sm:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-[1.15]"
-              >
-                Selesaikan Laporan e-Kinerja & Kajian Ilmiah Pekerjaan Sosial dalam 30 Detik — Bukan 3 Hari.
-              </h1>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-[65ch]">
-                Solusi praktis bagi Wali Asuh dan Pekerja Sosial. Cukup ketik masalah siswa di asrama—seperti tidak mau makan, mogok sekolah, baju hilang, atau menolak upacara—sistem otomatis menentukan RHK, menyusun intervensi ilmiah, menaikkan nomor surat, dan menyiapkan dokumen siap cetak.
-              </p>
-            </div>
-
-            {/* Reference Visual Showcase Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1 items-stretch">
-              {/* Primary 16:9 Editorial Reference Image */}
-              <div className="sm:col-span-7 relative rounded-xl overflow-hidden border border-slate-800 bg-slate-900 min-h-[210px] flex flex-col justify-end">
-                {!heroImgError ? (
-                  <img
-                    src={HERO_IMAGE_URL}
-                    alt="Referensi meja kerja profesional dengan dokumen Laporan e-Kinerja resmi"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgError(true)}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 flex items-center justify-center">
-                    <FileText className="w-12 h-12 text-slate-700" />
-                  </div>
-                )}
-                <div className="relative z-10 p-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
-                  <p className="text-xs font-semibold text-white">
-                    Format Naskah Dinas & Kajian Tindakan Kelas/Asrama
-                  </p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
-                    Otomatisasi Bab A–G · Tabel Kegiatan · Dokumentasi & QR Tanda Tangan
-                  </p>
-                </div>
+    <div className="w-full max-w-2xl mx-auto">
+      <div className="bg-white border border-[#DCE3F5] rounded-3xl p-5 sm:p-7 shadow-[0_8px_30px_rgba(45,69,135,0.08)] space-y-5 text-[#1E2025]">
+        {/* Alert Banner if Quota Exhausted */}
+        {exhaustedMessage && (
+          <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-amber-900">
+                Kuota 25 Generate Habis — Silakan Top-Up & Konfirmasi Pembayaran
               </div>
-
-              {/* Secondary 4:3 Document Reference Image */}
-              <div className="sm:col-span-5 relative rounded-xl overflow-hidden border border-slate-800 bg-slate-900 min-h-[210px] flex flex-col justify-end">
-                {!docImgError ? (
-                  <img
-                    src={DOC_PREVIEW_IMAGE_URL}
-                    alt="Preview cetakan halaman laporan penelitian dan evaluasi kinerja"
-                    referrerPolicy="no-referrer"
-                    onError={() => setDocImgError(true)}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center">
-                    <FileText className="w-10 h-10 text-slate-700" />
-                  </div>
-                )}
-                <div className="relative z-10 p-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
-                  <p className="text-xs font-semibold text-amber-300 tabular-nums">
-                    Rp 1.000 / Laporan Lengkap
-                  </p>
-                  <p className="text-[11px] text-slate-200 mt-0.5">
-                    Cover Penelitian Hal. 1 · Daftar Isi Rata Kanan-Kiri Hal. 2 · Ekspor Word (.docx)
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Editorial Numbered Service Capabilities */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-800/80">
-              <div className="space-y-1">
-                <h3 className="text-xs font-semibold text-white">
-                  01. 300 Kasus Asrama Siap Pakai
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  50 variabel kasus untuk setiap RHK (RHK 1 s.d. RHK 6) lengkap dengan teori dan tahapan intervensi Pekerjaan Sosial.
-                </p>
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-xs font-semibold text-white">
-                  02. Tata Naskah Permensos 8/2022
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Margin resmi (Kiri 3cm, Atas 2cm, Kanan 2cm, Bawah 2.5cm), nomor surat otomatis naik, dan arsip JSON tersimpan otomatis.
-                </p>
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-xs font-semibold text-white">
-                  03. Wajib Konfirmasi Pembayaran
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Sistem terkunci otomatis. Bayar <span className="text-amber-300 font-semibold tabular-nums">Rp 25.000</span> dan konfirmasi pembayaran untuk membuka <span className="text-white font-semibold tabular-nums">25x Generate Laporan</span>.
-                </p>
-              </div>
+              <p className="text-xs text-amber-800 leading-relaxed">{exhaustedMessage}</p>
             </div>
           </div>
+        )}
 
-          {/* Left Column Footer Proof & Pricing Summary */}
-          <div className="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+        {/* Header & Discreet Admin Button */}
+        <div className="flex items-start justify-between gap-2">
+          <div>
             <div className="flex items-center gap-2">
-              <span className="text-slate-200 font-medium">Layanan Dokumen e-Kinerja Wali Asuh & Peksos</span>
-              <span aria-hidden="true">·</span>
-              <span>Siap Cetak PDF & Microsoft Word (.docx)</span>
+              <span className="inline-block w-2 h-2 rounded-full bg-[#3B58A6]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#3B58A6]">
+                {priceLabel} · Key Wali {waliContactPhone}
+              </span>
             </div>
-            <div className="font-mono text-xs text-amber-400 font-semibold tabular-nums">
-              Paket Resmi: Rp 25.000 / 25 Generate
-            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#1E2025] tracking-tight mt-0.5">
+              Aktivasi & Login Token Laporan
+            </h2>
+            <p className="text-xs text-[#5C6475] mt-1">
+              Token generate diterbitkan <strong className="text-[#1E2025]">setelah konfirmasi pembayaran manual</strong> ke Key Wali ({waliContactPhone}).
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowHiddenAdmin((prev) => !prev)}
+            title="Panel Lisensi"
+            className="text-[11px] text-[#64748B] hover:text-[#1E2025] px-2.5 py-1 rounded-lg border border-[#E2E8F5] hover:border-[#CBD5EE] bg-[#F8FAFF] transition-colors cursor-pointer shrink-0"
+          >
+            {showHiddenAdmin ? 'Tutup Panel' : 'Admin'}
+          </button>
         </div>
 
-        {/* RIGHT COLUMN (5 Cols): Mandatory Payment Confirmation & Token Login Panel */}
-        <div className="lg:col-span-5 p-6 sm:p-10 lg:p-12 bg-slate-900/70 flex flex-col justify-between">
-          <div className="max-w-md w-full mx-auto space-y-5">
-            {/* Panel Header */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-amber-400">
-                  Akses Terkunci Sebelum Konfirmasi Bayar
-                </span>
-                <span className="text-xs font-mono text-slate-300 tabular-nums">
-                  Rp 25.000 = 25 Laporan
-                </span>
-              </div>
-              <h2
-                style={{ fontFamily: "'Fraunces', Georgia, serif" }}
-                className="text-2xl font-bold text-white tracking-tight"
+        {/* Navigation Tabs: 1. Bayar & Konfirmasi | 2. Masuk Pakai Token */}
+        <div className="grid grid-cols-2 gap-1.5 bg-[#EEF2FA] p-1.5 rounded-xl border border-[#DCE3F5]">
+          <button
+            type="button"
+            onClick={() => setActiveTab('buy_token')}
+            className={`py-2.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              activeTab === 'buy_token'
+                ? 'bg-[#3B58A6] text-white shadow-xs'
+                : 'text-[#4B5568] hover:text-[#1E2025]'
+            }`}
+          >
+            <CreditCard className="w-3.5 h-3.5" />
+            <span>1. Bayar & Konfirmasi</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('use_token')}
+            className={`py-2.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              activeTab === 'use_token'
+                ? 'bg-[#3B58A6] text-white shadow-xs'
+                : 'text-[#4B5568] hover:text-[#1E2025]'
+            }`}
+          >
+            <Key className="w-3.5 h-3.5" />
+            <span>2. Masuk Pakai Token</span>
+          </button>
+        </div>
+
+        {/* TAB 1: MEKANISME PEMBAYARAN MANUAL & PENERBITAN TOKEN SETELAH KONFIRMASI */}
+        {activeTab === 'buy_token' && (
+          <div className="space-y-4">
+            {/* Step Progress Indicator */}
+            <div className="grid grid-cols-3 gap-2 text-[11px]">
+              <div
+                className={`p-2 rounded-lg border text-center font-semibold ${
+                  !pendingOrder && !confirmedPaidToken
+                    ? 'bg-[#EEF2FA] border-[#3B58A6] text-[#284083]'
+                    : 'bg-[#F8FAFF] border-[#E2E8F5] text-[#64748B]'
+                }`}
               >
-                Aktivasi & Login Token Laporan
-              </h2>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Anda tidak dapat masuk ke aplikasi sebelum melakukan pembayaran Rp 25.000 dan menyelesaikan <strong>Konfirmasi Pembayaran Key Wali ({WALI_CONFIRMATION_KEY})</strong>.
-              </p>
+                1. Buat Tagihan Manual
+              </div>
+              <div
+                className={`p-2 rounded-lg border text-center font-semibold ${
+                  pendingOrder && !confirmedPaidToken
+                    ? 'bg-[#EEF2FA] border-[#3B58A6] text-[#284083]'
+                    : 'bg-[#F8FAFF] border-[#E2E8F5] text-[#64748B]'
+                }`}
+              >
+                2. Konfirmasi Pembayaran
+              </div>
+              <div
+                className={`p-2 rounded-lg border text-center font-semibold ${
+                  confirmedPaidToken
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+                    : 'bg-[#F8FAFF] border-[#E2E8F5] text-[#64748B]'
+                }`}
+              >
+                3. Token Generate Terbit
+              </div>
             </div>
 
-            {/* Banner Info Konfirmasi Pembayaran Key Wali 081352264191 */}
-            <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
-                  <Phone className="w-4 h-4" />
+            {/* STEP 1: FORM PEMESANAN TAGIHAN */}
+            {!pendingOrder && !confirmedPaidToken && (
+              <form onSubmit={handleCreateOrderStep1} className="space-y-3.5">
+                <div className="bg-[#F8FAFF] border border-[#DCE3F5] rounded-xl p-3.5 flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold text-[#1E2025]">
+                      Paket 25x Generate Laporan Kerja Formal
+                    </div>
+                    <div className="text-[11px] text-[#5C6475]">
+                      Pembayaran manual · Token diterbitkan setelah konfirmasi pembayaran
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-base font-extrabold text-[#3B58A6] tabular-nums">
+                      Rp {PACKAGE_PRICE_IDR.toLocaleString('id-ID')}
+                    </div>
+                    <div className="text-[10px] text-[#64748B]">25 Generate</div>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] text-emerald-300/90 font-semibold block">
-                    Setelah Pembayaran — Konfirmasi Pembayaran Key Wali:
+
+                <div>
+                  <label className="block text-xs font-medium text-[#374151] mb-1.5">
+                    Nama Pemesan / Wali Asuh
+                  </label>
+                  <input
+                    type="text"
+                    value={buyerName}
+                    onChange={(e) => setBuyerName(e.target.value)}
+                    placeholder="Contoh: M Ardian Nugraha, S.Tr.Sos"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5EE] rounded-xl text-xs text-[#1E2025] placeholder-[#94A3B8] focus:outline-none focus:border-[#3B58A6]"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#374151] mb-1.5">
+                    Pilih Metode Pembayaran Manual
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        'Transfer Bank Manual',
+                        'QRIS Manual',
+                        'E-Wallet Manual',
+                      ] as const
+                    ).map((method) => (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => setPaymentMethod(method)}
+                        className={`py-2 px-2 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer flex flex-col items-center gap-1 ${
+                          paymentMethod === method
+                            ? 'bg-[#EEF2FA] border-[#3B58A6] text-[#284083]'
+                            : 'bg-white border-[#DCE3F5] text-[#5C6475] hover:text-[#1E2025]'
+                        }`}
+                      >
+                        {method === 'QRIS Manual' ? (
+                          <QrCode className="w-3.5 h-3.5" />
+                        ) : (
+                          <CreditCard className="w-3.5 h-3.5" />
+                        )}
+                        <span className="text-center leading-tight">{method}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
+                  <strong>Penting:</strong> Pembayaran dilakukan secara <strong>manual</strong>. Kode Token Generate <strong>tidak langsung muncul</strong> sebelum Anda menyelesaikan konfirmasi pembayaran di Tahap 2 ke Key Wali (<strong>{waliContactPhone}</strong>).
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                >
+                  <Receipt className="w-4 h-4" />
+                  <span>Buat Tagihan Pembayaran Manual (Rp 25.000)</span>
+                </button>
+              </form>
+            )}
+
+            {/* STEP 2: FORM KONFIRMASI TELAH MEMBAYAR RP 25.000 */}
+            {pendingOrder && !confirmedPaidToken && (
+              <form
+                onSubmit={handleConfirmPaymentStep2}
+                className="bg-[#F8FAFF] border border-[#CBD5EE] rounded-2xl p-4 space-y-3.5"
+              >
+                <div className="flex items-start justify-between gap-2 border-b border-[#DCE3F5] pb-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#3B58A6] block">
+                      MENUNGGU PEMBAYARAN MANUAL & KONFIRMASI
+                    </span>
+                    <div className="text-xs font-bold text-[#1E2025] mt-0.5">
+                      No. Tagihan: <span className="font-mono">{pendingOrder.invoiceId}</span>
+                    </div>
+                    <div className="text-[11px] text-[#5C6475]">
+                      Pemesan: {pendingOrder.buyerName} · {pendingOrder.paymentMethod}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-xs font-extrabold text-[#3B58A6] tabular-nums block">
+                      Rp 25.000
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 font-semibold">
+                      BELUM LUNAS
+                    </span>
+                  </div>
+                </div>
+
+                {/* Status Token Masih Terkunci Sebelum Konfirmasi */}
+                <div className="bg-white border border-[#DCE3F5] rounded-xl p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-[#5C6475]">Status Penerbitan Token Generate:</span>
+                    <span className="text-[10px] font-bold text-amber-700 flex items-center gap-1">
+                      <Lock className="w-3 h-3" /> MENUNGGU KONFIRMASI PEMBAYARAN
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#EEF2FA] border border-[#CBD5EE] text-[11px] text-[#284083] leading-relaxed">
+                    Kode Token Generate (25x Generate) akan <strong>diterbitkan otomatis segera setelah Anda mengirim konfirmasi pembayaran</strong> di bawah ini.
+                  </div>
+                </div>
+
+                {/* Instruksi Pembayaran & Nomor Konfirmasi Key Wali */}
+                <div className="bg-white border border-[#DCE3F5] rounded-xl p-3 text-[11px] text-[#374151] space-y-2.5">
+                  <div className="space-y-1">
+                    <div className="font-semibold text-[#1E2025]">
+                      1. Instruksi Pembayaran ({pendingOrder.paymentMethod}):
+                    </div>
+                    <p className="text-[#5C6475]">
+                      Transfer tepat <strong className="text-[#1E2025]">Rp 25.000</strong> untuk aktivasi kuota{' '}
+                      <strong className="text-[#1E2025]">25x Generate Laporan</strong>.
+                    </p>
+                  </div>
+
+                  {/* Box Konfirmasi Pembayaran Key Wali */}
+                  <div className="bg-emerald-50/80 border border-emerald-200 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+                        <Phone className="w-3 h-3" /> Konfirmasi Pembayaran Key Wali
+                      </div>
+                      <div className="text-xs font-extrabold text-[#1E2025] font-mono tracking-wide">
+                        {waliContactPhone}
+                      </div>
+                      <div className="text-[10px] text-[#5C6475]">
+                        Kirim bukti bayar ke Key Wali, lalu isi referensi di bawah agar Token Generate terbit
+                      </div>
+                    </div>
+                    <a
+                      href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                        `Halo Key Wali (${waliContactPhone}), saya ingin konfirmasi pembayaran paket 25x Generate Laporan (Rp 25.000).\nNo. Tagihan: ${pendingOrder.invoiceId}\nNama: ${pendingOrder.buyerName}\nMetode: ${pendingOrder.paymentMethod}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-[11px] rounded-lg flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-xs"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Chat Key Wali</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Input Nomor Referensi / Nama Pengirim */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#1E2025] mb-1">
+                    Nomor Referensi Transfer / Nama Rekening Pengirim / Konfirmasi Key Wali *
+                  </label>
+                  <input
+                    type="text"
+                    value={paymentRef}
+                    onChange={(e) => setPaymentRef(e.target.value)}
+                    placeholder={`Contoh: Konfirmasi Key Wali ${waliContactPhone} / TRX-882910`}
+                    className="w-full px-3 py-2.5 bg-white border border-[#CBD5EE] rounded-xl text-xs text-[#1E2025] placeholder-[#94A3B8] focus:outline-none focus:border-[#3B58A6]"
+                    required
+                  />
+                </div>
+
+                {/* Upload Bukti Pembayaran (Opsional Pendukung) */}
+                <div>
+                  <label className="block text-[11px] font-medium text-[#5C6475] mb-1">
+                    Lampirkan Bukti Transfer / Screenshot Pembayaran
+                  </label>
+                  <label className="flex items-center justify-between px-3 py-2 bg-white border border-dashed border-[#CBD5EE] hover:border-[#3B58A6] rounded-xl cursor-pointer transition-colors">
+                    <span className="text-[11px] text-[#5C6475] truncate">
+                      {paymentProofName || 'Pilih file gambar / screenshot bukti bayar...'}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#3B58A6] flex items-center gap-1 shrink-0 ml-2">
+                      <Upload className="w-3.5 h-3.5" /> Unggah
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={handleProofFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {/* Checkbox Pernyataan Telah Membayar */}
+                <label className="flex items-start gap-2.5 cursor-pointer select-none bg-white p-2.5 rounded-xl border border-[#DCE3F5]">
+                  <input
+                    type="checkbox"
+                    checked={hasCheckedPaidDeclaration}
+                    onChange={(e) => setHasCheckedPaidDeclaration(e.target.checked)}
+                    className="mt-0.5 rounded border-gray-300 text-[#3B58A6] focus:ring-[#3B58A6]"
+                  />
+                  <span className="text-[11px] text-[#374151] leading-snug">
+                    Saya menyatakan telah melakukan pembayaran sebesar{' '}
+                    <strong className="text-[#1E2025]">Rp 25.000</strong> dan melakukan konfirmasi pembayaran ke{' '}
+                    <strong className="text-[#3B58A6]">Key Wali ({waliContactPhone})</strong> untuk paket 25x Generate Laporan.
                   </span>
-                  <span className="text-sm font-mono font-bold text-white tracking-wider">
-                    {WALI_CONFIRMATION_KEY}
+                </label>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setPendingOrder(null)}
+                    className="px-3 py-2.5 rounded-xl border border-[#CBD5EE] text-xs font-semibold text-[#5C6475] hover:text-[#1E2025] hover:bg-white cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isConfirmingPayment}
+                    className="flex-1 py-2.5 bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>
+                      {isConfirmingPayment
+                        ? 'Memverifikasi Pembayaran...'
+                        : 'Konfirmasi Pembayaran & Terbitkan Token'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* STEP 3: TOKEN SUDAH DITERBITKAN & LUNAS TERKONFIRMASI */}
+            {confirmedPaidToken && (
+              <div className="bg-emerald-50/90 border border-emerald-300 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4" /> Pembayaran Terkonfirmasi — Token Generate Terbit!
                   </span>
+                  <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-md border border-emerald-300">
+                    Sisa {confirmedPaidToken.quotaTotal - confirmedPaidToken.quotaUsed}/
+                    {confirmedPaidToken.quotaTotal} Generate
+                  </span>
+                </div>
+
+                <div className="bg-white border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] text-[#64748B] uppercase tracking-wider">
+                      Kode Token Akses Anda ({confirmedPaidToken.invoiceId})
+                    </div>
+                    <div className="text-sm font-mono font-bold text-[#1E2025] tracking-wider mt-0.5">
+                      {confirmedPaidToken.code}
+                    </div>
+                    <div className="text-[10px] text-emerald-700 mt-0.5">
+                      Ref Bayar: {confirmedPaidToken.paymentReference}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCode(confirmedPaidToken.code)}
+                    className="px-3 py-1.5 rounded-lg bg-[#EEF2FA] hover:bg-[#DCE3F5] text-xs font-semibold text-[#284083] flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedCode === confirmedPaidToken.code ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Tersalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Salin</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const res = validateAndUseToken(confirmedPaidToken.code);
+                      if (res.valid) {
+                        showToast(res.message, 'success');
+                        onLoginSuccess();
+                      } else {
+                        showToast(res.message, 'error');
+                      }
+                    }}
+                    className="py-2.5 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Langsung Masuk dengan Token Ini</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmedPaidToken(null)}
+                    className="py-2.5 bg-white hover:bg-gray-50 border border-[#CBD5EE] text-[#374151] font-semibold text-xs rounded-xl transition-colors cursor-pointer"
+                  >
+                    Buat Pesanan Baru
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: MASUK PAKAI KODE TOKEN */}
+        {activeTab === 'use_token' && (
+          <div className="space-y-4">
+            <form onSubmit={handleTokenSubmit} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-[#374151] mb-1.5">
+                  Masukkan Kode Token yang Sudah Dikonfirmasi Pembayarannya
+                </label>
+                <div className="relative">
+                  <Key className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={tokenCode}
+                    onChange={(e) => setTokenCode(e.target.value.toUpperCase())}
+                    placeholder="Contoh: PEKSOS-25GEN-XXXX"
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#CBD5EE] rounded-xl text-xs font-mono uppercase tracking-wider text-[#1E2025] placeholder-[#94A3B8] focus:outline-none focus:border-[#3B58A6]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              >
+                <span>Verifikasi Pembayaran & Masuk Aplikasi</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* Jika pengguna mencoba login dengan tagihan yang BELUM dikonfirmasi pembayarannya */}
+            {unpaidTokenTarget && !unpaidTokenTarget.isPaid && (
+              <div className="bg-red-50 border border-red-200 rounded-2xl p-3.5 space-y-2.5">
+                <div className="text-xs font-bold text-red-800 flex items-center gap-1.5">
+                  <Lock className="w-4 h-4" /> Pembayaran Manual Belum Dikonfirmasi ({unpaidTokenTarget.invoiceId})
+                </div>
+                <p className="text-[11px] text-red-700 leading-relaxed">
+                  Tagihan ini berstatus <strong>BELUM LUNAS</strong> dan Token Generate belum diterbitkan. Silakan konfirmasi pembayaran Rp 25.000 ke Key Wali ({waliContactPhone}) terlebih dahulu.
+                </p>
                 <button
                   type="button"
-                  onClick={() => handleCopyCode(WALI_CONFIRMATION_KEY)}
-                  className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
-                  title="Salin Nomor / Key Wali 081352264191"
+                  onClick={() => handleStartTopUpForToken(unpaidTokenTarget)}
+                  className="w-full py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  {copiedCode === WALI_CONFIRMATION_KEY ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Salin Key</span>
-                    </>
-                  )}
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Konfirmasi Pembayaran Sekarang (Rp 25.000)</span>
                 </button>
-                <a
-                  href={`https://wa.me/${WALI_CONFIRMATION_WA}?text=${encodeURIComponent(
-                    `Halo Wali (${WALI_CONFIRMATION_KEY}), saya telah melakukan pembayaran manual Rp 25.000 untuk Paket 25 Generate Laporan e-Kinerja${
-                      pendingOrder ? ` (Tagihan: ${pendingOrder.invoiceId}, Nama: ${pendingOrder.buyerName})` : ''
-                    }. Mohon konfirmasi pembayaran manual agar token dapat digenerate.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] rounded-lg flex items-center gap-1"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>WA Wali</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Banner if redirected due to exhausted quota or unpaid token */}
-            {(exhaustedMessage || exhaustedTokenCode || unpaidTokenTarget) && (
-              <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-100 text-xs space-y-2">
-                <div className="flex items-center gap-2 font-bold text-rose-300">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>
-                    {unpaidTokenTarget
-                      ? `Login Ditolak: Tagihan ${unpaidTokenTarget.invoiceId} Belum Dikonfirmasi!`
-                      : 'Kuota 25x Generate Laporan Habis — Wajib Bayar Ulang Rp 25.000'}
-                  </span>
-                </div>
-                <p className="text-rose-200/90 leading-relaxed">
-                  {unpaidTokenTarget
-                    ? `Tagihan ${unpaidTokenTarget.invoiceId} masih berstatus BELUM BAYAR. Token baru akan digenerate setelah pembayaran manual Rp 25.000 dikonfirmasi ke Key Wali (${WALI_CONFIRMATION_KEY}).`
-                    : exhaustedMessage ||
-                      `Seluruh 25 kuota generate pada token ${exhaustedTokenCode} telah habis. Silakan lakukan pembayaran manual Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) untuk mendapat 25 generate lagi.`}
-                </p>
               </div>
             )}
 
-            {/* Interactive Segmented Control */}
-            <div className="grid grid-cols-2 p-1 bg-slate-950 border border-slate-800 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setActiveTab('buy_token')}
-                className={`py-2.5 px-3 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'buy_token'
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow-xs'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <CreditCard className="w-3.5 h-3.5" />
-                <span>1. Bayar & Konfirmasi</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('use_token')}
-                className={`py-2.5 px-3 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'use_token'
-                    ? 'bg-slate-800 text-white shadow-xs'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Key className="w-3.5 h-3.5" />
-                <span>2. Masuk Pakai Token</span>
-              </button>
-            </div>
+            {/* Jika token kehabisan kuota 25 generate */}
+            {exhaustedTokenCode && (
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+                <div className="text-xs font-bold text-amber-900">
+                  Kuota 25 Generate pada Token {exhaustedTokenCode} Telah Habis
+                </div>
+                <p className="text-[11px] text-amber-800">
+                  Untuk menambah +25 generate lagi, silakan lakukan pembayaran ulang Rp 25.000 dan konfirmasi pembayaran.
+                </p>
+                {pendingOrder && (
+                  <button
+                    type="button"
+                    onClick={() => handleStartTopUpForToken(pendingOrder)}
+                    className="w-full py-2 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Top-Up +25 Generate & Konfirmasi Pembayaran</span>
+                  </button>
+                )}
+              </div>
+            )}
 
-            {activeTab === 'buy_token' ? (
-              /* TAB 1: ALUR WAJIB BAYAR & KONFIRMASI TELAH MEMBAYAR */
-              <div className="space-y-4">
-                {!pendingOrder && !confirmedPaidToken && (
-                  /* STEP 1: BUAT TAGIHAN PEMBAYARAN RP 25.000 */
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3.5">
-                    <div className="flex items-baseline justify-between border-b border-slate-800 pb-3">
-                      <div>
-                        <span className="text-xs font-semibold text-white block">
-                          Langkah 1: Buat Tagihan Paket 25 Laporan
-                        </span>
-                        <span className="text-[11px] text-slate-400">
-                          Setelah bayar, konfirmasi pembayaran ke Key Wali {WALI_CONFIRMATION_KEY}
-                        </span>
-                      </div>
-                      <div className="text-right font-mono tabular-nums">
-                        <span className="text-lg font-bold text-amber-400 block">
-                          Rp {PACKAGE_PRICE_IDR.toLocaleString('id-ID')}
-                        </span>
-                        <span className="text-[10px] text-slate-400">25x Generate</span>
-                      </div>
-                    </div>
+            {/* Daftar Riwayat Token & Tagihan di Perangkat Ini */}
+            {allTokens.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-[#E2E8F5]">
+                <div className="text-[11px] font-semibold text-[#5C6475]">
+                  Riwayat Pesanan & Token di Perangkat Ini:
+                </div>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  {allTokens.map((tok) => {
+                    const rem = Math.max(0, tok.quotaTotal - tok.quotaUsed);
+                    return (
+                      <div
+                        key={tok.id}
+                        className="p-2.5 rounded-xl bg-[#F8FAFF] border border-[#DCE3F5] flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-mono font-bold text-[#1E2025] truncate">
+                              {tok.isPaid ? tok.code : `TAGIHAN: ${tok.invoiceId || 'MANUAL'}`}
+                            </span>
+                            {tok.isPaid ? (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">
+                                LUNAS · TOKEN AKTIF
+                              </span>
+                            ) : (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold">
+                                MENUNGGU KONFIRMASI BAYAR
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-[#5C6475]">
+                            {tok.isPaid
+                              ? `${tok.buyerName} · Sisa ${rem}/${tok.quotaTotal} Generate`
+                              : `${tok.buyerName} · Token terbit setelah konfirmasi pembayaran`}
+                          </div>
+                        </div>
 
-                    <form onSubmit={handleCreateOrderStep1} className="space-y-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
-                          Nama Lengkap Pemesan / Pegawai
-                        </label>
-                        <input
-                          type="text"
-                          value={buyerName}
-                          onChange={(e) => setBuyerName(e.target.value)}
-                          placeholder="Contoh: M Ardian Nugraha"
-                          className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 text-white rounded-lg px-3 py-2 text-xs focus:outline-none"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
-                          Pilih Metode Pembayaran Manual
-                        </label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(['Transfer Bank Manual', 'QRIS Manual', 'E-Wallet Manual'] as const).map(
-                            (method) => (
-                              <button
-                                key={method}
-                                type="button"
-                                onClick={() => setPaymentMethod(method)}
-                                className={`py-2 px-2 text-[10.5px] font-semibold rounded-lg border transition-colors cursor-pointer truncate ${
-                                  paymentMethod === method
-                                    ? 'bg-amber-500/15 border-amber-400 text-amber-300'
-                                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
-                                }`}
-                              >
-                                {method}
-                              </button>
-                            )
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {!tok.isPaid ? (
+                            <button
+                              type="button"
+                              onClick={() => handleStartTopUpForToken(tok)}
+                              className="px-2.5 py-1 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-[10px] font-bold cursor-pointer"
+                            >
+                              Konfirmasi Bayar
+                            </button>
+                          ) : rem > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTokenCode(tok.code);
+                                const res = validateAndUseToken(tok.code);
+                                if (res.valid) {
+                                  showToast(res.message, 'success');
+                                  onLoginSuccess();
+                                } else {
+                                  showToast(res.message, 'error');
+                                }
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-[#3B58A6] hover:bg-[#2F478A] text-white text-[10px] font-semibold cursor-pointer"
+                            >
+                              Pakai
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleStartTopUpForToken(tok)}
+                              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold cursor-pointer"
+                            >
+                              Isi Ulang Rp 25rb
+                            </button>
                           )}
                         </div>
                       </div>
-
-                      <button
-                        type="submit"
-                        className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
-                      >
-                        <Receipt className="w-4 h-4" />
-                        <span>Buat Tagihan Pembayaran Manual Rp 25.000</span>
-                      </button>
-                    </form>
-                  </div>
-                )}
-
-                {pendingOrder && (
-                  /* STEP 2: INSTRUKSI BAYAR MANUAL & KONFIRMASI PEMBAYARAN KEY WALI 081352264191 */
-                  <div className="p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                      <div>
-                        <span className="text-[11px] font-mono text-amber-400 block">
-                          Tagihan: {pendingOrder.invoiceId} · {pendingOrder.paymentMethod}
-                        </span>
-                        <span className="text-xs font-bold text-white block mt-0.5">
-                          Langkah 2: Bayar Manual & Konfirmasi Key Wali ({WALI_CONFIRMATION_KEY})
-                        </span>
-                      </div>
-                      <span className="text-[10.5px] font-mono font-semibold text-rose-400">
-                        TOKEN BELUM DIGENERATE
-                      </span>
-                    </div>
-
-                    {/* Rincian Pembayaran Manual */}
-                    <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-white text-slate-950 flex items-center justify-center shrink-0">
-                        <QrCode className="w-8 h-8" />
-                      </div>
-                      <div className="text-[11px] text-slate-300 space-y-0.5">
-                        <p className="font-semibold text-white">
-                          Pembayaran Manual Rp 25.000 ({pendingOrder.paymentMethod})
-                        </p>
-                        <p className="text-slate-400">
-                          Setelah transfer/bayar manual, kirim konfirmasi ke <strong>Key Wali: <span className="text-emerald-300 font-mono">{WALI_CONFIRMATION_KEY}</span></strong>. <strong>Token akses akan digenerate otomatis setelah konfirmasi pembayaran selesai.</strong>
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Kotak Khusus Konfirmasi Pembayaran ke Key Wali 081352264191 */}
-                    <div className="p-3 rounded-lg bg-emerald-950/60 border border-emerald-500/40 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-emerald-300">
-                          Konfirmasi Pembayaran Manual Key Wali: {WALI_CONFIRMATION_KEY}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPaymentRef(`KEY-WALI-${WALI_CONFIRMATION_KEY}`);
-                            setHasCheckedPaidDeclaration(true);
-                            showToast(
-                              `Key Konfirmasi Wali (${WALI_CONFIRMATION_KEY}) telah dimasukkan ke kolom verifikasi.`,
-                              'info'
-                            );
-                          }}
-                          className="text-[10.5px] font-mono font-semibold text-amber-300 hover:underline cursor-pointer"
-                        >
-                          + Isi Key Wali ({WALI_CONFIRMATION_KEY})
-                        </button>
-                      </div>
-                      <a
-                        href={`https://wa.me/${WALI_CONFIRMATION_WA}?text=${encodeURIComponent(
-                          `Halo Key Wali (${WALI_CONFIRMATION_KEY}), saya ${pendingOrder.buyerName || buyerName} telah membayar manual Rp 25.000 via ${pendingOrder.paymentMethod} untuk Tagihan ${pendingOrder.invoiceId}. Mohon verifikasi agar token saya dapat digenerate.`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-2 px-3 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-semibold text-xs rounded-lg flex items-center justify-center gap-2 transition-colors"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Kirim Bukti Pembayaran Manual ke WA Key Wali ({WALI_CONFIRMATION_KEY})</span>
-                      </a>
-                    </div>
-
-                    {/* FORMULIR WAJIB KONFIRMASI PEMBAYARAN */}
-                    <form onSubmit={handleConfirmPaymentStep2} className="space-y-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-200 mb-1">
-                          Key Konfirmasi Wali ({WALI_CONFIRMATION_KEY}) / Nomor Referensi Bayar <span className="text-rose-400">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={paymentRef}
-                          onChange={(e) => setPaymentRef(e.target.value)}
-                          placeholder={`Contoh: ${WALI_CONFIRMATION_KEY} / TRX-882910`}
-                          className="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 text-white rounded-lg px-3 py-2 text-xs font-mono focus:outline-none"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
-                          Lampirkan Screenshot / Struk Bukti Bayar (Opsional)
-                        </label>
-                        <label className="w-full flex items-center justify-between px-3 py-2 bg-slate-900 hover:bg-slate-800/80 border border-dashed border-slate-700 rounded-lg text-xs text-slate-300 cursor-pointer transition-colors">
-                          <span className="truncate">
-                            {paymentProofName
-                              ? `Bukti terlampir: ${paymentProofName}`
-                              : 'Pilih file foto / tangkapan layar bukti transfer...'}
-                          </span>
-                          <Upload className="w-3.5 h-3.5 text-amber-400 shrink-0 ml-2" />
-                          <input
-                            type="file"
-                            accept="image/*,.pdf"
-                            onChange={handleProofFileChange}
-                            className="hidden"
-                          />
-                        </label>
-                      </div>
-
-                      <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer text-xs text-slate-300">
-                        <input
-                          type="checkbox"
-                          checked={hasCheckedPaidDeclaration}
-                          onChange={(e) => setHasCheckedPaidDeclaration(e.target.checked)}
-                          className="mt-0.5 rounded border-slate-600 text-emerald-500 focus:ring-0"
-                        />
-                        <span className="leading-snug text-[11px]">
-                          Saya mengonfirmasi telah membayar lunas Rp 25.000 dan melakukan konfirmasi pembayaran melalui <strong>Key Wali ({WALI_CONFIRMATION_KEY})</strong> untuk mengaktifkan 25 kuota generate laporan.
-                        </span>
-                      </label>
-
-                      <div className="flex items-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setPendingOrder(null)}
-                          className="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
-                        >
-                          Batal
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={isConfirmingPayment}
-                          className="flex-1 py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>
-                            {isConfirmingPayment
-                              ? 'Memverifikasi & Generate Token...'
-                              : 'Konfirmasi Pembayaran & Generate Token'}
-                          </span>
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-
-                {confirmedPaidToken && (
-                  /* STEP 3: PEMBAYARAN TERKONFIRMASI -> TOKEN AKTIF & BISA LOGIN */
-                  <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Pembayaran Rp 25.000 Terkonfirmasi!</span>
-                      </span>
-                      <span className="text-xs font-mono text-emerald-400 tabular-nums">
-                        Aktif: {confirmedPaidToken.quotaTotal}x Generate
-                      </span>
-                    </div>
-
-                    <p className="text-[11px] text-emerald-100/90">
-                      Bukti Ref: <strong className="font-mono">{confirmedPaidToken.paymentRef}</strong> · Token Anda kini telah terbuka dan siap digunakan untuk login:
-                    </p>
-
-                    <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-950 border border-emerald-500/30">
-                      <code className="font-mono font-bold text-sm text-white tracking-wider">
-                        {confirmedPaidToken.code}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyCode(confirmedPaidToken.code)}
-                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded-md flex items-center gap-1 cursor-pointer"
-                      >
-                        {copiedCode === confirmedPaidToken.code ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Tersalin</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Salin Token</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const res = validateAndUseToken(confirmedPaidToken.code);
-                        if (res.valid) {
-                          showToast(res.message, 'success');
-                          onLoginSuccess();
-                        } else {
-                          showToast(res.message, 'error');
-                        }
-                      }}
-                      className="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2"
-                    >
-                      <span>Login & Masuk ke Aplikasi Sekarang (25 Kuota Aktif)</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
               </div>
+            )}
+          </div>
+        )}
+
+        {/* HIDDEN ADMINISTRATOR PANEL */}
+        {showHiddenAdmin && (
+          <div className="pt-4 border-t border-[#DCE3F5] space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#284083]">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Hidden Panel Administrator</span>
+              </div>
+              {isAdminUnlocked && (
+                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
+                  Lisensi Aktif
+                </span>
+              )}
+            </div>
+
+            {!isAdminUnlocked ? (
+              <form onSubmit={handleUnlockAdmin} className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type={showPasswordText ? 'text' : 'password'}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="Masukkan Password Lisensi Admin..."
+                    className="w-full pl-3 pr-9 py-2 bg-white border border-[#CBD5EE] rounded-xl text-xs text-[#1E2025] placeholder-[#94A3B8] focus:outline-none focus:border-[#3B58A6]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswordText((p) => !p)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1E2025] cursor-pointer"
+                  >
+                    {showPasswordText ? (
+                      <EyeOff className="w-3.5 h-3.5" />
+                    ) : (
+                      <Eye className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-semibold text-xs rounded-xl cursor-pointer"
+                >
+                  Buka
+                </button>
+              </form>
             ) : (
-              /* TAB 2: MASUK DENGAN KODE TOKEN (HANYA TOKEN YANG SUDAH KONFIRMASI BAYAR) */
-              <div className="space-y-5">
-                <form onSubmit={handleTokenSubmit} className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-slate-200">
-                        Masukkan Kode Token Lunas
-                      </label>
-                      <span className="text-[11px] text-slate-400">
-                        Wajib berstatus Terkonfirmasi Bayar
-                      </span>
-                    </div>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <Key className="w-4 h-4 text-slate-400" />
-                      </div>
-                      <input
-                        type="text"
-                        value={tokenCode}
-                        onChange={(e) => setTokenCode(e.target.value)}
-                        placeholder="Masukkan kode token yang telah dibayar..."
-                        className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 text-white placeholder-slate-500 rounded-xl py-3 pl-10 pr-4 text-sm font-mono font-semibold tracking-wider focus:outline-none transition-colors"
-                        required
-                      />
+              <div className="bg-[#F8FAFF] border border-[#DCE3F5] rounded-2xl p-3.5 space-y-3.5">
+                {/* Ringkasan Statistik Admin */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-white border border-[#DCE3F5] rounded-xl p-2.5">
+                    <div className="text-[10px] text-[#64748B]">Token Lunas Terkonfirmasi</div>
+                    <div className="text-sm font-bold text-[#1E2025] tabular-nums">
+                      {paidTokens.length} / {allTokens.length} Token
                     </div>
                   </div>
+                  <div className="bg-white border border-[#DCE3F5] rounded-xl p-2.5">
+                    <div className="text-[10px] text-[#64748B]">Total Pembayaran Terkonfirmasi</div>
+                    <div className="text-sm font-bold text-emerald-700 tabular-nums">
+                      Rp {totalRevenue.toLocaleString('id-ID')}
+                    </div>
+                  </div>
+                </div>
 
+                {/* Tombol Login Admin Unlimited */}
+                <button
+                  type="button"
+                  onClick={handleAdminUnlimitedLogin}
+                  className="w-full py-2 bg-[#1E2025] hover:bg-[#2F3542] text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Masuk Langsung sebagai Admin (Unlimited Generate)</span>
+                </button>
+
+                {/* Form Buat Token Lunas oleh Admin */}
+                <form onSubmit={handleAdminCreateCustomToken} className="space-y-2 pt-2 border-t border-[#DCE3F5]">
+                  <div className="text-[11px] font-semibold text-[#374151]">
+                    Buat Token Lunas Instan (Bypass / Manual Admin):
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={newAdminTokenLabel}
+                      onChange={(e) => setNewAdminTokenLabel(e.target.value)}
+                      placeholder="Nama pembeli..."
+                      className="col-span-2 px-2.5 py-1.5 bg-white border border-[#CBD5EE] rounded-lg text-xs text-[#1E2025]"
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={newAdminTokenQuota}
+                      onChange={(e) => setNewAdminTokenQuota(Number(e.target.value) || 25)}
+                      className="px-2.5 py-1.5 bg-white border border-[#CBD5EE] rounded-lg text-xs text-[#1E2025] tabular-nums"
+                      title="Jumlah Kuota Generate"
+                    />
+                  </div>
                   <button
                     type="submit"
-                    className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
+                    className="w-full py-1.5 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Verifikasi Token & Masuk Aplikasi</span>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Terbitkan Token Lunas ({newAdminTokenQuota}x Generate)</span>
                   </button>
                 </form>
 
-                {/* Riwayat Pesanan / Token di Perangkat Ini */}
-                <div className="pt-4 border-t border-slate-800 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-300">
-                      Status Tagihan & Token Anda
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPendingOrder(null);
-                        setConfirmedPaidToken(null);
-                        setActiveTab('buy_token');
-                      }}
-                      className="text-amber-400 hover:underline text-[11px] font-medium cursor-pointer"
-                    >
-                      + Buat Tagihan Baru (Rp 25.000)
-                    </button>
-                  </div>
-
-                  {allTokens.length === 0 ? (
-                    <div className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-center space-y-2">
-                      <Lock className="w-5 h-5 text-amber-400 mx-auto" />
-                      <p className="text-xs font-semibold text-slate-200">
-                        Belum Ada Token yang Terkonfirmasi Membayar
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        Anda tidak dapat login sebelum membayar Rp 25.000 dan melakukan konfirmasi pembayaran pada tab <strong>1. Bayar & Konfirmasi</strong>.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('buy_token')}
-                        className="mt-1 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg cursor-pointer inline-flex items-center gap-1.5"
+                {/* Daftar Semua Token & Kontrol Verifikasi Pembayaran */}
+                <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1 pt-1">
+                  {allTokens.map((t) => {
+                    const rem = Math.max(0, t.quotaTotal - t.quotaUsed);
+                    return (
+                      <div
+                        key={t.id}
+                        className="p-2 rounded-lg bg-white border border-[#DCE3F5] flex items-center justify-between gap-2 text-[11px]"
                       >
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span>Bayar Rp 25.000 & Konfirmasi Sekarang</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                      {allTokens.slice(0, 5).map((tok) => {
-                        const rem = Math.max(0, tok.quotaTotal - tok.quotaUsed);
-                        const isZero = rem <= 0;
-                        const isUnpaid = !tok.isPaid;
-
-                        return (
-                          <div
-                            key={tok.id}
-                            className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2 text-xs"
-                          >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono font-semibold text-white truncate">
-                                  {tok.code || tok.invoiceId}
-                                </span>
-                                <span className="text-slate-500" aria-hidden="true">·</span>
-                                {isUnpaid ? (
-                                  <span className="font-mono text-[11px] text-rose-400 font-semibold">
-                                    MENUNGGU KONFIRMASI (Token Belum Terbit)
-                                  </span>
-                                ) : isZero ? (
-                                  <span className="font-mono tabular-nums text-[11px] text-amber-400">
-                                    Habis (0/{tok.quotaTotal})
-                                  </span>
-                                ) : (
-                                  <span className="font-mono tabular-nums text-[11px] text-emerald-400">
-                                    Lunas · Sisa {rem}/{tok.quotaTotal}
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                                {tok.label} {tok.paymentRef ? `· Ref: ${tok.paymentRef}` : ''}
-                              </p>
-                            </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {isUnpaid || isZero ? (
-                                <button
-                                  type="button"
-                                  onClick={() => handleStartTopUpForToken(tok)}
-                                  className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] rounded-lg cursor-pointer whitespace-nowrap flex items-center gap-1"
-                                >
-                                  <RefreshCw className="w-3 h-3" />
-                                  <span>{isUnpaid ? 'Konfirmasi Bayar' : 'Bayar Ulang Rp 25rb'}</span>
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const res = validateAndUseToken(tok.code);
-                                    if (res.valid) {
-                                      showToast(res.message, 'success');
-                                      onLoginSuccess();
-                                    } else {
-                                      showToast(res.message, 'error');
-                                    }
-                                  }}
-                                  className="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] rounded-lg cursor-pointer whitespace-nowrap flex items-center gap-1"
-                                >
-                                  <span>Masuk</span>
-                                  <ArrowRight className="w-3 h-3" />
-                                </button>
-                              )}
-                            </div>
+                        <div className="min-w-0">
+                          <div className="font-mono font-bold text-[#1E2025] truncate">
+                            {t.code}
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* HIDDEN ADMINISTRATOR PANEL (Password: License92) */}
-            {showHiddenAdmin && (
-              <div className="pt-4 border-t border-slate-800 space-y-4">
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-amber-400" />
-                      <h3 className="text-xs font-bold text-white">
-                        Hidden Panel Administrator
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowHiddenAdmin(false)}
-                      className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
-                    >
-                      Tutup Panel
-                    </button>
-                  </div>
-
-                  {!isAdminUnlocked ? (
-                    <form onSubmit={handleUnlockAdmin} className="space-y-3">
-                      <div>
-                        <label className="block text-[11px] text-slate-400 mb-1">
-                          Masukkan Password Lisensi Administrator
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showPasswordText ? 'text' : 'password'}
-                            value={adminPassword}
-                            onChange={(e) => setAdminPassword(e.target.value)}
-                            placeholder="Password Administrator..."
-                            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 text-white rounded-lg py-2 pl-3 pr-9 text-xs font-mono focus:outline-none"
-                            required
-                          />
+                          <div className="text-[10px] text-[#5C6475] truncate">
+                            {t.buyerName} · {t.isPaid ? `LUNAS (${t.paymentReference || 'Admin'})` : 'BELUM BAYAR'} · Sisa {rem}/{t.quotaTotal}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
-                            onClick={() => setShowPasswordText(!showPasswordText)}
-                            className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
+                            onClick={() => handleAdminTogglePayment(t.id)}
+                            title={t.isPaid ? 'Batalkan Status Lunas' : 'Setujui Lunas'}
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                              t.isPaid
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-red-100 text-red-800'
+                            }`}
                           >
-                            {showPasswordText ? (
-                              <EyeOff className="w-3.5 h-3.5" />
-                            ) : (
-                              <Eye className="w-3.5 h-3.5" />
-                            )}
+                            {t.isPaid ? 'Lunas' : 'Unpaid'}
                           </button>
-                        </div>
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <Lock className="w-3.5 h-3.5" />
-                        <span>Buka Otoritas Administrator</span>
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="space-y-4">
-                      {/* Admin Quick Stats */}
-                      <div className="flex items-center justify-between text-xs bg-slate-900 p-2.5 rounded-lg border border-slate-800 tabular-nums">
-                        <span className="text-slate-300">
-                          Token Lunas: <strong className="text-white">{paidTokens.length}/{allTokens.length}</strong>
-                        </span>
-                        <span aria-hidden="true" className="text-slate-600">·</span>
-                        <span className="text-amber-400 font-mono font-semibold">
-                          Terverifikasi: Rp {totalRevenue.toLocaleString('id-ID')}
-                        </span>
-                      </div>
-
-                      {/* 1-Click Admin Unlimited Access */}
-                      <button
-                        type="button"
-                        onClick={handleAdminUnlimitedLogin}
-                        className="w-full py-2.5 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>Masuk Sebagai Admin (Unlimited Generate)</span>
-                      </button>
-
-                      {/* Create Custom Token Form */}
-                      <form onSubmit={handleAdminCreateCustomToken} className="space-y-2 pt-2 border-t border-slate-800">
-                        <label className="block text-[11px] font-semibold text-slate-300">
-                          Terbitkan Token Lunas (Bypass Admin)
-                        </label>
-                        <div className="grid grid-cols-12 gap-2">
-                          <input
-                            type="text"
-                            value={newAdminTokenLabel}
-                            onChange={(e) => setNewAdminTokenLabel(e.target.value)}
-                            placeholder="Nama pengguna / instansi"
-                            className="col-span-7 bg-slate-900 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none"
-                          />
-                          <select
-                            value={newAdminTokenQuota}
-                            onChange={(e) => setNewAdminTokenQuota(Number(e.target.value))}
-                            className="col-span-3 bg-slate-900 border border-slate-700 text-white rounded-lg px-2 py-1.5 text-xs font-mono focus:outline-none"
-                          >
-                            <option value={25}>25 Gen</option>
-                            <option value={50}>50 Gen</option>
-                            <option value={100}>100 Gen</option>
-                          </select>
                           <button
-                            type="submit"
-                            className="col-span-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg flex items-center justify-center cursor-pointer"
-                            title="Terbitkan Token Lunas"
+                            type="button"
+                            onClick={() => handleAdminTopUpToken(t.id, t.code)}
+                            title="Tambah +25 Generate"
+                            className="px-1.5 py-0.5 rounded bg-[#EEF2FA] hover:bg-[#DCE3F5] text-[10px] font-semibold text-[#284083] cursor-pointer"
                           >
-                            <Plus className="w-4 h-4" />
+                            +25
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAdminToggleStatus(t.id)}
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                              t.isActive
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-gray-100 text-gray-600'
+                            }`}
+                          >
+                            {t.isActive ? 'On' : 'Off'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAdminDeleteToken(t.id, t.code)}
+                            className="p-1 text-[#64748B] hover:text-red-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
                           </button>
                         </div>
-                      </form>
-
-                      {/* Manage All Tokens List */}
-                      <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-                        {allTokens.map((t) => {
-                          const rem = Math.max(0, t.quotaTotal - t.quotaUsed);
-                          return (
-                            <div
-                              key={t.id}
-                              className="p-2 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 text-[11px]"
-                            >
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-mono font-bold text-white truncate">
-                                    {t.code || t.invoiceId}
-                                  </span>
-                                  <span
-                                    className={`font-mono tabular-nums ${
-                                      t.isPaid ? 'text-emerald-400' : 'text-rose-400'
-                                    }`}
-                                  >
-                                    {t.isPaid ? `Lunas (${rem}/${t.quotaTotal})` : 'BELUM BAYAR'}
-                                  </span>
-                                </div>
-                                <div className="text-slate-400 truncate">
-                                  {t.label} {t.paymentRef ? `· ${t.paymentRef}` : ''}
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => handleAdminTogglePayment(t.id)}
-                                  className={`px-2 py-1 font-semibold rounded cursor-pointer ${
-                                    t.isPaid
-                                      ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
-                                      : 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
-                                  }`}
-                                  title={
-                                    t.isPaid
-                                      ? 'Batalkan Status Bayar (Kunci Login)'
-                                      : 'Setujui Pembayaran & Generate Token'
-                                  }
-                                >
-                                  {t.isPaid ? 'Kunci' : 'Setujui'}
-                                </button>
-                                {t.code && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleAdminTopUpToken(t.id, t.code)}
-                                      className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold rounded cursor-pointer"
-                                      title="Tambah +25 Generate"
-                                    >
-                                      +25
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyCode(t.code)}
-                                      className="p-1 text-slate-400 hover:text-white cursor-pointer"
-                                      title="Salin Token"
-                                    >
-                                      <Copy className="w-3.5 h-3.5" />
-                                    </button>
-                                  </>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => handleAdminToggleStatus(t.id)}
-                                  className="px-1.5 py-1 bg-slate-800 text-slate-300 hover:text-white rounded cursor-pointer"
-                                >
-                                  {t.isActive ? 'Aktif' : 'Off'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAdminDeleteToken(t.id, t.code)}
-                                  className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
-                                  title="Hapus Token"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
                       </div>
-                    </div>
-                  )}
+                    );
+                  })}
                 </div>
               </div>
             )}
           </div>
-
-          {/* Right Column Quiet Footer with Discreet Hidden Admin Trigger */}
-          <div className="max-w-md w-full mx-auto pt-6 mt-6 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Wajib Konfirmasi Pembayaran · Rp 25.000 / 25 Laporan</span>
-            <button
-              type="button"
-              onClick={() => setShowHiddenAdmin((prev) => !prev)}
-              className="hover:text-slate-300 transition-colors flex items-center gap-1 cursor-pointer"
-              title="Akses Administrator"
-            >
-              <Lock className="w-3 h-3" />
-              <span>Admin</span>
-            </button>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
