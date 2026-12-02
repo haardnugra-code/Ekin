@@ -13,6 +13,7 @@ export type KnowledgeDomain =
   | 'kesehatan_anak'
   | 'pelatihan'
   | 'surat_tugas'
+  | 'drone_sentra'
   | 'akademik'
   | 'inklusi'
   | 'sosial_emosional'
@@ -265,6 +266,30 @@ export const KEMENSOS_KNOWLEDGE_BASE: Record<KnowledgeDomain, KnowledgeDomainEnt
       'sinkronisasi pembagian tugas piket pengasuhan agar layanan siswa tetap berjalan tanpa jeda'
     ]
   },
+  drone_sentra: {
+    domain: 'drone_sentra',
+    labelResmi: 'Penerbangan Drone, Pengawasan Penyiapan Pesawat & Lingkungan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)',
+    landasanKonsep:
+      'Tata Kelola Pengawasan Udara Berbasis Keselamatan Penerbangan Tanpa Awak (CASR Part 107 / PM Perhubungan No. 37 Tahun 2020), Pre-Flight Safety Audit, serta Metodologi Sinematografi Udara Berurutan (Establishing Reveal, Shoot Orbit/POI 360°, Dronie, Tracking Parallax, dan Bird’s-Eye Top-Down)',
+    rujukanRegulasi:
+      'Surat Tugas Kepala Sekolah, Peraturan Menteri Perhubungan RI Nomor 37 Tahun 2020 tentang Pengoperasian Pesawat Udara Tanpa Awak, serta Permensos RI Nomor 8 Tahun 2022',
+    pendekatanPeksos:
+      'Pengawasan Penyiapan Pesawat Drone (Pre-Flight Safety), Shoot Orbit 360° Sentra Budi Perkasa, dan Eksekusi 6 Tahapan Cinematik',
+    indikatorCapaian: [
+      'penyiapan pesawat drone lulus seluruh daftar periksa pra-terbang (propeller, baterai LiPo, kalibrasi IMU/kompas, GPS lock, dan area landing pad steril)',
+      'terselenggaranya pengawasan visual lingkungan Sentra Budi Perkasa melalui manuver Shoot Orbit (Point of Interest 360°) dan rangkaian tahapan cinematik tanpa insiden keselamatan',
+      'tersedianya dokumentasi rekaman udara sinematik yang stabil, tajam, serta laporan kondisi lingkungan Sentra Budi Perkasa yang diserahkan kepada Kepala Sekolah'
+    ],
+    fokusMonitoring: [
+      'pengawasan berkelanjutan atas ketinggian terbang aman, kestabilan sinyal telemetri remote, serta jarak aman terhadap bangunan dan pepohonan di Sentra Budi Perkasa',
+      'pengendalian kecepatan manuver kamera pada setiap tahapan cinematik mulai dari Shoot Orbit, Dronie Pull-Away, Tracking Parallax, hingga Top-Down Bird’s-Eye 90°',
+      'audit pasca-terbang (post-flight safety check), pencadangan file footage pada kartu memori, serta penyampaian laporan temuan visual kepada Kepala Sekolah'
+    ],
+    kendalaLazim: [
+      'perubahan hembusan angin di ketinggian dan potensi gangguan interferensi magnetik sebelum kalibrasi kompas di area lapangan Sentra Budi Perkasa',
+      'kebutuhan sinkronisasi kecepatan putar gimbal dan pergerakan stick yaw-roll saat memulai Shoot Orbit agar objek gedung tetap presisi di tengah frame'
+    ]
+  },
   akademik: {
     domain: 'akademik',
     labelResmi: 'Bimbingan Belajar Mandiri, Konsentrasi Akademik, dan Literasi Siswa Asrama',
@@ -360,6 +385,16 @@ export const KEMENSOS_KNOWLEDGE_BASE: Record<KnowledgeDomain, KnowledgeDomainEnt
 };
 
 export function detectKnowledgeDomain(inputs: Partial<ReportInputs>): KnowledgeDomain {
+  const combinedTextForDrone = `${inputs.judul || ''} ${inputs.permasalahan || ''} ${inputs.solusi || ''} ${inputs.subJudulPermasalahan || ''}`.toLowerCase();
+  if (
+    inputs.jenisPenugasan === 'drone' ||
+    String(inputs.dailyPreset || '').toLowerCase().includes('drone') ||
+    /(drone|pesawat drone|sentra budi perkasa|shoot orbit|cinematik|sinematik|penerbangan drone|pre-flight|return-to-home|\buav\b)/.test(
+      combinedTextForDrone
+    )
+  ) {
+    return 'drone_sentra';
+  }
   if (inputs.aktifFiturPelatihan) return 'pelatihan';
   if (inputs.sertakanDetailSuratTugas) return 'surat_tugas';
   if (inputs.aktifFiturUpacara) return 'upacara';
@@ -861,7 +896,10 @@ export function generateParaphrasedFormalReport(
 
   const khususTujuan = `1. Tujuan Umum:\n   Mewujudkan keberfungsian sosial, ketertiban karakter, dan kesejahteraan peserta didik di ${unitKerja} sesuai ${kb.rujukanRegulasi}.\n2. Tujuan Khusus:\n   a. Memetakan faktor pemicu kondisi di mana ${masalahPara1}.\n   b. Mengimplementasikan strategi ${solusiPara1} berbasis ${kb.pendekatanPeksos}.\n   c. Memastikan tercapainya indikator di mana ${capaianPick1}.`;
 
-  const khususPelaksanaan = `${kegOpening} Pada tanggal ${tanggalLaporan}, proses pendampingan dijalankan secara sistematis:\n1. Tahap Penjangkauan & Asesmen: Menggali konteks ${masalahPara2} secara empatik tanpa penghakiman.\n2. Tahap Perencanaan Kontrak Perilaku: Menyepakati langkah perbaikan bersama peserta didik berlandaskan ${kb.pendekatanPeksos}.\n3. Tahap Pelaksanaan Intervensi: Menerapkan secara langsung ${solusiPara1}.\n4. Tahap Evaluasi & Pemantauan: Melaksanakan ${monitoringPick} dan mencatat progres pada buku log pengasuhan.`;
+  const khususPelaksanaan =
+    domain === 'drone_sentra'
+      ? `${kegOpening} Pada tanggal ${tanggalLaporan}, pelaksanaan penugasan Surat Tugas Kepala Sekolah di kawasan Sentra Budi Perkasa dijalankan melalui tahapan pra-terbang dan urutan cinematik sebagai berikut:\n1. Pengawasan Penyiapan Pesawat Drone (Pre-Flight): Memverifikasi Naskah Surat Tugas ${stPemberi} (${stNo}), memeriksa baling-baling (propeller), daya & suhu baterai LiPo, gimbal/ND filter, SD card, kalibrasi kompas & IMU, GPS lock (≥12 satelit), dan sterilitas landing pad.\n2. Tahap Cinematik 1 — Takeoff & Establishing Reveal (Ascending Shot): Lepas landas vertikal perlahan menuju ketinggian 25–40 m sambil melakukan tilt-down halus membuka panorama gerbang serta lingkungan Sentra Budi Perkasa.\n3. Tahap Cinematik 2 — Shoot Orbit (Point of Interest 360°): Mengunci objek inti Sentra Budi Perkasa di tengah layar, lalu menerbangkan pesawat drone melingkar konstan 180°–360° guna memantau keliling kawasan dan perimeter keamanan.\n4. Tahap Cinematik 3 — Pull-Away / Dronie Cinematik: Manuver mundur dan naik secara diagonal menjauhi objek utama untuk menampilkan skala luas tata ruang Sentra Budi Perkasa.\n5. Tahap Cinematik 4 — Low-Altitude Tracking & Parallax Fly-By: Terbang menyamping sejajar koridor fasilitas pada ketinggian 10–15 m untuk memotret detail visual lingkungan secara dinamis.\n6. Tahap Cinematik 5 — High-Angle Top-Down (Bird's-Eye 90°) & Closing RTH: Pemetaan vertikal tegak lurus 90° dari ketinggian 50–80 m, dilanjutkan prosedur Return-to-Home (RTH), audit pasca-terbang, pencadangan footage, dan pelaporan kepada Kepala Sekolah.`
+      : `${kegOpening} Pada tanggal ${tanggalLaporan}, proses pendampingan dijalankan secara sistematis:\n1. Tahap Penjangkauan & Asesmen: Menggali konteks ${masalahPara2} secara empatik tanpa penghakiman.\n2. Tahap Perencanaan Kontrak Perilaku: Menyepakati langkah perbaikan bersama peserta didik berlandaskan ${kb.pendekatanPeksos}.\n3. Tahap Pelaksanaan Intervensi: Menerapkan secara langsung ${solusiPara1}.\n4. Tahap Evaluasi & Pemantauan: Melaksanakan ${monitoringPick} dan mencatat progres pada buku log pengasuhan.`;
 
   const khususHasil = `${hasilOpening} capaian kegiatan tercatat sebagai berikut:\n1. Resolusi Kasus: ${capitalizeFirst(hasilBody)}\n2. Stabilitas Ekosistem: Kondisi ${unitKerja} tetap kondusif dan mendukung rutinitas belajar maupun pengasuhan.\n3. Catatan Lapangan: ${capitalizeFirst(hasilNote)}`;
 
@@ -869,35 +907,96 @@ export function generateParaphrasedFormalReport(
   const khususTindakLanjut = `Melanjutkan pengawalan perilaku melalui ${monitoringPick} serta menyelaraskan pemantauan lintas sif di ${unitKerja}.`;
   const khususSimpulan = simpulan;
   const khususSaran = saran;
-  const khususMetodologiIlmiah = `Pendekatan kajian menggunakan praktik langsung pekerjaan sosial berbasis studi kasus asrama (Single-Subject Practice Evaluation) dengan observasi terstruktur, wawancara konseling mikro, dan dokumentasi log ${unitKerja}.`;
+  const khususMetodologiIlmiah =
+    domain === 'drone_sentra'
+      ? `Pelaksanaan penugasan menggunakan protokol inspeksi pra-terbang tanpa awak (CASR Part 107 / PM Perhubungan No. 37 Tahun 2020), pengamatan visual langsung (Visual Line of Sight/VLOS), serta pemetaan sinematografi udara terstruktur di kawasan Sentra Budi Perkasa.`
+      : `Pendekatan kajian menggunakan praktik langsung pekerjaan sosial berbasis studi kasus asrama (Single-Subject Practice Evaluation) dengan observasi terstruktur, wawancara konseling mikro, dan dokumentasi log ${unitKerja}.`;
   const khususPembahasanIlmiah = `Analisis lapangan menunjukkan bahwa perpaduan ${kb.pendekatanPeksos} dan langkah ${solusiPara2} berhasil menjembatani pemulihan dari kondisi ${masalahPara1} menuju ${capaianPick1}.`;
 
-  const tabelKegiatan: SpecialReportTableRow[] = [
-    {
-      id: `row-${seed}-1`,
-      tanggal: tanggalLaporan,
-      namaKegiatan: `1. Asesmen & Pendekatan Persuasif (${kb.labelResmi})`,
-      hasilKegiatan: `Terpetakannya faktor pemicu kasus di mana ${masalahPara1} serta terjalin komunikasi terbuka bersama peserta didik.`,
-      kendala: capitalizeFirst(kendalaPick) + '.',
-      saran: 'Terapkan komunikasi aktif empatik tanpa menghakimi dalam sesi penggalian informasi awal.'
-    },
-    {
-      id: `row-${seed}-2`,
-      tanggal: tanggalLaporan,
-      namaKegiatan: `2. Implementasi Intervensi (${kb.pendekatanPeksos.split(',')[0]})`,
-      hasilKegiatan: `Terlaksananya langkah operasional ${solusiPara1} dengan respons kooperatif dari peserta didik.`,
-      kendala: 'Membutuhkan keselarasan antara komitmen anak dan konsistensi pengingat pada rutinitas harian.',
-      saran: `Lakukan penguatan positif bertahap setiap kali peserta didik memenuhi target kesepakatan.`
-    },
-    {
-      id: `row-${seed}-3`,
-      tanggal: tanggalLaporan,
-      namaKegiatan: '3. Evaluasi Capaian & Monitoring Tindak Lanjut',
-      hasilKegiatan: `Tercapainya progres di mana ${capaianPick1}.`,
-      kendala: 'Perlu kesinambungan pencatatan antar-sif agar kebiasaan baru tetap terjaga.',
-      saran: `Jalankan ${monitoringPick} secara berkala.`
-    }
-  ];
+  const tabelKegiatan: SpecialReportTableRow[] =
+    domain === 'drone_sentra'
+      ? [
+          {
+            id: `row-${seed}-1`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: '1. Verifikasi Surat Tugas Kepala Sekolah & Pengawasan Penyiapan Pesawat Drone (Pre-Flight)',
+            hasilKegiatan:
+              'Propeller, rangka pesawat drone, baterai LiPo 100%, gimbal, kartu memori, kalibrasi IMU/kompas, dan GPS lock (≥12 satelit) terverifikasi layak terbang serta area landing pad steril.',
+            kendala: 'Perlu menghindari gangguan medan magnet besi saat kalibrasi kompas di sekitar bangunan.',
+            saran: 'Lakukan kalibrasi di lapangan terbuka dan gunakan checklist pra-terbang tertulis sebelum take-off.'
+          },
+          {
+            id: `row-${seed}-2`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: '2. Tahap Cinematik 1 — Takeoff & Establishing Reveal (Ascending Shot)',
+            hasilKegiatan:
+              'Pesawat drone lepas landas vertikal mulus ke ketinggian 25–40 meter disertai gerakan kamera tilt-down halus menampilkan keseluruhan gerbang dan lingkungan Sentra Budi Perkasa.',
+            kendala: 'Hembusan angin awal memerlukan penyesuaian mode terbang CineSmooth.',
+            saran: 'Pertahankan kecepatan naik vertikal konstan 2–3 m/s agar transisi gambar tetap sinematik.'
+          },
+          {
+            id: `row-${seed}-3`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: '3. Tahap Cinematik 2 — Shoot Orbit (Point of Interest / Circle Shot 360°) Sentra Budi Perkasa',
+            hasilKegiatan:
+              'Objek utama gedung dan halaman Sentra Budi Perkasa terkunci presisi di tengah layar saat drone mengorbit 180°–360° untuk memantau keamanan dan kondisi keliling kawasan.',
+            kendala: 'Menjaga koordinasi kecepatan stick yaw dan roll tetap seimbang agar lingkaran orbit mulus.',
+            saran: 'Gunakan fitur Point of Interest (POI) dengan radius aman bebas pepohonan dan kabel.'
+          },
+          {
+            id: `row-${seed}-4`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: '4. Tahap Cinematik 3 & 4 — Pull-Away (Dronie) & Tracking Parallax Fly-By',
+            hasilKegiatan:
+              'Rekaman mundur diagonal ke atas (Dronie) dan lintasan menyamping ketinggian 10–15 m berhasil menampakkan skala luas lahan, koridor fasilitas, serta kedalaman visual kawasan.',
+            kendala: 'Pengawasan jarak pandang (Visual Line of Sight) wajib dijaga di antara kanopi pohon.',
+            saran: 'Tempatkan visual observer untuk memantau sisi belakang lintasan drone saat manuver Pull-Away.'
+          },
+          {
+            id: `row-${seed}-5`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: "5. Tahap Cinematik 5 — High-Angle Top-Down (Bird's-Eye 90°) Pengawasan Perimeter",
+            hasilKegiatan:
+              'Gimbal diarahkan tegak lurus 90° ke bawah dari ketinggian 50–80 m guna memetakan tata letak atap gedung, jalur akses, dan titik pengawasan lingkungan Sentra Budi Perkasa.',
+            kendala: 'Kontras cahaya matahari siang berpotensi memengaruhi eksposur atap bangunan.',
+            saran: 'Gunakan ND Filter dan kunci shutter speed manual (1/50–1/100 s) agar gambar tidak overexposed.'
+          },
+          {
+            id: `row-${seed}-6`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: '6. Tahap Cinematik 6 — Closing Shot, Return-to-Home (RTH) & Pelaporan Kepala Sekolah',
+            hasilKegiatan:
+              'Drone mendarat presisi di landing pad, audit pasca-terbang (suhu baterai & motor) aman, seluruh file video Shoot Orbit & tahapan cinematik dicadangkan serta dilaporkan ke Kepala Sekolah.',
+            kendala: 'Kapasitas baterai tersisa ±25% saat memasuki fase pendaratan akhir.',
+            saran: 'Mulai prosedur Return-to-Home (RTH) paling lambat saat indikator baterai menyentuh 30%.'
+          }
+        ]
+      : [
+          {
+            id: `row-${seed}-1`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: `1. Asesmen & Pendekatan Persuasif (${kb.labelResmi})`,
+            hasilKegiatan: `Terpetakannya faktor pemicu kasus di mana ${masalahPara1} serta terjalin komunikasi terbuka bersama peserta didik.`,
+            kendala: capitalizeFirst(kendalaPick) + '.',
+            saran: 'Terapkan komunikasi aktif empatik tanpa menghakimi dalam sesi penggalian informasi awal.'
+          },
+          {
+            id: `row-${seed}-2`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: `2. Implementasi Intervensi (${kb.pendekatanPeksos.split(',')[0]})`,
+            hasilKegiatan: `Terlaksananya langkah operasional ${solusiPara1} dengan respons kooperatif dari peserta didik.`,
+            kendala: 'Membutuhkan keselarasan antara komitmen anak dan konsistensi pengingat pada rutinitas harian.',
+            saran: `Lakukan penguatan positif bertahap setiap kali peserta didik memenuhi target kesepakatan.`
+          },
+          {
+            id: `row-${seed}-3`,
+            tanggal: tanggalLaporan,
+            namaKegiatan: '3. Evaluasi Capaian & Monitoring Tindak Lanjut',
+            hasilKegiatan: `Tercapainya progres di mana ${capaianPick1}.`,
+            kendala: 'Perlu kesinambungan pencatatan antar-sif agar kebiasaan baru tetap terjaga.',
+            saran: `Jalankan ${monitoringPick} secara berkala.`
+          }
+        ];
 
   return {
     seed,

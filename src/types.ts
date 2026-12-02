@@ -66,7 +66,7 @@ export interface ReportInputs {
   nomorSuratTugas?: string;
   tanggalSuratTugas?: string;
   pemberiTugas?: string;
-  jenisPenugasan?: 'pelatihan' | 'operasional' | 'mpls' | 'lainnya';
+  jenisPenugasan?: 'pelatihan' | 'operasional' | 'mpls' | 'drone' | 'lainnya';
   modulPelatihan?: string;
   namaPelatihan?: string;
   durasiPelatihan?: string;
@@ -239,7 +239,7 @@ export interface DailyPreset {
   solusi: string;
   label?: string;
   isTemplateRhk?: boolean;
-  kategoriTemplate?: 'bangun_tidur' | 'sholat' | 'makan' | 'minggat_bolos' | 'merokok' | 'asrama_lainnya';
+  kategoriTemplate?: 'bangun_tidur' | 'sholat' | 'makan' | 'minggat_bolos' | 'merokok' | 'asrama_lainnya' | 'surat_tugas_drone';
   mekanisme?: string[];
 }
 

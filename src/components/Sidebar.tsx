@@ -381,6 +381,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (inputs.rhk !== 'custom' && indexStr !== '' && RHK_DATA[inputs.rhk]) {
       const scenario = RHK_DATA[inputs.rhk].scenarios[parseInt(indexStr, 10)];
       if (scenario) {
+        const isDroneScenario =
+          inputs.rhk === '6' &&
+          /(drone|sentra budi perkasa|shoot orbit|cinematik)/i.test(`${scenario.label} ${scenario.p} ${scenario.s}`);
         const nextInputs: ReportInputs = {
           ...inputs,
           dailyPreset: '',
@@ -388,7 +391,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           subJudulPermasalahan: '',
           permasalahan: scenario.p,
           solusi: scenario.s,
-          judul: RHK_DATA[inputs.rhk].judul
+          judul: RHK_DATA[inputs.rhk].judul,
+          ...(isDroneScenario
+            ? {
+                sertakanDetailSuratTugas: true,
+                jenisPenugasan: 'drone',
+                pemberiTugas:
+                  inputs.pemberiTugas && !inputs.pemberiTugas.toLowerCase().includes('direktur')
+                    ? inputs.pemberiTugas
+                    : 'Kepala Sekolah'
+              }
+            : {})
         };
         nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
         setInputs(nextInputs);
@@ -415,6 +428,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ? 'Upacara Bendera (Pelatihan Petugas Upacara)'
         : undefined;
 
+    const isDronePreset = key.startsWith('tpl_rhk6_drone') || preset.kategoriTemplate === 'surat_tugas_drone';
     const officialJudul = RHK_DATA[preset.targetRhk]?.judul || preset.judul;
     const nextInputs: ReportInputs = {
       ...inputs,
@@ -426,7 +440,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       permasalahan: preset.permasalahan,
       solusi: preset.solusi,
       ...(preset.mekanisme ? { tahapanIntervensiPeksos: preset.mekanisme.join('\n') } : {}),
-      ...(upacaraName ? { jenisUpacara: upacaraName, aktifFiturUpacara: true } : {})
+      ...(upacaraName ? { jenisUpacara: upacaraName, aktifFiturUpacara: true } : {}),
+      ...(isDronePreset
+        ? {
+            sertakanDetailSuratTugas: true,
+            jenisPenugasan: 'drone',
+            pemberiTugas:
+              inputs.pemberiTugas && !inputs.pemberiTugas.toLowerCase().includes('direktur')
+                ? inputs.pemberiTugas
+                : 'Kepala Sekolah'
+          }
+        : {})
     };
 
     if (key === 'kunjungan_ortu') {
@@ -1127,6 +1151,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 Boolean(p.isTemplateRhk && p.kategoriTemplate === 'asrama_lainnya')
                             },
                             {
+                              id: 'surat_tugas_drone',
+                              title: '🚁 Surat Tugas Drone & Sentra Budi Perkasa',
+                              badge: '4 Preset RHK 6',
+                              filterFn: ([, p]: [string, (typeof DAILY_PRESETS)[string]]) =>
+                                Boolean(p.isTemplateRhk && p.kategoriTemplate === 'surat_tugas_drone')
+                            },
+                            {
                               id: 'rutin_harian',
                               title: '📋 Kasus Harian & Rutinitas Pembinaan',
                               badge: '19 Preset',
@@ -1276,6 +1307,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 </option>
                               ))}
                           </optgroup>
+                          <optgroup label="🚁 [TEMPLATE RHK 6] Surat Tugas Kepala Sekolah: Drone & Sentra Budi Perkasa (4 Variasi)">
+                            {Object.entries(DAILY_PRESETS)
+                              .filter(([, p]) => p.isTemplateRhk && p.kategoriTemplate === 'surat_tugas_drone')
+                              .map(([key, p]) => (
+                                <option key={key} value={key}>
+                                  {p.label || p.judul}
+                                </option>
+                              ))}
+                          </optgroup>
                           <optgroup label="Kasus Sering Terjadi & Rutinitas Pembinaan (19 Preset)">
                             {Object.entries(DAILY_PRESETS)
                               .filter(([, p]) => !p.isTemplateRhk)
@@ -1300,6 +1340,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             {RHK_DATA[inputs.rhk]?.scenarios?.length || 167} Kasus · 1.002 Total
                           </span>
                         </div>
+
+                        {inputs.rhk === '6' && (
+                          <div className="p-2 rounded-lg bg-sky-50 border border-sky-200 space-y-1.5">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-[10.5px] font-bold text-sky-950 leading-tight">
+                                🚁 Surat Tugas Kepala Sekolah: Drone & Sentra Budi Perkasa
+                              </span>
+                              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-sky-200/80 text-sky-950 shrink-0">
+                                Shoot Orbit + Cinematik
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => applyDailyPresetKey('tpl_rhk6_drone_sentra_lengkap')}
+                              className="w-full py-1.5 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition-colors cursor-pointer text-center shadow-2xs"
+                            >
+                              Terapkan Naskah Drone, Penyiapan Pesawat & Tahapan Cinematik
+                            </button>
+                          </div>
+                        )}
+
                         <input
                           type="text"
                           value={scenarioSearchQuery}

@@ -35,7 +35,12 @@ export function generateDynamicRecommendation(
     jLower.includes('piket') ||
     mLower.includes('penugasan') ||
     mLower.includes('surat tugas') ||
-    mLower.includes('direktur')
+    mLower.includes('direktur') ||
+    mLower.includes('kepala sekolah') ||
+    mLower.includes('drone') ||
+    mLower.includes('sentra budi perkasa') ||
+    mLower.includes('shoot orbit') ||
+    mLower.includes('cinematik')
   ) {
     category = 'penugasan_direktur';
   } else if (
@@ -128,6 +133,8 @@ export function generateDynamicRecommendation(
         pt2 = `2. Mengaplikasikan teknik Active Listening dan komunikasi empatik OARS dalam interaksi sehari-hari guna memperkuat figur lekat (attachment figure) yang aman bagi anak asrama.`;
       } else if (jLower.includes('perilaku') || jLower.includes('abc')) {
         pt2 = `2. Menerapkan instrumen analisis ABC (Antecedent-Behavior-Consequence) dan sistem token economy secara konsisten untuk membentuk kebiasaan adaptif peserta didik.`;
+      } else if (mLower.includes('drone') || mLower.includes('sentra budi perkasa') || mLower.includes('orbit') || mLower.includes('cinematik')) {
+        pt2 = `2. Menegakkan daftar periksa keselamatan pra-terbang pesawat drone (propeller, baterai LiPo, kalibrasi IMU/kompas, GPS lock), mengawal eksekusi Shoot Orbit serta seluruh tahapan cinematik secara aman di Sentra Budi Perkasa, dan mengamankan arsip footage video.`;
       } else {
         pt2 = `2. Menyusun laporan hasil pelaksanaan tugas kedinasan dan rekomendasi tindak lanjut penugasan sesuai standar operasional yang ditetapkan oleh Direktur/Pimpinan.`;
       }
@@ -189,6 +196,8 @@ export function generateDynamicRecommendation(
       p2 = `2. Merekomendasikan integrasi jadwal perawatan diri (self-care) dan ruang refleksi emosional rutin guna menjaga ketahanan mental pengasuh asrama secara berkelanjutan.`;
     } else if (jLower.includes('pencatatan') || jLower.includes('pelaporan')) {
       p2 = `2. Merekomendasikan penerapan formulir pelaporan standar dan rapat bulanan Tim Satgas Sekolah Rakyat (Satgas SR) untuk memastikan perlindungan optimal peserta didik.`;
+    } else if (mLower.includes('drone') || mLower.includes('sentra budi perkasa') || mLower.includes('orbit') || mLower.includes('cinematik')) {
+      p2 = `2. Merekomendasikan evaluasi rutin hasil dokumentasi udara Shoot Orbit dan tahapan cinematik lingkungan Sentra Budi Perkasa bersama Kepala Sekolah serta pengarsipan log keselamatan pesawat drone.`;
     } else {
       p2 = `2. Merekomendasikan tindak lanjut hasil pelatihan/penugasan Direktur/Pimpinan agar materi modul Pusdiklatbangprof Kemensos RI dapat terintegrasi dengan standar pengasuhan asrama.`;
     }

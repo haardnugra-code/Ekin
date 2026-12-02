@@ -221,6 +221,30 @@ export const RHK_ADDITIONAL_ACTIVITY_PRESETS: Record<string, RhkAdditionalActivi
       namaKegiatan: 'Pendampingan Kegiatan Khusus Sekolah / MPLS / Penugasan Kedinasan Pimpinan',
       keterangan:
         'Melaksanakan tugas tambahan kedinasan sesuai Surat Tugas Direktur Sekolah Rakyat Terintegrasi 31 Palembang secara akuntabel dan terdokumentasi.'
+    },
+    {
+      id: 'rhk6_drone_preflight',
+      namaKegiatan: 'Verifikasi Surat Tugas Kepala Sekolah & Pengawasan Penyiapan Pesawat Drone (Pre-Flight Check)',
+      keterangan:
+        'Mengawasi pengecekan propeller/rangka pesawat drone, daya baterai LiPo 100%, kalibrasi IMU & kompas, GPS lock (≥12 satelit), ND filter/gimbal, serta sterilitas area landing pad di Sentra Budi Perkasa.'
+    },
+    {
+      id: 'rhk6_drone_shoot_orbit',
+      namaKegiatan: 'Eksekusi Shoot Orbit (Point of Interest 360°) & Pengawasan Lingkungan Sentra Budi Perkasa',
+      keterangan:
+        'Mengunci gedung utama/kawasan Sentra Budi Perkasa sebagai Point of Interest (POI) lalu menerbangkan drone melingkar halus 180°–360° untuk memantau perimeter, fasilitas, dan keamanan lingkungan.'
+    },
+    {
+      id: 'rhk6_drone_tahapan_cinematik',
+      namaKegiatan: 'Rangkaian Tahapan Cinematik Udara (Establishing Reveal, Pull-Away Dronie, Tracking Parallax & Top-Down 90°)',
+      keterangan:
+        'Menjalankan urutan manuver cinematik: Takeoff Ascending Reveal, Pull-Away/Dronie diagonal, Low-Altitude Tracking sejajar koridor, hingga High-Angle Bird’s-Eye 90° di lingkungan Sentra Budi Perkasa.'
+    },
+    {
+      id: 'rhk6_drone_rth_pelaporan',
+      namaKegiatan: 'Pendaratan Aman Return-to-Home (RTH), Audit Pasca-Terbang & Pelaporan ke Kepala Sekolah',
+      keterangan:
+        'Mengawal pendaratan presisi, pengecekan suhu baterai/motor pasca-terbang, pencadangan file footage cinematik, serta penyusunan berita acara pengawasan lingkungan Sentra Budi Perkasa untuk Kepala Sekolah.'
     }
   ]
 };

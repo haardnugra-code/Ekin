@@ -32,7 +32,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ReportInputs, LaporanKegiatanTambahanRow } from '../types';
-import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES } from '../data/presets';
+import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES, DAILY_PRESETS } from '../data/presets';
+import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import { checkActiveTokenSession, getRemainingDays } from '../utils/tokenManager';
 import { compressImage } from '../utils/imageCompressor';
 import { getPresetsForRhk, buildDefaultLaporanKegiatanRows } from '../utils/laporanKegiatanTambahan';
@@ -1432,7 +1433,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {/* Detail Input Surat Tugas (Hanya muncul saat ON) */}
               {inputs.sertakanDetailSuratTugas && (
                 <div className="p-3.5 pt-2 border-t border-indigo-200/80 space-y-2.5 text-xs bg-white/80">
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -1491,6 +1492,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className="p-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg text-[10.5px] font-bold text-indigo-950 cursor-pointer"
                     >
                       🏫 Panitia MPLS
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const dronePreset = DAILY_PRESETS.tpl_rhk6_drone_sentra_lengkap;
+                        setInputs((prev) => ({
+                          ...prev,
+                          rhk: '6',
+                          dailyPreset: 'tpl_rhk6_drone_sentra_lengkap',
+                          skenario: '',
+                          sertakanDetailSuratTugas: true,
+                          jenisPenugasan: 'drone',
+                          pemberiTugas: 'Kepala Sekolah',
+                          judul: getOfficialRhkTitle('6', dronePreset?.judul),
+                          subJudulPermasalahan:
+                            'Surat Tugas Kepala Sekolah: Penerbangan Drone, Penyiapan Pesawat & Pengawasan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)',
+                          permasalahan:
+                            dronePreset?.permasalahan ||
+                            'Penugasan resmi Kepala Sekolah untuk penerbangan drone, pengawasan penyiapan pesawat drone, serta pengawasan lingkungan Sentra Budi Perkasa mulai dari Shoot Orbit hingga tahapan cinematik.',
+                          solusi:
+                            dronePreset?.solusi ||
+                            'Melaksanakan pengawasan pra-terbang pesawat drone, Shoot Orbit 360°, serta 6 tahapan cinematik di lingkungan Sentra Budi Perkasa dan melaporkannya kepada Kepala Sekolah.',
+                          tahapanIntervensiPeksos: dronePreset?.mekanisme
+                            ? dronePreset.mekanisme.join('\n')
+                            : prev.tahapanIntervensiPeksos,
+                        }));
+                        handleApplyAndGenerate('Surat Tugas Drone Sentra Budi Perkasa');
+                      }}
+                      className="p-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-300 rounded-lg text-[10.5px] font-bold text-sky-950 cursor-pointer"
+                    >
+                      🚁 Drone Sentra Budi Perkasa
                     </button>
                   </div>
 

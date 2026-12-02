@@ -612,9 +612,10 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   ];
 
   const rhk6Keywords = [
-    'surat tugas', 'st-', 'penugasan direktur', 'penugasan pimpinan', 'pelatihan', 'diklat', 'bimtek',
+    'surat tugas', 'st-', 'penugasan direktur', 'penugasan pimpinan', 'kepala sekolah', 'pelatihan', 'diklat', 'bimtek',
     'workshop', 'seminar', 'webinar', 'rapat koordinasi', 'mpls', 'kepanitiaan', 'piket operasional',
-    'dinas luar', 'pengganti piket', 'perintah atasan', 'home visit', 'case conference', 'akreditasi', 'audit'
+    'dinas luar', 'pengganti piket', 'perintah atasan', 'home visit', 'case conference', 'akreditasi', 'audit',
+    'drone', 'pesawat drone', 'penerbangan drone', 'sentra budi perkasa', 'shoot orbit', 'orbit', 'cinematik', 'sinematik', 'pre-flight'
   ];
 
   rhk1Keywords.forEach((kw) => {
@@ -657,7 +658,16 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   if (text.includes('shalat') || text.includes('mengaji') || text.includes('kunjungan orang tua') || text.includes('pola asuh')) score3 += 6;
   if (text.includes('menangis histeris') || text.includes('trauma') || text.includes('pukul') || text.includes('marah')) score4 += 5;
   if (text.includes('abk') || text.includes('disabilitas')) score5 += 10;
-  if (text.includes('surat tugas') || text.includes('pelatihan')) score6 += 10;
+  if (
+    text.includes('surat tugas') ||
+    text.includes('pelatihan') ||
+    text.includes('drone') ||
+    text.includes('sentra budi perkasa') ||
+    text.includes('shoot orbit') ||
+    text.includes('cinematik')
+  ) {
+    score6 += 10;
+  }
 
   const scores = [
     { rhk: '1' as const, score: score1 },

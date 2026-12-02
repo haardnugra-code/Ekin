@@ -2165,6 +2165,75 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
       "4. Memberikan bimbingan bertahap dengan kalimat sederhana serta apresiasi positif atas setiap kemandirian siswa.",
       "5. Berkoordinasi secara berkala dengan Guru Pembimbing Khusus/BK terkait perkembangan adaptasi siswa."
     ]
+  },
+
+  // --- TEMPLATE RHK 6: SURAT TUGAS KEPALA SEKOLAH — PENERBANGAN DRONE & PENGAWASAN SENTRA BUDI PERKASA ---
+  tpl_rhk6_drone_sentra_lengkap: {
+    targetRhk: "6",
+    judul: OFFICIAL_RHK_TITLES["6"],
+    label: "[TEMPLATE RHK 6] Surat Tugas Kepala Sekolah: Penerbangan Drone, Penyiapan Pesawat & Pengawasan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)",
+    isTemplateRhk: true,
+    kategoriTemplate: "surat_tugas_drone",
+    permasalahan: "[TEMPLATE RHK 6 — SURAT TUGAS KEPALA SEKOLAH] Pelaksanaan penugasan resmi Kepala Sekolah berdasarkan Surat Tugas kedinasan untuk melakukan penerbangan drone, pengawasan penyiapan pesawat drone (pre-flight inspection & keselamatan ruang udara), serta pengawasan visual lingkungan Sentra Budi Perkasa yang dimulai dari manuver Shoot Orbit hingga rangkaian tahapan cinematik secara aman, stabil, dan terdokumentasi.",
+    solusi: "Melaksanakan mandat Surat Tugas Kepala Sekolah melalui protokol keselamatan penerbangan sipil tanpa awak (CASR Part 107 / PM Perhubungan No. 37 Tahun 2020) dan tata kelola dokumentasi udara Sentra Budi Perkasa. Tahapan lengkap meliputi: (1) Pengawasan Penyiapan Pesawat Drone (Pre-Flight): Inspeksi fisik rangka & baling-baling (propeller), cek daya dan suhu baterai LiPo, kalibrasi kompas & IMU, verifikasi GPS lock/Home Point, pengamanan SD card/gimbal, serta pemetaan zona aman lepas landas; (2) Tahap Cinematik 1 — Takeoff & Establishing Reveal: Lepas landas vertikal mulus ke ketinggian 25–40 m sambil tilt-down halus membuka panorama kawasan Sentra Budi Perkasa; (3) Tahap Cinematik 2 — Shoot Orbit (Point of Interest 360°): Mengunci gedung utama/area inti Sentra Budi Perkasa pada titik tengah frame dan menerbangkan drone melingkar konstan 180°–360° untuk pengawasan keliling lingkungan; (4) Tahap Cinematik 3 — Dolly Out / Pull-Away (Dronie Cinematik): Bergerak mundur diagonal ke atas memperlihatkan skala luas kawasan dan akses lingkungan Sentra Budi Perkasa; (5) Tahap Cinematik 4 — Low-Altitude Tracking & Parallax Fly-By: Melintas sejajar koridor fasilitas Sentra Budi Perkasa pada ketinggian 10–15 m; (6) Tahap Cinematik 5 — High-Angle Top-Down (Bird's-Eye 90°): Mengarahkan gimbal 90° tegak lurus ke bawah di ketinggian 50–80 m untuk pemetaan tata ruang & titik keamanan kawasan; serta (7) Tahap Cinematik 6 — Closing, Return-to-Home (RTH) & Pelaporan: Pendaratan aman, audit pasca-terbang, pencadangan footage sinematik, dan penyerahan laporan pengawasan kepada Kepala Sekolah.",
+    mekanisme: [
+      "1. Verifikasi Naskah Surat Tugas Kepala Sekolah & Pengawasan Penyiapan Pesawat Drone (Pre-Flight): Pemeriksaan propeller, baterai LiPo, gimbal, kartu memori, kalibrasi kompas/IMU, GPS lock, dan steril area take-off pad.",
+      "2. Tahap Cinematik 1 — Takeoff & Establishing Reveal (Ascending Shot): Lepas landas vertikal perlahan hingga ketinggian 25–40 meter disertai tilt-down lembut untuk menampilkan gerbang dan keseluruhan kawasan Sentra Budi Perkasa.",
+      "3. Tahap Cinematik 2 — Shoot Orbit (Point of Interest / Circle Shot 360°): Mengunci bangunan/objek utama Sentra Budi Perkasa sebagai Point of Interest, lalu memutar drone melingkar 180°–360° pada kecepatan serta radius konstan.",
+      "4. Tahap Cinematik 3 — Pull-Away / Dronie Cinematik (Reveal Skala Kawasan): Menggerakkan pesawat drone mundur dan menanjak secara diagonal untuk memvisualisasikan batas area serta tata letak lingkungan Sentra Budi Perkasa.",
+      "5. Tahap Cinematik 4 — Tracking Shot & Parallax Fly-By: Menyusuri koridor halaman, asrama, dan sarana lingkungan Sentra Budi Perkasa pada ketinggian aman 10–15 meter guna menghasilkan efek kedalaman visual (parallax).",
+      "6. Tahap Cinematik 5 — High-Angle Top-Down (Bird's-Eye View 90°): Memosisikan kamera gimbal 90° menghadap tegak lurus ke bawah di ketinggian 50–80 meter untuk pengawasan atap gedung, akses jalan, dan keamanan perimeter.",
+      "7. Tahap Cinematik 6 — Closing Shot, Return-to-Home (RTH) & Post-Flight Audit: Pendaratan presisi di landing pad, pemeriksaan suhu baterai/motor pasca-terbang, pengamanan file video sinematik, dan pelaporan resmi kepada Kepala Sekolah."
+    ]
+  },
+  tpl_rhk6_drone_preflight: {
+    targetRhk: "6",
+    judul: OFFICIAL_RHK_TITLES["6"],
+    label: "[TEMPLATE RHK 6] Pengawasan Penyiapan Pesawat Drone (Pre-Flight Safety, Kalibrasi & Izin Terbang) Surat Tugas Kepala Sekolah",
+    isTemplateRhk: true,
+    kategoriTemplate: "surat_tugas_drone",
+    permasalahan: "[TEMPLATE RHK 6 — PENYIAPAN PESAWAT DRONE] Adanya penugasan melalui Surat Tugas Kepala Sekolah untuk melaksanakan pengawasan ketat terhadap penyiapan pesawat drone sebelum penerbangan di kawasan Sentra Budi Perkasa guna mencegah malfungsi teknis, kehilangan sinyal GPS, atau risiko keselamatan di area publik.",
+    solusi: "Melaksanakan SOP Pengawasan Penyiapan Pesawat Drone (Pre-Flight Safety Protocol) secara berlapis sebelum eksekusi penerbangan dan shoot orbit di lingkungan Sentra Budi Perkasa. Langkah pengawasan meliputi pemeriksaan integritas airframe dan kunci baling-baling (propeller lock), pengukuran tegangan dan persentase baterai LiPo (100% penuh dan tidak menggelembung), pelepasan pelindung gimbal dan pembersihan lensa ND filter, kalibrasi kompas dan IMU jauh dari gangguan medan magnet besi, verifikasi jumlah satelit GPS lock (minimal 12 satelit) serta pengaturan ketinggian Return-to-Home (RTH), pengecekan kecepatan angin dan zona larangan terbang (No-Fly Zone), hingga briefing keselamatan pengamat lapangan (visual observer).",
+    mekanisme: [
+      "1. Memverifikasi Surat Tugas resmi Kepala Sekolah, jadwal penerbangan, serta briefing tim pilot dan visual observer.",
+      "2. Mengawasi pemeriksaan fisik rangka pesawat drone, baut motor, serta kekencangan pengunci baling-baling (propeller).",
+      "3. Memeriksa kesiapan baterai LiPo (daya 100%, suhu normal, bebas kembung), remote controller, dan kapasitas SD card berkecepatan tinggi.",
+      "4. Mengawal kalibrasi kompas/IMU, verifikasi GPS lock (≥12 satelit), pengaturan batas ketinggian aman (geofencing), dan titik Home Point.",
+      "5. Mensterilkan area landing pad dari kerumunan sebelum memberi izin lepas landas untuk memulai rangkaian shoot orbit di Sentra Budi Perkasa."
+    ]
+  },
+  tpl_rhk6_drone_orbit_sentra: {
+    targetRhk: "6",
+    judul: OFFICIAL_RHK_TITLES["6"],
+    label: "[TEMPLATE RHK 6] Shoot Orbit (POI 360°) & Pengawasan Lingkungan Sentra Budi Perkasa dari Udara",
+    isTemplateRhk: true,
+    kategoriTemplate: "surat_tugas_drone",
+    permasalahan: "[TEMPLATE RHK 6 — SHOOT ORBIT SENTRA BUDI PERKASA] Penugasan Surat Tugas Kepala Sekolah untuk melakukan pengawasan menyeluruh terhadap kondisi tata ruang, kebersihan, keamanan perimeter, dan fasilitas layanan di lingkungan Sentra Budi Perkasa melalui manuver penerbangan drone Shoot Orbit dari berbagai sudut pandang udara.",
+    solusi: "Menerapkan teknik penerbangan Shoot Orbit (Point of Interest 360°) yang dipadukan dengan pemantauan visual kawasan Sentra Budi Perkasa. Pelaksanaan dimulai dengan mengunci titik pusat objek gedung utama/lingkungan Sentra Budi Perkasa pada layar monitor kendali, mengatur radius putaran aman dari pepohonan dan tiang listrik, menjaga kecepatan gerak melingkar yang stabil (3–5 m/s) dengan komposisi frame konsisten, serta melakukan penyisiran pengawasan pada area gerbang masuk, asrama, taman, dan fasilitas pendukung agar laporan pengawasan kepada Kepala Sekolah tersaji akurat dan komprehensif.",
+    mekanisme: [
+      "1. Menyelesaikan pengawasan pra-terbang pesawat drone dan menetapkan titik Point of Interest (POI) di pusat kawasan Sentra Budi Perkasa.",
+      "2. Menerbangkan drone pada ketinggian aman di atas garis puncak bangunan serta pepohonan sekitar area pengawasan.",
+      "3. Mengeksekusi Shoot Orbit melingkar 180° hingga 360° dengan gerakan yaw dan roll terkoordinasi halus agar objek Sentra Budi Perkasa tetap presisi di tengah layar.",
+      "4. Melakukan pemantauan visual kondisi perimeter pagar, akses jalan, sarana prasarana, serta aktivitas lingkungan Sentra Budi Perkasa secara real-time.",
+      "5. Mendaratkan pesawat drone melalui prosedur RTH aman dan merangkum hasil temuan pengawasan lingkungan untuk Kepala Sekolah."
+    ]
+  },
+  tpl_rhk6_drone_cinematic_stages: {
+    targetRhk: "6",
+    judul: OFFICIAL_RHK_TITLES["6"],
+    label: "[TEMPLATE RHK 6] Tahapan Cinematik Lengkap Penerbangan Drone (Orbit, Dronie, Tracking & Bird's-Eye) Sentra Budi Perkasa",
+    isTemplateRhk: true,
+    kategoriTemplate: "surat_tugas_drone",
+    permasalahan: "[TEMPLATE RHK 6 — TAHAPAN CINEMATIK DRONE] Kebutuhan penyusunan dan eksekusi naskah Surat Tugas Kepala Sekolah untuk produksi dokumentasi udara berstandar sinematik di lingkungan Sentra Budi Perkasa agar rekaman video memiliki alur bercerita yang runtut, bebas gerakan patah-patah, dan memvisualisasikan keseluruhan kawasan secara estetis.",
+    solusi: "Merancang dan menjalankan 6 Tahapan Cinematik Penerbangan Drone secara berurutan di lingkungan Sentra Budi Perkasa dengan setelan kamera manual (frame rate 24/30/60 fps, shutter speed 2x frame rate, profil warna netral, dan mode terbang CineSmooth). Rangkaian dimulai dari Tahap 1: Penyiapan & Pre-Flight Drone; Tahap 2: Establishing Ascending Reveal; Tahap 3: Shoot Orbit (POI 360°) sebagai inti pengenalan objek utama; Tahap 4: Pull-Away / Dronie untuk menampakkan luas bentang kawasan; Tahap 5: Low-Altitude Tracking & Parallax Fly-By sepanjang koridor fasilitas; serta Tahap 6: High-Angle Top-Down (Bird's-Eye 90°) dan Closing RTH Landing sebelum evaluasi footage bersama Kepala Sekolah.",
+    mekanisme: [
+      "1. Pra-Produksi & Pre-Flight: Pengaturan mode CineSmooth, kalibrasi gimbal/ND filter, cek baterai, serta verifikasi Surat Tugas Kepala Sekolah.",
+      "2. Tahap Cinematik 1 (Establishing Reveal): Take-off vertikal naik perlahan + tilt-down membuka lanskap gerbang dan lingkungan Sentra Budi Perkasa.",
+      "3. Tahap Cinematik 2 (Shoot Orbit / POI 360°): Gerakan melingkar halus mengelilingi gedung sentral Sentra Budi Perkasa menjaga fokus titik tengah konstan.",
+      "4. Tahap Cinematik 3 (Dronie / Pull-Away): Manuver mundur dan menanjak secara diagonal memperlihatkan kesatuan kompleks Sentra Budi Perkasa.",
+      "5. Tahap Cinematik 4 (Tracking & Parallax): Pergerakan menyamping rendah sejajar taman/bangunan menciptakan efek dimensi kedalaman visual.",
+      "6. Tahap Cinematik 5 (Bird's-Eye 90° & Closing RTH): Pengambilan sudut tegak lurus dari atas kawasan, dilanjutkan pendaratan aman dan serah terima hasil rekaman ke Kepala Sekolah."
+    ]
   }
 };
 
@@ -2496,7 +2565,12 @@ const RAW_RHK_DATA: Record<string, RhkCategory> = {
       { label: "Opsi 47: Penugasan Pengelolaan Gudang Logistik & Cadangan Kebutuhan Siswa", p: "Penugasan Direktur untuk menata stok logistik perlengkapan mandi, deterjen cuci, dan cadangan perlengkapan tidur peserta didik di gudang asrama.", s: "Menerapkan kartu stok barang keluar-masuk (FIFO) secara akuntabel dan memastikan distribusi perlengkapan mandi bulanan siswa tepat waktu." },
       { label: "Opsi 48: Penugasan Pendampingan Lomba Cerdas Cermat & Olimpiade Sains Siswa", p: "Penugasan pimpinan untuk membimbing karantina belajar malam dan mendampingi tim olimpiade akademik Sekolah Rakyat.", s: "Menyediakan ruang belajar khusus dan suplemen nutrisi bagi tim lomba serta mendampingi siswa di lokasi kompetisi hingga selesai." },
       { label: "Opsi 49: Bimbingan Teknis Penulisan Karya Tulis Ilmiah & Best Practice Pengasuhan", p: "Penugasan Direktur mengikuti workshop penulisan Best Practice dan Kajian Ilmiah Pekerjaan Sosial di lingkungan Sekolah Rakyat Kemensos RI.", s: "Menyusun laporan kajian intervensi berbasis bukti (Evidence-Based Practice) lengkap dengan tinjauan literatur jurnal ilmiah dan daftar pustaka APA Style." },
-      { label: "Opsi 50: Penugasan Tim Audit Internal Mutu Layanan Pengasuhan Akhir Tahun", p: "Penugasan Direktur dalam Tim Evaluasi Komprehensif Mutu Layanan Pengasuhan dan Penyusunan Laporan Tahunan Asrama Sekolah Rakyat.", s: "Mengolah data capaian RHK 1 sampai RHK 6 seluruh siswa asuh, menyusun matriks keberhasilan intervensi, dan menyerahkan laporan tahunan kepada pimpinan." }
+      { label: "Opsi 50: Penugasan Tim Audit Internal Mutu Layanan Pengasuhan Akhir Tahun", p: "Penugasan Direktur dalam Tim Evaluasi Komprehensif Mutu Layanan Pengasuhan dan Penyusunan Laporan Tahunan Asrama Sekolah Rakyat.", s: "Mengolah data capaian RHK 1 sampai RHK 6 seluruh siswa asuh, menyusun matriks keberhasilan intervensi, dan menyerahkan laporan tahunan kepada pimpinan." },
+      { label: "Opsi 51: Surat Tugas Kepala Sekolah — Penerbangan Drone, Pengawasan Penyiapan Pesawat & Lingkungan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)", p: "Penugasan resmi Kepala Sekolah melalui Naskah Surat Tugas untuk melaksanakan penerbangan drone, pengawasan penyiapan pesawat drone (pre-flight inspection & safety check), serta pengawasan visual lingkungan Sentra Budi Perkasa yang dimulai dari Shoot Orbit hingga rangkaian tahapan cinematik.", s: "Memverifikasi Surat Tugas Kepala Sekolah dan melakukan pengawasan penyiapan pesawat drone (cek baling-baling, baterai LiPo, kalibrasi IMU/kompas, GPS lock, dan steril area landing pad), dilanjutkan eksekusi tahapan cinematik secara berurutan: (1) Establishing Takeoff Reveal; (2) Shoot Orbit (Point of Interest 360°) mengelilingi kawasan Sentra Budi Perkasa; (3) Pull-Away/Dronie Cinematik; (4) Low-Altitude Tracking & Parallax Fly-By; (5) High-Angle Top-Down Bird's-Eye 90°; serta (6) Return-to-Home (RTH), audit pasca-terbang, dan penyerahan laporan pengawasan ke Kepala Sekolah." },
+      { label: "Opsi 52: Pengawasan Penyiapan Pesawat Drone (Pre-Flight Check, Kalibrasi & Keselamatan Ruang Udara) Surat Tugas Kepala Sekolah", p: "Penugasan Kepala Sekolah untuk melakukan pengawasan teknis penyiapan pesawat drone sebelum penerbangan dokumentasi dan pemantauan lingkungan di Sentra Budi Perkasa guna menjamin kelaikan terbang serta nihil insiden keselamatan.", s: "Menerapkan checklist pra-terbang pesawat drone (inspeksi fisik rangka & propeller, kapasitas dan suhu baterai, kalibrasi kompas dan IMU, GPS lock minimal 12 satelit, pengaturan ketinggian RTH, cek kecepatan angin, dan briefing visual observer) sebelum memulai manuver Shoot Orbit." },
+      { label: "Opsi 53: Shoot Orbit (Point of Interest 360°) & Pengawasan Lingkungan Sentra Budi Perkasa dari Udara", p: "Mandat Surat Tugas Kepala Sekolah untuk melaksanakan pengawasan perimeter, tata ruang fasilitas, kebersihan kawasan, dan aktivitas lingkungan Sentra Budi Perkasa dari udara menggunakan teknik manuver Shoot Orbit 360°.", s: "Mengunci objek utama Sentra Budi Perkasa sebagai Point of Interest (POI), menerbangkan pesawat drone secara melingkar stabil 180°–360° pada radius dan ketinggian aman, memantau titik keamanan serta kondisi lingkungan kawasan secara real-time, lalu menyusun laporan temuan visual bagi Kepala Sekolah." },
+      { label: "Opsi 54: Tahapan Cinematik Penerbangan Drone Sentra Budi Perkasa (Establishing Reveal, Orbit, Dronie, Tracking & Bird's-Eye)", p: "Penugasan Kepala Sekolah dalam penyusunan serta eksekusi tahapan cinematik penerbangan drone di lingkungan Sentra Budi Perkasa agar hasil dokumentasi udara tersaji runtut, sinematik, halus, dan informatif.", s: "Menjalankan 6 tahapan cinematik dengan mode CineSmooth: (1) Pra-terbang & kalibrasi gimbal/ND filter; (2) Takeoff Ascending Reveal membuka lanskap kawasan; (3) Shoot Orbit (POI 360°); (4) Pull-Away/Dronie diagonal; (5) Tracking & Parallax Fly-By sejajar koridor Sentra Budi Perkasa; dan (6) Top-Down Bird's-Eye 90° serta pendaratan Return-to-Home (RTH)." },
+      { label: "Opsi 55: Audit Pasca-Terbang (Post-Flight), Kurasi Footage Cinematik & Pelaporan Pengawasan Sentra Budi Perkasa", p: "Tindak lanjut Surat Tugas Kepala Sekolah pada fase pasca-penerbangan drone meliputi audit kelaikan pesawat drone setelah mendarat, pengamanan kartu memori footage sinematik, dan pelaporan kondisi lingkungan Sentra Budi Perkasa.", s: "Melaksanakan prosedur Return-to-Home (RTH) dan landing safety check, memeriksa kondisi suhu baterai serta motor pasca-terbang, mencadangkan seluruh file video Shoot Orbit dan tahapan cinematik, serta menyerahkan laporan resmi pengawasan lingkungan Sentra Budi Perkasa kepada Kepala Sekolah." }
     ]
   }
 };

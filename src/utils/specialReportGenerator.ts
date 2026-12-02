@@ -316,6 +316,23 @@ export function generateContextualReferences(
     );
     extraKeywords.push('Resolusi Konflik Teman Sebaya');
   }
+  if (
+    combined.includes('drone') ||
+    combined.includes('orbit') ||
+    combined.includes('cinematik') ||
+    combined.includes('sinematik') ||
+    combined.includes('sentra budi perkasa')
+  ) {
+    extraRefs.push(
+      'Kementerian Perhubungan Republik Indonesia. (2020). Peraturan Menteri Perhubungan Nomor 37 Tahun 2020 tentang Pengoperasian Pesawat Udara Tanpa Awak di Ruang Udara yang Dilayani Indonesia (CASR Part 107). Jakarta.',
+      'Federal Aviation Administration (FAA). (2023). Remote Pilot — Small Unmanned Aircraft Systems Study Guide & Pre-Flight Safety Inspection Protocol. U.S. Department of Transportation.'
+    );
+    extraKeywords.push(
+      'Pengawasan Penyiapan Drone',
+      'Shoot Orbit & Tahapan Cinematik',
+      'Lingkungan Sentra Budi Perkasa'
+    );
+  }
 
   const mergedRefs = Array.from(new Set([...extraRefs, ...ctx.referensiIlmiah])).sort((a, b) =>
     a.localeCompare(b, 'id')
