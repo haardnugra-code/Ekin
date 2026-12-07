@@ -50,6 +50,8 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedAsramaRhkFilter, setSelectedAsramaRhkFilter] = useState<string>('all');
+  const [visibleLimit, setVisibleLimit] = useState<number>(60);
   const [customTemplates, setCustomTemplates] = useState<CustomRhkTemplate[]>(() => {
     try {
       const saved = localStorage.getItem('peksos_custom_rhk_templates');
@@ -259,6 +261,8 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
       solusi: string;
       mekanisme?: string[];
       isTemplateRhk?: boolean;
+      isKasusHarianAsrama?: boolean;
+      sumberReferensi?: string;
       kategoriTemplate?: string;
       isDailyPreset?: boolean;
       dailyPresetKey?: string;
@@ -266,7 +270,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
       isCustom?: boolean;
     }> = [];
 
-    // 1. Add 125 Special [TEMPLATE RHK] Variations first (Bangun Tidur, Sholat, Makan, Minggat/Bolos, Merokok, Asrama Lainnya)
+    // 1. Add Special [TEMPLATE RHK] Variations first (Bangun Tidur, Sholat, Makan, Minggat/Bolos, Merokok, Asrama Lainnya)
     Object.entries(DAILY_PRESETS).forEach(([key, preset]) => {
       if (preset.isTemplateRhk) {
         const topicMap: Record<string, string> = {
@@ -275,7 +279,8 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
           makan: 'Makan & Gizi Asrama',
           minggat_bolos: 'Minggat / Bolos Keluar Asrama',
           merokok: 'Merokok & Vape',
-          asrama_lainnya: 'Persoalan Asrama Lainnya'
+          asrama_lainnya: 'Persoalan Asrama Lainnya',
+          surat_tugas_drone: 'Surat Tugas Drone & Sentra'
         };
         list.push({
           id: `tpl-rhk-${key}`,
@@ -295,9 +300,31 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
       }
     });
 
-    // 2. Add Regular Daily Presets
+    // 2a. Add 300 Boarding-School Daily Cases (50 per RHK across RHK 1-6)
     Object.entries(DAILY_PRESETS).forEach(([key, preset]) => {
-      if (!preset.isTemplateRhk) {
+      if (preset.isKasusHarianAsrama) {
+        list.push({
+          id: `asrama-${key}`,
+          categoryKey: 'kasus_asrama_300',
+          categoryLabel: preset.sumberReferensi
+            ? `RHK ${preset.targetRhk} · ${preset.sumberReferensi}`
+            : `Kasus Asrama RHK ${preset.targetRhk}`,
+          rhkTarget: preset.targetRhk,
+          title: preset.label || preset.judul,
+          permasalahan: preset.permasalahan,
+          solusi: preset.solusi,
+          isKasusHarianAsrama: true,
+          sumberReferensi: preset.sumberReferensi,
+          isDailyPreset: true,
+          dailyPresetKey: key,
+          skenarioIndex: ''
+        });
+      }
+    });
+
+    // 2b. Add Regular Daily Presets
+    Object.entries(DAILY_PRESETS).forEach(([key, preset]) => {
+      if (!preset.isTemplateRhk && !preset.isKasusHarianAsrama) {
         list.push({
           id: `preset-${key}`,
           categoryKey: 'daily',
@@ -347,6 +374,10 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
     return list;
   }, [customTemplates]);
 
+  useEffect(() => {
+    setVisibleLimit(60);
+  }, [selectedCategory, selectedAsramaRhkFilter, searchTerm]);
+
   // Filter items based on search and category
   const filteredItems = useMemo(() => {
     return allItems.filter((item) => {
@@ -356,6 +387,14 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
           : selectedCategory === item.categoryKey;
 
       if (!matchesCategory) return false;
+
+      if (
+        selectedCategory === 'kasus_asrama_300' &&
+        selectedAsramaRhkFilter !== 'all' &&
+        item.rhkTarget !== selectedAsramaRhkFilter
+      ) {
+        return false;
+      }
 
       if (!searchTerm.trim()) return true;
 
@@ -368,7 +407,12 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
         (item.mekanisme && item.mekanisme.some((m) => m.toLowerCase().includes(q)))
       );
     });
-  }, [allItems, selectedCategory, searchTerm]);
+  }, [allItems, selectedCategory, selectedAsramaRhkFilter, searchTerm]);
+
+  const visibleItems = useMemo(
+    () => filteredItems.slice(0, visibleLimit),
+    [filteredItems, visibleLimit]
+  );
 
   if (!isOpen) return null;
 
@@ -397,12 +441,9 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
                 Pustaka RHK &amp; Daftar Kasus Kegiatan
-                <span className="text-[10px] bg-blue-500/30 border border-blue-400/40 text-blue-200 px-2 py-0.5 rounded-full font-medium">
-                  Koleksi Kasus RHK 1–6
-                </span>
               </h2>
               <p className="text-xs text-blue-200/80">
-                Pilih contoh kasus kegiatan kerja untuk langsung mengisi formulir laporan
+                Koleksi kasus sekolah berasrama RHK 1–6 untuk langsung mengisi formulir laporan
               </p>
             </div>
           </div>
@@ -633,6 +674,16 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               Semua ({allItems.length})
             </button>
             <button
+              onClick={() => setSelectedCategory('kasus_asrama_300')}
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all shrink-0 cursor-pointer text-xs flex items-center gap-1 ${
+                selectedCategory === 'kasus_asrama_300'
+                  ? 'bg-emerald-700 text-white shadow-2xs'
+                  : 'bg-emerald-50 text-emerald-950 hover:bg-emerald-100 border border-emerald-300'
+              }`}
+            >
+              300 Kasus Asrama (RHK 1–6)
+            </button>
+            <button
               onClick={() => setSelectedCategory('daily')}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all shrink-0 cursor-pointer text-xs flex items-center gap-1 ${
                 selectedCategory === 'daily'
@@ -640,7 +691,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   : 'bg-white text-amber-800 hover:bg-amber-50 border border-amber-200'
               }`}
             >
-              <Zap className="w-3 h-3 text-amber-300 fill-amber-300" /> Kasus Harian (19)
+              <Zap className="w-3 h-3 text-amber-300 fill-amber-300" /> Kasus Harian ({allItems.filter((x) => x.categoryKey === 'daily').length})
             </button>
             <button
               onClick={() => setSelectedCategory('1')}
@@ -713,6 +764,33 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               Catatan Saya ({customTemplates.length})
             </button>
           </div>
+
+          {selectedCategory === 'kasus_asrama_300' && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+              {[
+                { id: 'all', label: 'Semua (300)' },
+                { id: '1', label: 'RHK 1: Belajar (50)' },
+                { id: '2', label: 'RHK 2: Kemandirian & PHBS (50)' },
+                { id: '3', label: 'RHK 3: Ibadah & Adab (50)' },
+                { id: '4', label: 'RHK 4: Emosi & Empati (50)' },
+                { id: '5', label: 'RHK 5: Keamanan & Tatib (50)' },
+                { id: '6', label: 'RHK 6: Tugas Khusus (50)' }
+              ].map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setSelectedAsramaRhkFilter(sub.id)}
+                  className={`px-2.5 py-1 rounded-lg font-semibold border shrink-0 cursor-pointer transition-colors ${
+                    selectedAsramaRhkFilter === sub.id
+                      ? 'bg-slate-900 border-slate-900 text-white'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Content List Area */}
@@ -736,22 +814,27 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               )}
             </div>
           ) : (
-            filteredItems.map((item) => (
+            <>
+            {visibleItems.map((item) => (
               <div
                 key={item.id}
                 className={`bg-white rounded-2xl p-4 border shadow-2xs hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group ${
                   item.isTemplateRhk
                     ? 'border-rose-200 hover:border-rose-400 bg-rose-50/10'
+                    : item.isKasusHarianAsrama
+                    ? 'border-emerald-200 hover:border-emerald-400 bg-emerald-50/10'
                     : 'border-gray-200/90 hover:border-blue-300'
                 }`}
               >
                 <div className="space-y-2 flex-1">
-                  {/* Category & Badge */}
+                  {/* Category & Source Reference */}
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md uppercase tracking-wider ${
                         item.isTemplateRhk
                           ? 'bg-rose-600 text-white border border-rose-700'
+                          : item.isKasusHarianAsrama
+                          ? 'bg-emerald-100 text-emerald-950 border border-emerald-200'
                           : item.isDailyPreset
                           ? 'bg-amber-100 text-amber-900 border border-amber-200'
                           : item.isCustom
@@ -761,6 +844,8 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                     >
                       {item.isTemplateRhk
                         ? `Kasus RHK ${item.rhkTarget}`
+                        : item.isKasusHarianAsrama
+                        ? `Asrama · RHK ${item.rhkTarget}`
                         : item.isDailyPreset
                         ? 'Kasus Harian'
                         : item.isCustom
@@ -781,7 +866,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
                     <div className="bg-red-50/50 p-2.5 rounded-xl border border-red-100 space-y-1">
                       <span className="font-bold text-red-900 block text-[10px] uppercase tracking-wider">
-                        ⚠️ Variasi Permasalahan:
+                        Permasalahan Lapangan:
                       </span>
                       <p className="text-gray-700 leading-snug line-clamp-4 whitespace-pre-line">
                         {item.permasalahan}
@@ -790,7 +875,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
 
                     <div className="bg-emerald-50/50 p-2.5 rounded-xl border border-emerald-100 space-y-1">
                       <span className="font-bold text-emerald-900 block text-[10px] uppercase tracking-wider">
-                        💡 Solusi Teori Peksos & Intervensi:
+                        Langkah Penanganan &amp; Solusi:
                       </span>
                       <p className="text-gray-700 leading-snug line-clamp-4 whitespace-pre-line">
                         {item.solusi}
@@ -798,11 +883,11 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Mekanisme Pelaksanaan (Tahap 1 s.d. 5) for Template RHK */}
+                  {/* Mekanisme Pelaksanaan (Tahap 1 s.d. 5) */}
                   {item.mekanisme && item.mekanisme.length > 0 && (
                     <div className="bg-amber-50/80 p-2.5 rounded-xl border border-amber-200 space-y-1 text-[11px]">
                       <span className="font-bold text-amber-950 block text-[10px] uppercase tracking-wider">
-                        ⚙️ Mekanisme yang Dilakukan (Tahap 1 s.d. 5):
+                        Tahapan Pelaksanaan:
                       </span>
                       <ul className="space-y-0.5 text-gray-800 leading-snug">
                         {item.mekanisme.map((step, sIdx) => (
@@ -851,7 +936,19 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   )}
                 </div>
               </div>
-            ))
+            ))}
+            {filteredItems.length > visibleLimit && (
+              <div className="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((prev) => prev + 60)}
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer"
+                >
+                  Tampilkan Lebih Banyak ({filteredItems.length - visibleLimit} kasus tersisa)
+                </button>
+              </div>
+            )}
+            </>
           )}
         </div>
 

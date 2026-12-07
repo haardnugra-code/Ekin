@@ -129,6 +129,50 @@ export interface ReportInputs {
   foto1Scale?: number;
   foto2Scale?: number;
   fotoDokumentasiTambahan?: FotoDokumentasiItem[];
+  // Fitur RPP Harian Terarah (Pengasuhan & Pendidikan Anak) — Terpisah dari Lampiran
+  aktifFiturRppHarian?: boolean;
+  rppHarianData?: RppHarianData;
+  kepsekJabatan?: string;
+  kepsekNama?: string;
+  kepsekNip?: string;
+}
+
+export interface RppSkemaStage {
+  nomor: string;
+  judul: string;
+  ringkasan: string;
+  durasi: string;
+}
+
+export interface RppStepItem {
+  id: string;
+  tahap: string;
+  namaLangkah: string;
+  durasi: string;
+  kegiatanWaliAsuh: string;
+  kegiatanSiswa: string;
+  indikatorTerukur: string;
+}
+
+export interface RppHarianData {
+  presetId?: string;
+  topikPembinaan: string;
+  fokusAdabDanKehidupan: string;
+  alokasiWaktu: string;
+  sasaranPeserta: string;
+  tujuanPengasuhan: string;
+  tujuanPembelajaranTerukur: string;
+  skemaTahapan: RppSkemaStage[];
+  langkahKegiatan: RppStepItem[];
+  brainstormingTopik: string;
+  brainstormingPemantik: string[];
+  brainstormingPoinNilai: string[];
+  gameNama: string;
+  gameTujuan: string;
+  gameAlat: string;
+  gameAturanLangkah: string[];
+  evaluasiTerukur: string;
+  catatanPersetujuan: string;
 }
 
 export interface FotoDokumentasiItem {
@@ -239,6 +283,8 @@ export interface DailyPreset {
   solusi: string;
   label?: string;
   isTemplateRhk?: boolean;
+  isKasusHarianAsrama?: boolean;
+  sumberReferensi?: string;
   kategoriTemplate?: 'bangun_tidur' | 'sholat' | 'makan' | 'minggat_bolos' | 'merokok' | 'asrama_lainnya' | 'surat_tugas_drone';
   mekanisme?: string[];
 }

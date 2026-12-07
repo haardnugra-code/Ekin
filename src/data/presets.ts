@@ -1,5 +1,6 @@
 import { DailyPreset, RhkCategory } from "../types";
 import { expandRhkDataToThousandCases, OFFICIAL_RHK_TITLES } from "./thousandCasesMatrix";
+import { KASUS_HARIAN_300 } from "./kasusHarian300";
 export { TRAINING_MODULES } from "./trainingModules";
 
 export const DEFAULT_DASAR_HUKUM = `Keputusan Sekretaris Jenderal Nomor 1111/1/HM.01.03/4/2026 tentang Perubahan Kedua atas Keputusan Sekretaris Jenderal Nomor 425/1/HM.01.03/2/2026 tentang Penetapan Tenaga Kependidikan di Sekolah Rakyat Tahun Ajaran 2025/2026.`;
@@ -2234,7 +2235,8 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
       "5. Tahap Cinematik 4 (Tracking & Parallax): Pergerakan menyamping rendah sejajar taman/bangunan menciptakan efek dimensi kedalaman visual.",
       "6. Tahap Cinematik 5 (Bird's-Eye 90° & Closing RTH): Pengambilan sudut tegak lurus dari atas kawasan, dilanjutkan pendaratan aman dan serah terima hasil rekaman ke Kepala Sekolah."
     ]
-  }
+  },
+  ...KASUS_HARIAN_300
 };
 
 const RAW_RHK_DATA: Record<string, RhkCategory> = {

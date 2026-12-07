@@ -15,16 +15,24 @@ import {
   BookOpenCheck,
   BookOpen,
   ImagePlus,
-  TableProperties
+  TableProperties,
+  GitMerge,
+  Lightbulb,
+  Gamepad2,
+  UserCheck,
+  ArrowRight
 } from 'lucide-react';
 import {
   ReportInputs,
   ReportOutputs,
   SpecialReportTableRow,
   LaporanKegiatanTambahanRow,
-  FotoDokumentasiItem
+  FotoDokumentasiItem,
+  RppHarianData,
+  RppStepItem
 } from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST, RHK_DATA } from '../data/presets';
+import { RPP_HARIAN_PRESETS, buildDefaultRppHarian } from '../data/rppHarianPresets';
 import { getRecommendationVariations, generateDynamicRecommendation } from '../utils/recommendationGenerator';
 import {
   buildSpecialReportFromProblem,
@@ -37,6 +45,7 @@ import {
   getPresetsForRhk,
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
+import { RppHarianEditorModal } from './RppHarianEditorModal';
 
 interface ReportPreviewProps {
   inputs: ReportInputs;
@@ -360,6 +369,96 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         (item) => item.id !== itemId
       )
     }));
+  };
+
+  const [isRppModalOpen, setIsRppModalOpen] = useState(false);
+  const isRppActive = Boolean(inputs.aktifFiturRppHarian);
+  const activeRppData: RppHarianData = React.useMemo(() => {
+    if (inputs.rppHarianData) return inputs.rppHarianData;
+    return buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
+  }, [inputs.rppHarianData, inputs.rhk, inputs.dailyPreset, inputs.skenario, inputs.permasalahan, inputs.subJudulPermasalahan]);
+
+  const handleToggleRppHarian = () => {
+    setInputs((prev) => {
+      const nextVal = !Boolean(prev.aktifFiturRppHarian);
+      return {
+        ...prev,
+        aktifFiturRppHarian: nextVal,
+        rppHarianData:
+          prev.rppHarianData ||
+          buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev))
+      };
+    });
+  };
+
+  const handleUpdateRppField = <K extends keyof RppHarianData>(key: K, value: RppHarianData[K]) => {
+    setInputs((prev) => {
+      const cur =
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      return {
+        ...prev,
+        rppHarianData: { ...cur, [key]: value }
+      };
+    });
+  };
+
+  const handleUpdateRppLangkah = (idx: number, field: keyof RppStepItem, val: string) => {
+    setInputs((prev) => {
+      const cur =
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      const nextLangkah = cur.langkahKegiatan.map((row, i) =>
+        i === idx ? { ...row, [field]: val } : row
+      );
+      return {
+        ...prev,
+        rppHarianData: { ...cur, langkahKegiatan: nextLangkah }
+      };
+    });
+  };
+
+  const handleAddRppLangkah = () => {
+    setInputs((prev) => {
+      const cur =
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      return {
+        ...prev,
+        aktifFiturRppHarian: true,
+        rppHarianData: {
+          ...cur,
+          langkahKegiatan: [
+            ...cur.langkahKegiatan,
+            {
+              id: `rpp-step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              tahap: `Tahap ${cur.langkahKegiatan.length + 1}`,
+              namaLangkah: 'Langkah Pembiasaan Lanjutan',
+              durasi: '10 Menit',
+              kegiatanWaliAsuh: 'Memberi contoh langsung serta mendampingi anak mempraktikkan sikap sopan santun.',
+              kegiatanSiswa: 'Mengikuti praktik berpasangan dengan sikap hormat dan tenang.',
+              indikatorTerukur: 'Minimal 85% siswa menjalankan perilaku sopan santun sesuai kesepakatan.'
+            }
+          ]
+        }
+      };
+    });
+  };
+
+  const handleDeleteRppLangkah = (idx: number) => {
+    setInputs((prev) => {
+      const cur =
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      if (cur.langkahKegiatan.length <= 1) return prev;
+      return {
+        ...prev,
+        rppHarianData: {
+          ...cur,
+          langkahKegiatan: cur.langkahKegiatan.filter((_, i) => i !== idx)
+        }
+      };
+    });
   };
 
   const isExtraActivityActive = Boolean(inputs.aktifFiturLaporanKegiatanTambahan);
@@ -988,6 +1087,31 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
               <button
                 type="button"
+                onClick={handleToggleRppHarian}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                  isRppActive
+                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+                title="Aktifkan/Matikan Dokumen RPP Harian Pengasuhan (Terpisah dari Lampiran Foto)"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>RPP Harian: {isRppActive ? 'ON' : 'OFF'}</span>
+              </button>
+
+              {isRppActive && (
+                <button
+                  type="button"
+                  onClick={() => setIsRppModalOpen(true)}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  title="Atur Skema, Brainstorming, Game Adab & Persetujuan Kepala Sekolah"
+                >
+                  Atur RPP
+                </button>
+              )}
+
+              <button
+                type="button"
                 onClick={() => setInputs((prev) => ({ ...prev, showPageBreakLines: !showPageBreakLines }))}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
                   showPageBreakLines
@@ -1014,6 +1138,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       inputs.sertakanDetailSuratTugas && 'Surat Tugas',
                       inputs.aktifFiturPelatihan && 'Pelatihan',
                       isExtraActivityActive && 'Tabel Kegiatan',
+                      isRppActive && 'RPP Harian',
                       isJournalActive && 'Jurnal Ilmiah'
                     ]
                       .filter(Boolean)
@@ -1361,7 +1486,10 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                         ? [{ label: 'H. DAFTAR PUSTAKA / REFERENSI JURNAL ILMIAH (APA 7TH EDITION)', page: '3' }]
                         : []),
                       { label: 'TABEL MATRIKS PELAKSANAAN KEGIATAN (TANGGAL, NAMA, HASIL, KENDALA, SARAN)', page: '3' },
-                      { label: 'LAMPIRAN DOKUMENTASI KEGIATAN', page: '4' }
+                      ...(isRppActive
+                        ? [{ label: 'RPP HARIAN TERARAH PENGASUHAN & PENDIDIKAN ANAK', page: '4' }]
+                        : []),
+                      { label: 'LAMPIRAN DOKUMENTASI KEGIATAN', page: isRppActive ? '5' : '4' }
                     ]
                   : [
                       { label: 'HALAMAN SAMPUL (COVER PENELITIAN & IDENTITAS PELAKSANA)', page: '1' },
@@ -1380,7 +1508,10 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       ...(isJournalActive
                         ? [{ label: 'DAFTAR PUSTAKA / REFERENSI JURNAL ILMIAH (APA STYLE)', page: '3' }]
                         : []),
-                      { label: 'LAMPIRAN DOKUMENTASI KEGIATAN', page: '4' }
+                      ...(isRppActive
+                        ? [{ label: 'RPP HARIAN TERARAH PENGASUHAN & PENDIDIKAN ANAK', page: '4' }]
+                        : []),
+                      { label: 'LAMPIRAN DOKUMENTASI KEGIATAN', page: isRppActive ? '5' : '4' }
                     ]
                 ).map((item, idx) => (
                   <div
@@ -2559,6 +2690,420 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         </div>
       )}
 
+      {/* BAGIAN TERPISAH: RPP HARIAN TERARAH UNTUK PENGASUHAN DAN PENDIDIKAN ANAK */}
+      {isRppActive && (
+        <div
+          className={`${paperClass} page-break-before flex flex-col relative`}
+          style={{ ...paperStyle, fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
+        >
+          {/* Non-print Quick Action Bar */}
+          {!focusActive && (
+            <div className="mb-4 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 no-print flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-indigo-700" />
+                  <span className="text-xs font-bold text-indigo-950">
+                    Dokumen Terpisah — RPP Harian Pengasuhan & Pendidikan Anak
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsRppModalOpen(true)}
+                    className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Sunting Lengkap / Kepsek</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddRppLangkah}
+                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Tambah Langkah</span>
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {RPP_HARIAN_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturRppHarian: true,
+                        rppHarianData: {
+                          ...preset.data,
+                          skemaTahapan: preset.data.skemaTahapan.map((s) => ({ ...s })),
+                          langkahKegiatan: preset.data.langkahKegiatan.map((l) => ({ ...l })),
+                          brainstormingPemantik: [...preset.data.brainstormingPemantik],
+                          brainstormingPoinNilai: [...preset.data.brainstormingPoinNilai],
+                          gameAturanLangkah: [...preset.data.gameAturanLangkah]
+                        }
+                      }))
+                    }
+                    className="px-2 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[10.5px] font-semibold text-indigo-950 transition-colors cursor-pointer text-left"
+                  >
+                    RHK {preset.targetRhk}: {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Kop Formal Mini RPP */}
+          {renderKopSurat()}
+
+          {/* Judul Dokumen Terpisah */}
+          <div className="text-center mb-3 avoid-break">
+            <h2
+              className="font-bold uppercase tracking-tight"
+              style={{ fontFamily: activeFontJudul, fontSize: activeSizeJudul }}
+            >
+              RENCANA PELAKSANAAN PEMBELAJARAN (RPP) HARIAN TERARAH
+            </h2>
+            <p className="text-[10.5pt] font-bold uppercase text-slate-900 mt-0.5">
+              PENGASUHAN DAN PENDIDIKAN ANAK ({inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG'})
+            </p>
+            <p className="text-[9.5pt] italic text-slate-700 mt-0.5">
+              Dokumen Panduan Operasional Terpisah dari Lampiran Foto · Selaras RHK {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk}: {getSelectedProblemSubtitle(inputs)}
+            </p>
+          </div>
+
+          {/* Identitas RPP */}
+          <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible mb-3 avoid-break">
+            <table className="w-full border-collapse border border-black text-[9.5pt] sm:text-[10pt]">
+              <tbody>
+                <tr>
+                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50 w-[26%]">Topik Pembinaan</td>
+                  <td className="border border-black px-2 py-1.5" colSpan={3}>
+                    <Editable
+                      html={activeRppData.topikPembinaan}
+                      onChange={(v) => handleUpdateRppField('topikPembinaan', v)}
+                      className="block font-semibold"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50">Fokus Adab & Kehidupan</td>
+                  <td className="border border-black px-2 py-1.5" colSpan={3}>
+                    <Editable
+                      html={activeRppData.fokusAdabDanKehidupan}
+                      onChange={(v) => handleUpdateRppField('fokusAdabDanKehidupan', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50">Alokasi Waktu</td>
+                  <td className="border border-black px-2 py-1.5 w-[28%]">
+                    <Editable
+                      html={activeRppData.alokasiWaktu}
+                      onChange={(v) => handleUpdateRppField('alokasiWaktu', v)}
+                      className="block"
+                    />
+                  </td>
+                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50 w-[20%]">Sasaran Peserta</td>
+                  <td className="border border-black px-2 py-1.5">
+                    <Editable
+                      html={activeRppData.sasaranPeserta}
+                      onChange={(v) => handleUpdateRppField('sasaranPeserta', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Jembatan Terstruktur: Tujuan Pengasuhan -> Tujuan Pembelajaran Terukur */}
+          <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-2.5 mb-3 avoid-break">
+            <div className="border border-black p-2.5 bg-slate-50/40">
+              <div className="text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
+                A. Tujuan Pengasuhan Anak
+              </div>
+              <Editable
+                html={activeRppData.tujuanPengasuhan}
+                onChange={(v) => handleUpdateRppField('tujuanPengasuhan', v)}
+                className="text-[9.5pt] leading-snug text-justify block"
+              />
+            </div>
+            <div className="border border-black p-2.5 bg-slate-50/40">
+              <div className="text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5 flex items-center justify-between gap-1">
+                <span>B. Tujuan Pembelajaran Terukur</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+              </div>
+              <Editable
+                html={activeRppData.tujuanPembelajaranTerukur}
+                onChange={(v) => handleUpdateRppField('tujuanPembelajaranTerukur', v)}
+                className="text-[9.5pt] leading-snug text-justify block"
+              />
+            </div>
+          </div>
+
+          {/* C. Skema & Tahap-Tahap Pelaksanaan */}
+          <div className="mb-3 avoid-break">
+            <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase mb-1.5">
+              <GitMerge className="w-3.5 h-3.5 shrink-0" />
+              <span>C. Skema & Tahap-Tahap Pelaksanaan RPP Harian</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 print:grid-cols-5 gap-1.5">
+              {activeRppData.skemaTahapan.map((stage, idx) => (
+                <div
+                  key={idx}
+                  className="border border-black p-2 bg-white flex flex-col justify-between relative"
+                >
+                  <div>
+                    <div className="text-[8.5pt] font-bold uppercase text-slate-700 border-b border-slate-300 pb-0.5 mb-1 flex items-center justify-between">
+                      <span>{stage.nomor}</span>
+                      {idx < activeRppData.skemaTahapan.length - 1 && (
+                        <ArrowRight className="w-3 h-3 text-slate-600 hidden md:inline print:inline" />
+                      )}
+                    </div>
+                    <div className="text-[9pt] font-bold text-black leading-tight mb-0.5">
+                      {stage.judul}
+                    </div>
+                    {stage.durasi && (
+                      <div className="text-[7.5pt] font-semibold text-slate-600 mb-1 tabular-nums">
+                        {stage.durasi}
+                      </div>
+                    )}
+                    <div className="text-[8.5pt] text-slate-800 leading-snug">
+                      {stage.ringkasan}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* D. Langkah-Langkah Kegiatan Belajar Terukur */}
+          <div className="mb-3">
+            <div className="text-[9.5pt] font-bold uppercase mb-1.5">
+              D. Langkah-Langkah Kegiatan Terstruktur & Indikator Terukur
+            </div>
+            <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible">
+              <table className="w-full min-w-[560px] border-collapse border border-black text-[8.5pt] sm:text-[9.5pt]">
+                <thead>
+                  <tr className="bg-slate-100 text-center font-bold">
+                    <th className="border border-black p-1.5 w-8">No</th>
+                    <th className="border border-black p-1.5 w-[20%]">Tahap & Waktu</th>
+                    <th className="border border-black p-1.5 w-[26%]">Kegiatan Wali Asuh</th>
+                    <th className="border border-black p-1.5 w-[25%]">Kegiatan Siswa</th>
+                    <th className="border border-black p-1.5">Indikator Terukur</th>
+                    {!focusActive && <th className="border border-black p-1 w-8 no-print">Aksi</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeRppData.langkahKegiatan.map((step, sIdx) => (
+                    <tr key={sIdx} className="align-top avoid-break">
+                      <td className="border border-black p-1.5 text-center font-bold tabular-nums">
+                        {sIdx + 1}
+                      </td>
+                      <td className="border border-black p-1.5">
+                        <Editable
+                          html={step.tahap}
+                          onChange={(v) => handleUpdateRppLangkah(sIdx, 'tahap', v)}
+                          className="font-bold block"
+                        />
+                        <Editable
+                          html={step.namaLangkah}
+                          onChange={(v) => handleUpdateRppLangkah(sIdx, 'namaLangkah', v)}
+                          className="text-[8.5pt] block mt-0.5"
+                        />
+                        <div className="text-[8pt] text-slate-700 font-semibold mt-0.5 tabular-nums">
+                          ({step.durasi})
+                        </div>
+                      </td>
+                      <td className="border border-black p-1.5 text-justify">
+                        <Editable
+                          html={step.kegiatanWaliAsuh}
+                          onChange={(v) => handleUpdateRppLangkah(sIdx, 'kegiatanWaliAsuh', v)}
+                          className="block"
+                        />
+                      </td>
+                      <td className="border border-black p-1.5 text-justify">
+                        <Editable
+                          html={step.kegiatanSiswa}
+                          onChange={(v) => handleUpdateRppLangkah(sIdx, 'kegiatanSiswa', v)}
+                          className="block"
+                        />
+                      </td>
+                      <td className="border border-black p-1.5 text-justify font-medium">
+                        <Editable
+                          html={step.indikatorTerukur}
+                          onChange={(v) => handleUpdateRppLangkah(sIdx, 'indikatorTerukur', v)}
+                          className="block"
+                        />
+                      </td>
+                      {!focusActive && (
+                        <td className="border border-black p-1 text-center no-print">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRppLangkah(sIdx)}
+                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                            title="Hapus langkah"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* E. Brainstorming & F. Permainan Edukatif (Sopan Santun, Adab/Manner & Kecakapan Hidup) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-2.5 mb-3 avoid-break">
+            <div className="border border-black p-2.5">
+              <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
+                <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                <span>E. Brainstorming Adab & Kehidupan</span>
+              </div>
+              <div className="text-[9pt] font-bold mb-1">
+                Tema: {activeRppData.brainstormingTopik}
+              </div>
+              <div className="text-[8.5pt] font-semibold mb-0.5">Pertanyaan Pemantik:</div>
+              <ul className="list-disc pl-4 text-[8.5pt] space-y-0.5 mb-2">
+                {activeRppData.brainstormingPemantik.map((q, idx) => (
+                  <li key={idx}>{q}</li>
+                ))}
+              </ul>
+              <div className="text-[8.5pt] font-semibold mb-0.5">Nilai Sopan Santun & Adab:</div>
+              <ul className="list-disc pl-4 text-[8.5pt] space-y-0.5">
+                {activeRppData.brainstormingPoinNilai.map((v, idx) => (
+                  <li key={idx}>{v}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border border-black p-2.5">
+              <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
+                <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
+                <span>F. Game Edukatif Sopan Santun & Manner</span>
+              </div>
+              <div className="text-[9pt] font-bold mb-1">
+                {activeRppData.gameNama}
+              </div>
+              <div className="text-[8.5pt] mb-1">
+                <span className="font-semibold">Tujuan:</span> {activeRppData.gameTujuan}
+              </div>
+              <div className="text-[8.5pt] mb-1.5">
+                <span className="font-semibold">Alat & Media:</span> {activeRppData.gameAlat}
+              </div>
+              <div className="text-[8.5pt] font-semibold mb-0.5">Tahapan Bermain:</div>
+              <ol className="list-decimal pl-4 text-[8.5pt] space-y-0.5">
+                {activeRppData.gameAturanLangkah.map((step, idx) => (
+                  <li key={idx}>{step}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          {/* G. Evaluasi Terukur & Catatan Pengesahan */}
+          <div className="border border-black p-2.5 mb-4 avoid-break bg-slate-50/40">
+            <div className="text-[9.5pt] font-bold uppercase mb-1">
+              G. Evaluasi Terukur & Rencana Tindak Lanjut
+            </div>
+            <Editable
+              html={activeRppData.evaluasiTerukur}
+              onChange={(v) => handleUpdateRppField('evaluasiTerukur', v)}
+              className="text-[9pt] leading-snug text-justify block mb-1.5"
+            />
+            <div className="text-[8.5pt] italic text-slate-800 border-t border-slate-300 pt-1">
+              Catatan Persetujuan:{' '}
+              <Editable
+                html={activeRppData.catatanPersetujuan}
+                onChange={(v) => handleUpdateRppField('catatanPersetujuan', v)}
+                className="inline"
+              />
+            </div>
+          </div>
+
+          {/* Blok Persetujuan Dual-Sign-Off: Mengetahui Kepala Sekolah (Kiri) & Pengusul / Wali Asuh (Kanan) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 mt-2 pt-2 avoid-break text-[9.5pt]">
+            {/* Kiri: Mengetahui Kepala Sekolah */}
+            <div className="flex flex-col items-start">
+              <div className="font-normal">Mengetahui,</div>
+              <div className="font-bold">
+                <Editable
+                  html={inputs.kepsekJabatan || `Kepala ${inputs.kopUnitKerja || 'Sekolah Rakyat Terintegrasi 31 Palembang'}`}
+                  onChange={(v) => setInputs((prev) => ({ ...prev, kepsekJabatan: v }))}
+                  className="px-0.5"
+                />
+              </div>
+              <div className="h-16 my-2 flex items-center text-[8.5pt] text-slate-400 italic">
+                (Tanda Tangan & Stempel Pengesahan)
+              </div>
+              <div className="font-bold underline uppercase">
+                <Editable
+                  html={inputs.kepsekNama || '...............................................'}
+                  onChange={(v) => setInputs((prev) => ({ ...prev, kepsekNama: v }))}
+                  className="px-0.5"
+                />
+              </div>
+              <div className="tabular-nums">
+                NIP.{' '}
+                <Editable
+                  html={inputs.kepsekNip || '..............................'}
+                  onChange={(v) => setInputs((prev) => ({ ...prev, kepsekNip: v }))}
+                  className="inline px-0.5"
+                />
+              </div>
+            </div>
+
+            {/* Kanan: Pengusul / Wali Asuh */}
+            <div className="flex flex-col items-start sm:items-end print:items-end">
+              <div className="w-full sm:w-auto sm:min-w-[14rem]">
+                <div>
+                  {outputs.tempat || inputs.tempat}, {outputs.tanggal || inputs.tanggal}
+                </div>
+                <div className="font-bold">Pengusul / Wali Asuh,</div>
+                <div className="min-h-16 my-2 flex items-center gap-2">
+                  {inputs.qrCodeSrc && (
+                    <img
+                      src={inputs.qrCodeSrc}
+                      alt="QR Pengusul"
+                      className="w-12 h-12 object-contain border border-blue-200 p-0.5 rounded bg-white"
+                    />
+                  )}
+                  {inputs.ttdSrc && (
+                    <img
+                      src={inputs.ttdSrc}
+                      alt="TTD Pengusul"
+                      className="max-h-14 max-w-[8rem] mix-blend-multiply object-contain"
+                    />
+                  )}
+                  {!inputs.qrCodeSrc && !inputs.ttdSrc && (
+                    <span className="text-[8.5pt] text-slate-400 italic">(TTD Pengusul)</span>
+                  )}
+                </div>
+                <div className="font-bold underline uppercase">
+                  <Editable
+                    html={outputs.nama || inputs.nama}
+                    onChange={(v) => handleContentEdit('nama', v)}
+                    className="px-0.5"
+                  />
+                </div>
+                <div className="tabular-nums">
+                  NIP. {outputs.nip || inputs.nip || '-'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {inputs.tampilkanNomorHalaman && (
+            <div className="mt-auto pt-5 w-full flex items-center justify-center text-[9pt] text-gray-500 print:text-black border-t border-gray-100 print:border-none avoid-break shrink-0">
+              {getPageNumberText(showResearchCover ? 4 : 2, showResearchCover ? 5 : 3)}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* HALAMAN TERAKHIR: LAMPIRAN DOKUMENTASI KEGIATAN */}
       <div
         className={`${paperClass} page-break-before flex flex-col items-center relative`}
@@ -2999,6 +3544,13 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           </div>
         )}
       </div>
+
+      <RppHarianEditorModal
+        isOpen={isRppModalOpen}
+        onClose={() => setIsRppModalOpen(false)}
+        inputs={inputs}
+        setInputs={setInputs}
+      />
     </div>
   );
 };

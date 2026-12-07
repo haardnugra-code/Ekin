@@ -54,9 +54,13 @@ import {
   getPresetsForRhk,
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
+import { buildDefaultRppHarian } from '../data/rppHarianPresets';
 
 const SkpDiagnosisModal = React.lazy(() =>
   import('./SkpDiagnosisModal').then((m) => ({ default: m.SkpDiagnosisModal }))
+);
+const RppHarianEditorModal = React.lazy(() =>
+  import('./RppHarianEditorModal').then((m) => ({ default: m.RppHarianEditorModal }))
 );
 
 interface SidebarProps {
@@ -106,6 +110,12 @@ const PRESET_CATEGORY_GROUPS: Array<{
   label: string;
   filter: (p: (typeof DAILY_PRESETS)[string]) => boolean;
 }> = [
+  { label: '300 Kasus Asrama — RHK 1: Belajar, Sekolah & Ekskul (50)', filter: (p) => Boolean(p.isKasusHarianAsrama && p.targetRhk === '1') },
+  { label: '300 Kasus Asrama — RHK 2: Makan, Kebersihan & PHBS (50)', filter: (p) => Boolean(p.isKasusHarianAsrama && p.targetRhk === '2') },
+  { label: '300 Kasus Asrama — RHK 3: Ibadah, Adab & Sopan Santun (50)', filter: (p) => Boolean(p.isKasusHarianAsrama && p.targetRhk === '3') },
+  { label: '300 Kasus Asrama — RHK 4: Emosi, Empati & Sosial (50)', filter: (p) => Boolean(p.isKasusHarianAsrama && p.targetRhk === '4') },
+  { label: '300 Kasus Asrama — RHK 5: Keamanan & Tata Tertib (50)', filter: (p) => Boolean(p.isKasusHarianAsrama && p.targetRhk === '5') },
+  { label: '300 Kasus Asrama — RHK 6: Tugas Khusus, Drone & Laporan (50)', filter: (p) => Boolean(p.isKasusHarianAsrama && p.targetRhk === '6') },
   { label: 'Surat Tugas Drone & Sentra Budi Perkasa (RHK 6)', filter: (p) => Boolean(p.isTemplateRhk && p.kategoriTemplate === 'surat_tugas_drone') },
   { label: 'Bangun Tidur & Disiplin Pagi', filter: (p) => Boolean(p.isTemplateRhk && p.kategoriTemplate === 'bangun_tidur') },
   { label: 'Sholat Berjamaah & Ibadah', filter: (p) => Boolean(p.isTemplateRhk && p.kategoriTemplate === 'sholat') },
@@ -113,7 +123,7 @@ const PRESET_CATEGORY_GROUPS: Array<{
   { label: 'Minggat, Bolos & Keluar Asrama', filter: (p) => Boolean(p.isTemplateRhk && p.kategoriTemplate === 'minggat_bolos') },
   { label: 'Merokok, Vape & KTR', filter: (p) => Boolean(p.isTemplateRhk && p.kategoriTemplate === 'merokok') },
   { label: 'Kebersihan, Konflik, Homesick & UKS', filter: (p) => Boolean(p.isTemplateRhk && p.kategoriTemplate === 'asrama_lainnya') },
-  { label: 'Kasus Rutin & Pembinaan Harian', filter: (p) => !p.isTemplateRhk }
+  { label: 'Kasus Rutin & Pembinaan Harian', filter: (p) => !p.isTemplateRhk && !p.isKasusHarianAsrama }
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -160,6 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [showAdvancedOptions, setShowAdvancedOptions] = useState<boolean>(false);
   const [showAiDrawer, setShowAiDrawer] = useState<boolean>(false);
   const [showDiagnosisModal, setShowDiagnosisModal] = useState<boolean>(false);
+  const [showRppModal, setShowRppModal] = useState<boolean>(false);
   const [quickProblemInput, setQuickProblemInput] = useState<string>('');
 
   // Identity tab collapsible toggles (keep simple & scannable)
@@ -681,6 +692,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (showToast) {
       showToast(
         nextVal ? 'Tabel Laporan Kegiatan Tambahan diaktifkan.' : 'Tabel Laporan Kegiatan Tambahan dimatikan.',
+        nextVal ? 'success' : 'info'
+      );
+    }
+  };
+
+  const handleToggleRppHarian = () => {
+    const nextVal = !Boolean(inputs.aktifFiturRppHarian);
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturRppHarian: nextVal,
+      rppHarianData:
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev))
+    }));
+    if (showToast) {
+      showToast(
+        nextVal ? 'RPP Harian Pengasuhan diaktifkan (dokumen terpisah).' : 'RPP Harian Pengasuhan dimatikan.',
         nextVal ? 'success' : 'info'
       );
     }
@@ -1383,6 +1411,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </div>
                       </div>
                     )}
+
+                    {/* RPP Harian Pengasuhan Quick Toggle */}
+                    <div className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block text-[11px] font-bold text-slate-900">
+                            RPP Harian Pengasuhan (Skema &amp; Adab)
+                          </span>
+                          <span className="block text-[10px] text-slate-500">
+                            Terpisah dari lampiran · Brainstorming, Game &amp; Kepsek
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleToggleRppHarian}
+                          className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold cursor-pointer shrink-0 ${
+                            inputs.aktifFiturRppHarian
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {inputs.aktifFiturRppHarian ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowRppModal(true)}
+                        className="w-full py-1.5 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold cursor-pointer"
+                      >
+                        Atur Skema, Game Adab &amp; Persetujuan Kepsek →
+                      </button>
+                    </div>
 
                     {/* Standar TND */}
                     <div>
@@ -2432,6 +2492,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     />
                   </div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-100">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Nama Kepala Sekolah
+                    </label>
+                    <input
+                      type="text"
+                      value={inputs.kepsekNama || ''}
+                      placeholder="Mengetahui Kepsek..."
+                      onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))}
+                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      NIP Kepsek
+                    </label>
+                    <input
+                      type="text"
+                      value={inputs.kepsekNip || ''}
+                      placeholder="NIP Kepsek..."
+                      onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNip: e.target.value }))}
+                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Group 2: Logo & Kop Surat */}
@@ -2991,6 +3078,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClose={() => setShowDiagnosisModal(false)}
             initialProblem={inputs.permasalahan}
             onApplyDiagnosis={handleApplyDiagnosis}
+            showToast={showToast}
+          />
+        </Suspense>
+      )}
+
+      {showRppModal && (
+        <Suspense fallback={null}>
+          <RppHarianEditorModal
+            isOpen={showRppModal}
+            onClose={() => setShowRppModal(false)}
+            inputs={inputs}
+            setInputs={setInputs}
             showToast={showToast}
           />
         </Suspense>

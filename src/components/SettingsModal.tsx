@@ -36,7 +36,12 @@ import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES, DAILY_PRESETS } from '../
 import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import { checkActiveTokenSession, getRemainingDays } from '../utils/tokenManager';
 import { compressImage } from '../utils/imageCompressor';
-import { getPresetsForRhk, buildDefaultLaporanKegiatanRows } from '../utils/laporanKegiatanTambahan';
+import {
+  getSelectedProblemSubtitle,
+  getPresetsForRhk,
+  buildDefaultLaporanKegiatanRows
+} from '../utils/laporanKegiatanTambahan';
+import { RPP_HARIAN_PRESETS, buildDefaultRppHarian } from '../data/rppHarianPresets';
 import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
 import {
   LandingPagePluginConfig,
@@ -126,6 +131,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       nextVal
         ? 'Fitur Tabel Laporan Kegiatan Tambahan diaktifkan (ON).'
         : 'Fitur Tabel Laporan Kegiatan Tambahan dinonaktifkan (OFF).',
+      nextVal ? 'success' : 'info'
+    );
+  };
+
+  const handleToggleRppHarian = () => {
+    const nextVal = !inputs.aktifFiturRppHarian;
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturRppHarian: nextVal,
+      rppHarianData:
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev)),
+    }));
+    onShowToast(
+      nextVal
+        ? 'RPP Harian Pengasuhan diaktifkan (dokumen terpisah dari lampiran).'
+        : 'RPP Harian Pengasuhan dinonaktifkan.',
       nextVal ? 'success' : 'info'
     );
   };
@@ -1943,6 +1965,121 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <Sparkles className="w-3.5 h-3.5 text-emerald-100" />
                       <span>Terapkan & Susun Laporan</span>
                     </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* FITUR 6: RPP HARIAN TERARAH PENGASUHAN & PENDIDIKAN ANAK */}
+            <div
+              className={`rounded-2xl border transition-all overflow-hidden ${
+                inputs.aktifFiturRppHarian
+                  ? 'bg-indigo-50/50 border-indigo-300 shadow-xs'
+                  : 'bg-white border-gray-200'
+              }`}
+            >
+              <div className="p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      inputs.aktifFiturRppHarian
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-gray-100 text-gray-500'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-gray-900">
+                        6. RPP Harian Pengasuhan (Terpisah dari Lampiran)
+                      </span>
+                      <span className="text-[10.5px] font-bold text-indigo-700">
+                        {inputs.aktifFiturRppHarian ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-0.5">
+                      Menghubungkan tujuan pengasuhan dengan langkah terukur, skema tahap, brainstorming &amp; game adab sopan santun, beserta persetujuan Pengusul &amp; Kepala Sekolah.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(inputs.aktifFiturRppHarian)}
+                  onClick={handleToggleRppHarian}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                    inputs.aktifFiturRppHarian ? 'bg-indigo-600' : 'bg-gray-300'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
+                      inputs.aktifFiturRppHarian ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {inputs.aktifFiturRppHarian && (
+                <div className="p-3.5 pt-2 border-t border-indigo-200/80 space-y-3 text-xs bg-white/85">
+                  <div>
+                    <span className="block text-[10.5px] font-bold text-indigo-950 mb-1.5">
+                      Pilih Paket RPP Harian Adab &amp; Pengasuhan:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {RPP_HARIAN_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => {
+                            setInputs((prev) => ({
+                              ...prev,
+                              aktifFiturRppHarian: true,
+                              rppHarianData: {
+                                ...preset.data,
+                                skemaTahapan: preset.data.skemaTahapan.map((s) => ({ ...s })),
+                                langkahKegiatan: preset.data.langkahKegiatan.map((l) => ({ ...l })),
+                                brainstormingPemantik: [...preset.data.brainstormingPemantik],
+                                brainstormingPoinNilai: [...preset.data.brainstormingPoinNilai],
+                                gameAturanLangkah: [...preset.data.gameAturanLangkah],
+                              },
+                            }));
+                            onShowToast(`Paket RPP "${preset.label}" diterapkan.`, 'success');
+                          }}
+                          className="text-left px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[10.5px] font-semibold text-indigo-950 transition-colors cursor-pointer"
+                        >
+                          RHK {preset.targetRhk}: {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[10.5px] font-bold text-gray-700 mb-1">
+                        Nama Kepala Sekolah (Mengetahui)
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.kepsekNama || ''}
+                        placeholder="Drs. Ahmad Subagio, M.Pd."
+                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))}
+                        className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10.5px] font-bold text-gray-700 mb-1">
+                        NIP Kepala Sekolah
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.kepsekNip || ''}
+                        placeholder="197001012005011001"
+                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNip: e.target.value }))}
+                        className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white tabular-nums"
+                      />
+                    </div>
                   </div>
                 </div>
               )}
