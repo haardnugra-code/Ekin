@@ -455,17 +455,17 @@ export const FreshAccountTutorialModal: React.FC<FreshAccountTutorialModalProps>
                     <span>1. Pilih RHK 1–6</span>
                   </div>
                   <p className="text-[11px] text-[#5C6475] leading-relaxed">
-                    Saat memilih RHK di panel kiri, laporan otomatis di-generate dengan judul resmi RHK dan subjudul permasalahan yang dipilih.
+                    Saat memilih RHK di panel kiri, laporan otomatis tersusun dengan judul resmi RHK dan subjudul permasalahan yang dipilih.
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-2xl border border-[#DCE3F5] bg-[#F8FAFF] space-y-1.5">
                   <div className="font-bold text-[#3B58A6] flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4" />
-                    <span>2. Parafrase Unik</span>
+                    <span>2. Bahasa Alami &amp; Beragam</span>
                   </div>
                   <p className="text-[11px] text-[#5C6475] leading-relaxed">
-                    Setiap klik Generate meramu variasi kalimat naskah dinas berbeda dari 20.000+ kemungkinan agar laporan tidak pernah sama persis.
+                    Setiap kali laporan disusun, susunan kalimatnya dirangkai berbeda agar terasa wajar seperti tulisan sendiri.
                   </p>
                 </div>
 

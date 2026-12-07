@@ -72,7 +72,7 @@ function normalizeToken(t: Partial<AccessToken>): AccessToken {
     id: t.id || `tok-${Date.now()}`,
     code: safeCode,
     invoiceId: t.invoiceId || `INV-${Date.now().toString().slice(-6)}`,
-    label: t.label || 'Paket 25 Generate Laporan',
+    label: t.label || 'Paket 25 Laporan Kerja',
     createdAt: t.createdAt || new Date().toISOString(),
     expiresAt: t.expiresAt || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     durationDays: t.durationDays || 30,
@@ -135,7 +135,7 @@ export function createUnpaidTokenOrder(
     id: `tok-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
     code: '',
     invoiceId,
-    label: `Paket 25 Generate — ${cleanBuyer}`,
+    label: `Paket 25 Laporan — ${cleanBuyer}`,
     createdAt: now.toISOString(),
     expiresAt,
     durationDays: 30,
@@ -220,7 +220,7 @@ export function confirmPaymentAndActivateToken(
   saveTokens(updated);
   return {
     success: true,
-    message: `Konfirmasi pembayaran manual Rp 25.000 (${cleanRef}) berhasil! Token ${activatedToken.code} telah digenerate (25 kuota aktif).`,
+    message: `Konfirmasi pembayaran manual Rp 25.000 (${cleanRef}) berhasil! Token ${activatedToken.code} telah diterbitkan (25 kuota laporan aktif).`,
     token: activatedToken,
   };
 }
@@ -248,7 +248,7 @@ export function generateToken(
     id: `tok-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
     code,
     invoiceId: `INV-ADM-${invoiceNum}`,
-    label: label.trim() || `Paket ${quotaTotal} Generate Laporan`,
+    label: label.trim() || `Paket ${quotaTotal} Laporan Kerja`,
     createdAt: now.toISOString(),
     expiresAt,
     durationDays,
@@ -358,7 +358,7 @@ export function loginAsAdmin(password: string): { valid: boolean; message: strin
     ACTIVE_SESSION_TOKEN_KEY,
     JSON.stringify({
       code: 'ADMIN-LICENSE92',
-      label: 'Administrator / Wali Terverifikasi (Unlimited Generate)',
+      label: 'Administrator / Wali Terverifikasi (Kuota Tanpa Batas)',
       expiresAt,
       authenticatedAt: now.toISOString(),
       quotaTotal: 999999,
@@ -370,7 +370,7 @@ export function loginAsAdmin(password: string): { valid: boolean; message: strin
 
   return {
     valid: true,
-    message: 'Verifikasi Key Wali / Administrator berhasil! Kuota Generate Laporan aktif.',
+    message: 'Verifikasi Key Wali / Administrator berhasil! Kuota penyusunan laporan aktif.',
   };
 }
 
@@ -396,7 +396,7 @@ export function validateAndUseToken(code: string): {
   if (upperCode === 'BELUM-TERBIT' || upperCode === 'MENUNGGU-KONFIRMASI') {
     return {
       valid: false,
-      message: `Token belum digenerate! Silakan lakukan pembayaran manual Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) terlebih dahulu.`,
+      message: `Token belum diterbitkan! Silakan lakukan pembayaran manual Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) terlebih dahulu.`,
     };
   }
 
@@ -406,7 +406,7 @@ export function validateAndUseToken(code: string): {
   if (!found) {
     return {
       valid: false,
-      message: `Kode token tidak ditemukan! Anda tidak dapat login sebelum membayar manual Rp 25.000 dan melakukan Konfirmasi Pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) agar token digenerate.`,
+      message: `Kode token tidak ditemukan! Anda tidak dapat masuk sebelum membayar manual Rp 25.000 dan melakukan Konfirmasi Pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) agar token diterbitkan.`,
     };
   }
 
@@ -416,7 +416,7 @@ export function validateAndUseToken(code: string): {
       valid: false,
       isUnpaid: true,
       token: found,
-      message: `Login Ditolak! Tagihan ${found.invoiceId} BELUM DIBAYAR. Silakan selesaikan pembayaran manual Rp 25.000 dan konfirmasi ke Key Wali (${WALI_CONFIRMATION_KEY}) agar token digenerate.`,
+      message: `Masuk ditolak! Tagihan ${found.invoiceId} belum dibayar. Silakan selesaikan pembayaran manual Rp 25.000 dan konfirmasi ke Key Wali (${WALI_CONFIRMATION_KEY}) agar token diterbitkan.`,
     };
   }
 
@@ -437,7 +437,7 @@ export function validateAndUseToken(code: string): {
       valid: false,
       isExhausted: true,
       token: found,
-      message: `Kuota ${found.quotaTotal}x Generate Laporan pada token ${found.code} telah habis! Silakan bayar lagi Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) untuk mendapat 25 generate laporan baru.`,
+      message: `Kuota ${found.quotaTotal} laporan pada token ${found.code} telah habis! Silakan bayar lagi Rp 25.000 dan konfirmasi pembayaran ke Key Wali (${WALI_CONFIRMATION_KEY}) untuk mendapat 25 kuota laporan baru.`,
     };
   }
 
@@ -470,7 +470,7 @@ export function validateAndUseToken(code: string): {
 
   return {
     valid: true,
-    message: `Pembayaran Terverifikasi! Login berhasil — Tersisa ${remaining} dari ${found.quotaTotal} kuota generate laporan.`,
+    message: `Pembayaran terverifikasi! Berhasil masuk — tersisa ${remaining} dari ${found.quotaTotal} kuota laporan.`,
     token: found,
   };
 }
@@ -574,8 +574,8 @@ export function consumeGenerateQuota(): {
       total: PACKAGE_QUOTA_GENERATES,
       code: session.code,
       message: session.isExhausted
-        ? `Kuota ${session.quotaTotal || 25}x Generate Laporan Anda telah habis! Silakan bayar Rp 25.000 dan konfirmasi pembayaran untuk mendapat 25 generate laporan lagi.`
-        : 'Anda belum login atau belum melakukan konfirmasi pembayaran Rp 25.000 (25x Generate).',
+        ? `Kuota ${session.quotaTotal || 25} laporan Anda telah habis! Silakan bayar Rp 25.000 dan konfirmasi pembayaran untuk mendapat 25 kuota laporan lagi.`
+        : 'Anda belum masuk atau belum melakukan konfirmasi pembayaran Rp 25.000 (25 Laporan).',
     };
   }
 
@@ -609,7 +609,7 @@ export function consumeGenerateQuota(): {
       remaining: 0,
       total: found.quotaTotal,
       code: found.code,
-      message: `Kuota ${found.quotaTotal}x Generate Laporan Anda telah habis! Silakan bayar Rp 25.000 dan konfirmasi pembayaran untuk mendapat 25 generate laporan lagi.`,
+      message: `Kuota ${found.quotaTotal} laporan Anda telah habis! Silakan bayar Rp 25.000 dan konfirmasi pembayaran untuk mendapat 25 kuota laporan lagi.`,
     };
   }
 

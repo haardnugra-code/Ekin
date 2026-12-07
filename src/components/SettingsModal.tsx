@@ -587,7 +587,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           heroStatBadgeText: e.target.value,
                         }))
                       }
-                      placeholder="Contoh: 1.000+ Kasus RHK"
+                      placeholder="Contoh: Arsip Kasus RHK 1–6"
                       className="w-full text-[11px] p-1.5 border border-gray-200 rounded-xl bg-white"
                     />
                   </div>

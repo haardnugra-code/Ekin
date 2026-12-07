@@ -38,7 +38,7 @@ const RHK_FRAMEWORKS: Record<string, MultidisciplinaryFramework[]> = {
       bidangKeilmuan: "Ilmu Pekerjaan Sosial Pendidikan, Psikologi Kognitif-Perilaku & Pedagogi Terapan",
       teoriPeksos: "Person-in-Environment (PIE) & Ecological Systems Theory (Bronfenbrenner, 1979)",
       teoriPendukung: "Applied Behavior Analysis (Analisis ABC & Token Economy - Kazdin, 2012) serta Scaffolding Zone of Proximal Development (Vygotsky, 1978)",
-      kinerjaPeksos: "Melaksanakan asesmen hambatan belajar mikro, menyusun kontrak belajar perilaku (Behavioral Learning Contract), memodifikasi ekosistem belajar kamar asrama, serta melakukan evaluasi hasil akademik berkala bersama Wali Kelas."
+      kinerjaPeksos: "Melaksanakan pengamatan hambatan belajar anak, menyusun kontrak belajar perilaku, menata ruang belajar kamar asrama, serta melakukan evaluasi hasil belajar berkala bersama Wali Kelas."
     },
     {
       bidangKeilmuan: "Ilmu Psikologi Pendidikan, Neurosains Kognitif & Komunikasi Terapeutik",
@@ -124,7 +124,7 @@ const RHK_FRAMEWORKS: Record<string, MultidisciplinaryFramework[]> = {
   "6": [
     {
       bidangKeilmuan: "Manajemen Pelayanan Kesejahteraan Sosial, Administrasi Publik & Tata Kelola Organisasi",
-      teoriPeksos: "Evidence-Based Social Work Management & Continuous Professional Development (CPD)",
+      teoriPeksos: "Tata Kelola Pekerjaan Sosial & Peningkatan Kompetensi Berkelanjutan",
       teoriPendukung: "Interprofessional Collaborative Practice (WHO, 2010), Total Quality Management (TQM) & Analisis 5W+1H Pusdiklatbangprof",
       kinerjaPeksos: "Melaksanakan mandat Surat Tugas pimpinan secara akuntabel, mengimplementasikan modul pelatihan Pusdiklatbangprof Kemensos RI, menerapkan tata naskah dinas Permensos No. 8 Tahun 2022, serta menyusun Rencana Aksi Tindak Lanjut (RATL)."
     },
@@ -185,7 +185,7 @@ const RHK3_SEEDS: TopicSeed[] = [
   { tema: "Keterlambatan Mengikuti Shalat Berjamaah di Musala", konteks: "masih mengobrol di kamar saat azan berkumandang sehingga terlambat mengikuti rakaat pertama shalat berjamaah", dampak: "kedisiplinan spiritual menurun dan ketertiban saf ibadah asrama kurang optimal", tindakanSpesifik: "penetapan pengingat waktu persiapan ibadah 15 menit sebelum azan, pendampingan persuasif ke musala, serta penguatan motivasi nilai spiritualitas" },
   { tema: "Kecemasan Orang Tua Saat Kunjungan Bulanan Asrama", konteks: "orang tua tampak sangat khawatir anaknya kurus atau kurang betah saat berkunjung di jam besuk asrama", dampak: "kecemasan orang tua menular kepada anak dan memicu keraguan anak untuk bertahan di asrama", tindakanSpesifik: "penerapan Family Casework & teknik komunikasi OARS, pemaparan portofolio perkembangan positif anak secara transparan, dan penyelarasan pola asuh suportif" },
   { tema: "Ejekan Verbal (Name-Calling) Terkait Logat Bahasa Daerah", konteks: "menertawakan logat bicara teman baru yang berasal dari wilayah pedesaan berbeda saat berkumpul di koridor", dampak: "korban merasa minder, menarik diri dari pergaulan, dan berpotensi memicu konflik terbuka", tindakanSpesifik: "intervensi Social Group Work bertema apresiasi keberagaman budaya, penegakan pakta anti-perundungan verbal, dan permintaan maaf restoratif" },
-  { tema: "Dominasi Kelompok Senior terhadap Fasilitas Ruang Bersama", konteks: "kelompok siswa yang lebih dulu tinggal menguasai kursi ruang televisi atau meja makan tertentu", dampak: "siswa baru merasa terintimidasi dan enggan beraktivitas di ruang komunal asrama", tindakanSpesifik: "rekayasa ekosistem sosial setara (egalitarian dormitory climate), rotasi tempat duduk kelompok campuran, dan pembentukan program kakak asuh suportif" },
+  { tema: "Dominasi Kelompok Senior terhadap Fasilitas Ruang Bersama", konteks: "kelompok siswa yang lebih dulu tinggal menguasai kursi ruang televisi atau meja makan tertentu", dampak: "siswa baru merasa terintimidasi dan enggan beraktivitas di ruang komunal asrama", tindakanSpesifik: "pembiasaan suasana sosial yang setara di asrama, rotasi tempat duduk kelompok campuran, dan pembentukan program kakak asuh suportif" },
   { tema: "Kesedihan Anak Karena Orang Tua Berhalangan Hadir Saat Jam Besuk", konteks: "murung dan menyendiri di kamar saat melihat teman-teman lainnya dikunjungi keluarga pada hari Minggu", dampak: "muncul perasaan diabaikan (perceived neglect) dan penurunan semangat makan maupun belajar", tindakanSpesifik: "pendampingan empatik individual oleh Wali Asuh sebagai figur lekat pengganti (secure base), fasilitasi panggilan video dengan keluarga, dan kegiatan kebersamaan di asrama" },
   { tema: "Perbedaan Kebiasaan Pola Asuh Rumah vs Disiplin Asrama", konteks: "kembali menunjukkan kebiasaan bangun siang dan menuntut dilayani setelah pulang dari libur kunjungan keluarga", dampak: "terjadi disonansi norma (normative dissonance) yang menghambat ritme kemandirian di asrama", tindakanSpesifik: "konsultasi Parenting Alignment bersama orang tua/wali, penyusunan kontrak perilaku bersama keluarga-asrama, dan re-orientasi jadwal harian" },
   { tema: "Kurangnya Empati Saat Teman Sekamar Sedang Sakit", konteks: "tetap membuat kegaduhan dan menyalakan musik keras di kamar ketika terdapat rekan sekamar yang sedang istirahat pemulihan", dampak: "proses istirahat teman yang sakit terganggu dan nilai kepedulian sosial belum terinternalisasi", tindakanSpesifik: "pembinaan kepekaan prososial (prosocial empathy training), pembagian peran kepedulian membantu mengambilkan makan/air hangat bagi teman, dan pengaturan jam tenang" },
@@ -247,7 +247,7 @@ const CONTEXT_MODIFIERS = [
   },
   {
     fase: "Fase Evaluasi & Pemeliharaan Perilaku (Maintenance)",
-    fokusAnalisis: "Evaluasi Keberfungsian Sosial Berbasis Bukti (Single-Subject Design A-B)",
+    fokusAnalisis: "Evaluasi Perkembangan Keberfungsian Sosial Anak secara Langsung",
     metodeEvaluasi: "Review Kontrak Perilaku Partisipatif & Rekam Jejak Buku Log Asrama"
   },
   {
@@ -276,8 +276,8 @@ const CONTEXT_MODIFIERS = [
     metodeEvaluasi: "Pengukuran Indikator Kemandirian Fungsional & Afirmasi Positif Terstruktur"
   },
   {
-    fase: "Fase Penyelarasan Ekosistem Asrama-Sekolah",
-    fokusAnalisis: "Analisis Mesosistem Interaksi Asrama dan Ruang Kelas (Ecological Mesosystem)",
+    fase: "Fase Penyelarasan Kehidupan Asrama dan Sekolah",
+    fokusAnalisis: "Analisis Keterkaitan Interaksi Asrama dan Ruang Kelas",
     metodeEvaluasi: "Sinkronisasi Buku Penghubung Akademik-Pengasuhan & Observasi Terarah"
   },
   {

@@ -83,7 +83,7 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
     targetRhk: "1",
     judul: OFFICIAL_RHK_TITLES["1"],
     permasalahan: "Siswa mengalami kesulitan mengelola waktu belajar malam, mudah terdistraksi, dan bingung menyelesaikan tugas/PR sekolah.",
-    solusi: "Menyediakan ekosistem belajar kondusif (Ecological Systems Theory Bronfenbrenner), memberikan metode scaffolding kognitif (Vygotsky) saat mengerjakan tugas, serta melatih manajemen waktu belajar harian (Pomodoro & Self-Regulated Learning)."
+    solusi: "Menyediakan suasana belajar kondusif (Ecological Systems Theory Bronfenbrenner), memberikan metode scaffolding kognitif (Vygotsky) saat mengerjakan tugas, serta melatih manajemen waktu belajar harian (Pomodoro & Self-Regulated Learning)."
   },
   keseharian: {
     targetRhk: "2",
@@ -137,7 +137,7 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
     permasalahan: "Dibutuhkan penyelarasan evaluasi perkembangan belajar, kemandirian harian (ADL), serta dinamika emosional anak antara lingkungan asrama dan ekspektasi orang tua siswa.",
-    solusi: "Mengadakan sesi konsultasi tatap muka menggunakan teknik komunikasi terapeutik OARS (Motivational Interviewing), memaparkan rekam jejak pengasuhan berbasis bukti (Evidence-Based Social Work), menyusun kontrak perilaku bersama (Behavioral Contract), dan merumuskan tindak lanjut pengasuhan terintegrasi."
+    solusi: "Mengadakan sesi konsultasi tatap muka menggunakan teknik komunikasi terapeutik OARS (Motivational Interviewing), memaparkan rekam jejak pengasuhan berbasis catatan lapangan, menyusun kontrak perilaku bersama (Behavioral Contract), dan merumuskan tindak lanjut pengasuhan terintegrasi."
   },
 
   // ============================================================================
@@ -149,10 +149,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_1: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 1: Sulit Bangun Pagi & Tidur Kembali Saat Dibangunkan Subuh",
+    label: "RHK 2 · Bangun Tidur 1: Sulit Bangun Pagi & Tidur Kembali Saat Dibangunkan Subuh",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 1] Siswa sangat sulit dibangunkan pada pukul 04.30 WIB menjelang waktu subuh, sering menarik selimut kembali dan tertidur lagi setelah wali asuh berlalu ke kamar berikutnya, sehingga berdampak pada keterlambatan mandi pagi, terlewatnya piket kamar, serta ketergesaan saat bersiap berangkat sekolah.",
+    permasalahan: "Siswa sangat sulit dibangunkan pada pukul 04.30 WIB menjelang waktu subuh, sering menarik selimut kembali dan tertidur lagi setelah wali asuh berlalu ke kamar berikutnya, sehingga berdampak pada keterlambatan mandi pagi, terlewatnya piket kamar, serta ketergesaan saat bersiap berangkat sekolah.",
     solusi: "Menerapkan intervensi Pekerjaan Sosial berbasis Task-Centered Model (Reid & Epstein), Behavioral Activation, serta Neurosains Ritme Sirkadian (Sleep Hygiene). Mekanisme yang dilakukan: (1) Deteksi & Asesmen Awal: Memetakan pola jam tidur malam dan riwayat kelelahan fisik siswa; (2) Pendekatan & Pembangungan Bertahap: Melakukan pembangungan langsung secara humanis (menyapa nama, menyalakan lampu kamar, membuka ventilasi udara segar) dan memastikan siswa duduk tegak hingga kesadaran pulih penuh; (3) Tindakan Intervensi & Pembiasaan ADL: Membimbing siswa langsung menuju kamar mandi untuk berwudhu/cuci muka dan merapikan tempat tidur dalam 3 menit pertama; (4) Kontrak Perilaku & Sistem Buddy: Menetapkan teman sekamar sebagai Wake-Up Buddy serta menerapkan jam wajib matikan lampu (lights-out) pukul 21.30 WIB; (5) Monitoring & Evaluasi: Mencatat ketepatan waktu bangun pagi pada Kartu Kendali Kemandirian (ADL Logbook) selama 14 hari berturut-turut.",
     mekanisme: [
       "1. Deteksi & Asesmen Awal: Mengidentifikasi penyebab sulit bangun pagi (jam tidur larut, kelelahan fisik, atau adaptasi ritme sirkadian).",
@@ -165,10 +165,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_2: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 2: Kesiangan Persiapan Sekolah Akibat Begadang Mengobrol di Kamar",
+    label: "RHK 2 · Bangun Tidur 2: Kesiangan Persiapan Sekolah Akibat Begadang Mengobrol di Kamar",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 2] Beberapa siswa dalam satu kamar bangun kesiangan melewati pukul 05.30 WIB dan tampak mengantuk berat saat apel pagi akibat begadang mengobrol serta bercanda larut malam hingga lewat pukul 23.00 WIB setelah jam lampu dipadamkan.",
+    permasalahan: "Beberapa siswa dalam satu kamar bangun kesiangan melewati pukul 05.30 WIB dan tampak mengantuk berat saat apel pagi akibat begadang mengobrol serta bercanda larut malam hingga lewat pukul 23.00 WIB setelah jam lampu dipadamkan.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Social Group Work (Toseland & Rivas), Modifikasi Perilaku Komunal (Group Contingency), dan Kesehatan Tidur Remaja. Mekanisme yang dilakukan: (1) Inspeksi & Identifikasi: Melakukan patroli jam malam pukul 21.30–22.00 WIB dan mengidentifikasi kelompok kamar yang masih mengobrol; (2) Konseling Kelompok Kamar: Mengadakan briefing reflektif pagi hari mengenai dampak kurang tidur terhadap penurunan konsentrasi otak dan kesiapan sekolah; (3) Rekayasa Lingkungan Tidur: Menetapkan aturan Zona Hening Malam (Quiet Hours) pukul 21.30 WIB, penertiban perangkat elektronik/gawai, dan pengawasan ketua kamar; (4) Kontrak Disiplin Kolektif: Menyusun kesepakatan kamar untuk saling mengingatkan tidur tepat waktu dan bangun serentak pukul 04.30 WIB; (5) Evaluasi & Apresiasi: Memberikan poin penghargaan 'Kamar Disiplin Pagi' pada evaluasi mingguan asrama.",
     mekanisme: [
       "1. Patroli & Deteksi Jam Malam: Memeriksa ketertiban jam tidur asrama pukul 21.30 WIB untuk mencegah aktivitas begadang dan mengobrol larut malam.",
@@ -181,10 +181,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_3: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 3: Menolak Bangun Pagi karena Kelelahan Fisik & Keluhan Psikosomatis",
+    label: "RHK 2 · Bangun Tidur 3: Menolak Bangun Pagi karena Kelelahan Fisik & Keluhan Psikosomatis",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 3] Siswa menolak bangun dari tempat tidur di pagi hari dengan keluhan badan pegal, pusing ringan, dan merasa tidak berenergi (lethargy/psikosomatis pagi) akibat belum terbiasa dengan jadwal kegiatan fisik dan akademik asrama yang padat.",
+    permasalahan: "Siswa menolak bangun dari tempat tidur di pagi hari dengan keluhan badan pegal, pusing ringan, dan merasa tidak berenergi (lethargy/psikosomatis pagi) akibat belum terbiasa dengan jadwal kegiatan fisik dan akademik asrama yang padat.",
     solusi: "Mengintegrasikan pendekatan Model Biopsikososial Pekerjaan Sosial (Engel), Komunikasi Terapeutik OARS, dan Manajemen Kebugaran Fisik (Kesehatan Masyarakat). Mekanisme yang dilakukan: (1) Pemeriksaan Fisik & Tanda Vital: Memeriksa suhu tubuh dan kondisi fisik siswa di kamar untuk memastikan ada/tidaknya demam atau gangguan medis; (2) Komunikasi Empatik OARS: Mendengarkan keluhan kelelahan siswa tanpa menghakimi sambil memberikan motivasi afirmatif pagi hari; (3) Aktivasi Fisik Ringan: Membimbing peregangan otot ringan (morning stretching), minum air putih hangat, dan menghirup udara pagi di teras asrama; (4) Penataan Manajemen Energi: Menyesuaikan jadwal istirahat siang (power nap 20 menit) dan asupan multivitamin bersama petugas UKS; (5) Pemantauan Berkelanjutan: Memantau vitalitas siswa hingga jam keberangkatan sekolah.",
     mekanisme: [
       "1. Pemeriksaan Biologis Awal: Mengecek suhu tubuh dan tanda vital siswa di tempat tidur guna membedakan sakit medis dengan kelelahan adaptasi.",
@@ -197,10 +197,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_4: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 4: Bangun Terlambat hingga Mengabaikan Merapikan Kasur & Piket Pagi",
+    label: "RHK 2 · Bangun Tidur 4: Bangun Terlambat hingga Mengabaikan Merapikan Kasur & Piket Pagi",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 4] Siswa bangun terlambat menjelang pukul 06.00 WIB sehingga langsung bergegas mandi dan berangkat sarapan dengan meninggalkan kasur dalam keadaan berantakan, sprei terlepas, selimut tidak dilipat, serta mengabaikan jadwal piket menyapu kamar.",
+    permasalahan: "Siswa bangun terlambat menjelang pukul 06.00 WIB sehingga langsung bergegas mandi dan berangkat sarapan dengan meninggalkan kasur dalam keadaan berantakan, sprei terlepas, selimut tidak dilipat, serta mengabaikan jadwal piket menyapu kamar.",
     solusi: "Menerapkan metode Behavioral Chaining (Skinner), Self-Management ADL, dan Task-Centered Casework. Mekanisme yang dilakukan: (1) Observasi & Peneguran Konstruktif: Memeriksa kondisi kamar pukul 06.00 WIB dan mendokumentasikan tempat tidur yang belum dirapikan; (2) Demonstrasi & Modeling: Membimbing siswa mempraktikkan rantai perilaku pagi secara berurutan (Bangun Pukul 04.30 → Lipat Selimut & Kencangkan Sprei → Mandi → Piket Kamar); (3) Visualisasi Rutinitas: Menempelkan Poster Alur Pagi Mandiri di dinding kamar dan jadwal rotasi piket harian; (4) Pelaksanaan Konsekuensi Edukatif: Mengarahkan siswa merapikan kembali tempat tidurnya sebelum apel keberangkatan sekolah; (5) Inspeksi & Evaluasi Harian: Melakukan penilaian kerapian kamar setiap pagi pukul 06.30 WIB bersama ketua kamar.",
     mekanisme: [
       "1. Inspeksi Kamar Pagi: Melakukan pengecekan kerapian tempat tidur dan kebersihan lantai kamar setiap pukul 06.00 WIB.",
@@ -215,10 +215,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_1: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 1: Terlambat & Menunda-nunda Sholat Fardhu Berjamaah di Musala",
+    label: "RHK 3 · Sholat 1: Terlambat & Menunda-nunda Sholat Fardhu Berjamaah di Musala",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 1] Siswa kerap menunda-nunda panggilan azan, masih bersantai atau mengobrol di kamar saat jamaah sudah mulai iqamah, sehingga sering terlambat (masbuq) mengikuti sholat fardhu berjamaah di musala/masjid asrama.",
+    permasalahan: "Siswa kerap menunda-nunda panggilan azan, masih bersantai atau mengobrol di kamar saat jamaah sudah mulai iqamah, sehingga sering terlambat (masbuq) mengikuti sholat fardhu berjamaah di musala/masjid asrama.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Social Group Work (Toseland & Rivas), Teori Perkembangan Moral-Spiritual (Kohlberg & Fowler), serta Positive Behavioral Support. Mekanisme yang dilakukan: (1) Pengingat Pra-Azan (Early Prompting): Mengaktifkan lonceng/pengingat persiapan ibadah 15 menit sebelum masuk waktu sholat fardhu; (2) Pendampingan Langsung (Therapeutic Presence): Wali asuh berkeliling menyapa kamar untuk memastikan seluruh siswa telah berwudhu dan bergerak menuju musala sebelum azan berkumandang; (3) Bimbingan Rohani & Refleksi: Memberikan kultum singkat mengenai keutamaan sholat tepat waktu sebagai fondasi disiplin hidup dan ketenangan jiwa; (4) Penunjukan Penggerak Ibadah Sebaya: Membentuk piket Muazin dan Duta Ibadah Kamar untuk mengajak teman sekamar berangkat bersama; (5) Pencatatan & Evaluasi: Memantau presensi sholat berjamaah lima waktu dalam buku jurnal pembinaan spiritual asrama.",
     mekanisme: [
       "1. Early Prompting (Persiapan 15 Menit Sebelum Azan): Mengingatkan siswa menghentikan aktivitas kamar dan segera mengambil air wudhu.",
@@ -231,10 +231,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_2: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 2: Bersembunyi di Kamar / Kamar Mandi Saat Waktu Sholat Berjamaah",
+    label: "RHK 3 · Sholat 2: Bersembunyi di Kamar / Kamar Mandi Saat Waktu Sholat Berjamaah",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 2] Ditemukan siswa yang sengaja bersembunyi di dalam lemari/kamar mandi atau pura-pura tidur sakit saat waktu sholat Maghrib, Isya, dan Subuh berjamaah agar tidak ikut ke musala asrama.",
+    permasalahan: "Ditemukan siswa yang sengaja bersembunyi di dalam lemari/kamar mandi atau pura-pura tidur sakit saat waktu sholat Maghrib, Isya, dan Subuh berjamaah agar tidak ikut ke musala asrama.",
     solusi: "Mengaplikasikan pendekatan Casework Individual (Motivational Interviewing), Konseling Spiritual Humanistik, dan Pengawasan Ekologis Asrama (Ecological Perspective). Mekanisme yang dilakukan: (1) Sweeping & Penjemputan Persuasif: Melakukan pemeriksaan menyeluruh ke seluruh kamar dan area kamar mandi saat jamaah berkumpul, serta mengajak siswa secara santun tanpa kekerasan verbal; (2) Asesmen Akar Penghindaran: Menggali secara empatik alasan siswa menghindar (apakah karena belum hafal bacaan sholat, malu, kelelahan, atau belum terbiasa sholat di rumah); (3) Bimbingan Privat Ibadah: Memberikan pendampingan khusus tata cara wudhu dan bacaan sholat bagi siswa yang belum lancar agar tumbuh rasa percaya diri; (4) Penguncian Kamar Selama Jam Ibadah: Menetapkan SOP penguncian pintu kamar tidur selama pelaksanaan sholat berjamaah di musala; (5) Kontrak Perilaku & Pendampingan: Memasangkan siswa dengan mentor sebaya untuk berangkat ke musala bersama-sama.",
     mekanisme: [
       "1. Penyisiran Kamar (Sweeping Humanis): Memeriksa kamar tidur dan kamar mandi menjelang iqamah serta mengajak siswa ke musala secara persuasif.",
@@ -247,10 +247,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_3: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 3: Kurang Tertib Gerakan/Bacaan Sholat & Bercanda di Shaf Belakang",
+    label: "RHK 3 · Sholat 3: Kurang Tertib Gerakan/Bacaan Sholat & Bercanda di Shaf Belakang",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 3] Saat pelaksanaan sholat berjamaah di musala asrama, beberapa siswa di shaf paling belakang terlihat bercanda, saling menyenggol teman, terburu-buru dalam gerakan ruku'/sujud (tidak tuma'ninah), serta belum fasih melafalkan bacaan sholat.",
+    permasalahan: "Saat pelaksanaan sholat berjamaah di musala asrama, beberapa siswa di shaf paling belakang terlihat bercanda, saling menyenggol teman, terburu-buru dalam gerakan ruku'/sujud (tidak tuma'ninah), serta belum fasih melafalkan bacaan sholat.",
     solusi: "Menerapkan metode Pedagogi Keagamaan Terapan, Modeling & Coaching Ibadah, serta Pengaturan Dinamika Kelompok (Social Group Work). Mekanisme yang dilakukan: (1) Penataan Shaf Strategis: Mengatur posisi shaf dengan menempatkan wali asuh atau siswa senior yang tertib di sela-sela shaf belakang untuk menjaga kekhusyukan; (2) Edukasi Adab Masjid & Tuma'ninah: Memberikan pembinaan khusus seusai sholat mengenai adab menghadap Tuhan dan pentingnya tuma'ninah (ketenangan gerakan) dalam sholat; (3) Klinik Praktik Ibadah (Tahsin Sholat): Menyelenggarakan sesi praktik gerakan dan bacaan sholat yang benar dalam kelompok kecil; (4) Refleksi & Muhasabah Singkat: Memandu dzikir dan doa bersama dengan suara teduh untuk melatih regulasi diri dan kefokusan spiritual; (5) Evaluasi Berkala: Melakukan observasi ketertiban shaf dan peningkatan kualitas ibadah siswa setiap pekan.",
     mekanisme: [
       "1. Rekayasa Penataan Shaf: Menempatkan pendamping/wali asuh di barisan shaf belakang untuk mencegah siswa mengobrol atau bercanda saat sholat.",
@@ -263,10 +263,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_4: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 4: Enggan Bangun Sholat Subuh Berjamaah & Pasif Mengaji/Tadarus",
+    label: "RHK 3 · Sholat 4: Enggan Bangun Sholat Subuh Berjamaah & Pasif Mengaji/Tadarus",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 4] Siswa menunjukkan keengganan bangun untuk melaksanakan sholat Subuh berjamaah serta cenderung pasif, mengantuk, atau menghindar saat sesi tadarus Al-Qur'an/Iqro ba'da Subuh dan ba'da Maghrib karena merasa belum lancar membaca huruf hijaiyah.",
+    permasalahan: "Siswa menunjukkan keengganan bangun untuk melaksanakan sholat Subuh berjamaah serta cenderung pasif, mengantuk, atau menghindar saat sesi tadarus Al-Qur'an/Iqro ba'da Subuh dan ba'da Maghrib karena merasa belum lancar membaca huruf hijaiyah.",
     solusi: "Mengintegrasikan pendekatan Scaffolding Vygotsky, Peer Tutoring (Tutor Sebaya), dan Penguatan Efikasi Diri Spiritual (Bandura Self-Efficacy). Mekanisme yang dilakukan: (1) Pendampingan Bangun & Wudhu Subuh: Membangunkan siswa pukul 04.30 WIB dengan pendekatan hangat dan memastikan siswa berwudhu dengan air segar agar kantuk hilang; (2) Pemetaan Kemampuan Mengaji (Placement Test): Mengelompokkan siswa berdasarkan tingkat kelancaran bacaan (kelompok Iqro dasar, tahsin, dan tadarus Al-Qur'an) agar siswa tidak merasa minder; (3) Bimbingan Halaqah Kelompok Kecil: Melaksanakan bimbingan membaca Iqro/Al-Qur'an secara sabar dengan metode tutor sebaya dan bimbingan wali asuh; (4) Afirmasi & Penguatan Positif: Memberikan pujian tulus atas setiap halaman/ayat yang berhasil dibaca siswa; (5) Evaluasi Kartu Prestasi Mengaji: Mencatat progres kenaikan halaman Iqro/juz Al-Qur'an secara rutin setiap hari.",
     mekanisme: [
       "1. Pendampingan Wudhu & Sholat Subuh: Memastikan siswa bangun pukul 04.30 WIB, berwudhu secara tertib, dan mengikuti sholat Subuh berjamaah.",
@@ -281,10 +281,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_1: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 1: Mogok Makan / Menolak Makan di Ruang Makan Asrama",
+    label: "RHK 2 · Makan 1: Mogok Makan / Menolak Makan di Ruang Makan Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 1] Siswa menolak hadir atau mogok makan pada jadwal makan di ruang makan asrama, membiarkan porsi nasi dan lauk di nampan tetap utuh karena kehilangan nafsu makan akibat rindu rumah (homesick), stres adaptasi, atau keluhan lambung, sehingga berisiko mengalami lemas dan hipoglikemia.",
+    permasalahan: "Siswa menolak hadir atau mogok makan pada jadwal makan di ruang makan asrama, membiarkan porsi nasi dan lauk di nampan tetap utuh karena kehilangan nafsu makan akibat rindu rumah (homesick), stres adaptasi, atau keluhan lambung, sehingga berisiko mengalami lemas dan hipoglikemia.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Model Biopsikososial (Engel), Task-Centered Casework (Reid & Epstein), serta Ilmu Gizi & Kesehatan Masyarakat. Mekanisme yang dilakukan: (1) Deteksi & Asesmen Biopsikososial: Memeriksa kehadiran siswa di ruang makan dan menggali penyebab mogok makan (apakah ada mual/nyeri lambung atau kesedihan emosional); (2) Pendampingan Makan Terapeutik: Wali asuh duduk menemani siswa secara hangat di meja makan, membangun suasana kekeluargaan yang nyaman, dan menyuapi/membujuk makan sedikit demi sedikit (porsi kecil tapi sering); (3) Penyesuaian Menu & Koordinasi Dapur/UKS: Menyajikan makanan hangat bertekstur lembut (bubur/sup hangat) serta memberikan teh manis hangat bila siswa tampak lemas; (4) Edukasi Kesehatan Tubuh: Menjelaskan secara komunikatif pentingnya asupan energi bagi kesehatan lambung dan konsentrasi belajar; (5) Monitoring Asupan Gizi: Memantau ketuntasan makan siswa pada jam makan berikutnya hingga nafsu makan pulih normal.",
     mekanisme: [
       "1. Deteksi & Asesmen Biopsikososial: Mengidentifikasi siswa yang tidak mengambil jatah makan dan memeriksa kondisi fisik (lambung/mulut) serta kondisi emosinya.",
@@ -297,10 +297,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_2: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 2: Pilih-Pilih Makanan (Picky Eater) & Menolak Konsumsi Sayur/Lauk Bergizi",
+    label: "RHK 2 · Makan 2: Pilih-Pilih Makanan (Picky Eater) & Menolak Konsumsi Sayur/Lauk Bergizi",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 2] Siswa menunjukkan perilaku sangat pemilih makanan (picky eater) saat jam makan asrama, secara konsisten menyisihkan atau menolak memakan sayuran hijau, ikan, maupun tempe/tahu, dan hanya mau makan nasi dengan kuah atau kerupuk sehingga asupan protein dan mikronutrien tidak tercukupi.",
+    permasalahan: "Siswa menunjukkan perilaku sangat pemilih makanan (picky eater) saat jam makan asrama, secara konsisten menyisihkan atau menolak memakan sayuran hijau, ikan, maupun tempe/tahu, dan hanya mau makan nasi dengan kuah atau kerupuk sehingga asupan protein dan mikronutrien tidak tercukupi.",
     solusi: "Menerapkan teknik Gradual Exposure (Psikologi Perilaku), Psikoedukasi Pedoman Gizi Seimbang (Isi Piringku Kemenkes RI), serta Modeling Komunal. Mekanisme yang dilakukan: (1) Pemetaan Preferensi & Hambatan Sensorik: Mengidentifikasi jenis sayur/lauk yang ditolak siswa beserta alasannya (tekstur, aroma, atau belum pernah mencoba di rumah); (2) Pengenalan Bertahap (Gradual Exposure): Membimbing siswa mencicipi porsi kecil sayur dan protein (1-2 sendok makan) yang dipadukan dengan lauk yang disukai; (3) Role Modeling & Dukungan Sebaya: Wali asuh makan bersama siswa di ruang makan untuk memberi contoh kenikmatan mengonsumsi sayur dan lauk bergizi; (4) Edukasi Visual 'Isi Piringku': Menjelaskan manfaat protein dan vitamin sayuran untuk pertumbuhan tinggi badan, kekuatan fisik, dan kecerdasan; (5) Penguatan Positif: Memberikan apresiasi verbal setiap kali siswa berhasil menghabiskan porsi sayur dan lauk di nampannya.",
     mekanisme: [
       "1. Asesmen Pola Makan (Dietary History): Memetakan kebiasaan makan siswa dari rumah dan jenis makanan bergizi yang sering dihindari.",
@@ -313,10 +313,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_3: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 3: Menyisakan/Membuang Makanan & Lebih Memilih Jajanan Instan",
+    label: "RHK 2 · Makan 3: Menyisakan/Membuang Makanan & Lebih Memilih Jajanan Instan",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 3] Siswa sering mengambil porsi nasi dan lauk berlebihan namun tidak dihabiskan dan dibuang ke tempat sampah sisa makanan (food waste), karena perutnya sudah kenyang mengonsumsi mi instan atau jajanan ringan berpengawet sebelum jam makan utama asrama.",
+    permasalahan: "Siswa sering mengambil porsi nasi dan lauk berlebihan namun tidak dihabiskan dan dibuang ke tempat sampah sisa makanan (food waste), karena perutnya sudah kenyang mengonsumsi mi instan atau jajanan ringan berpengawet sebelum jam makan utama asrama.",
     solusi: "Mengaplikasikan metode Behavioral Modification (Kazdin), Pengendalian Lingkungan Pangan (Ecological Control), dan Pembinaan Karakter Syukur & Anti-Mubazir. Mekanisme yang dilakukan: (1) Audit & Pengawasan Ruang Makan: Memantau antrean pengambilan porsi makan dan tempat pembuangan sisa makanan di ruang makan; (2) Pembatasan Jam Jajan (Feeding Schedule Regulation): Menetapkan aturan larangan mengonsumsi jajanan kemasan/mi instan minimal 2 jam sebelum jadwal makan pagi, siang, dan malam; (3) Bimbingan Pengambilan Porsi Terukur: Membimbing siswa mengambil porsi nasi dan lauk secukupnya terlebih dahulu (boleh menambah bila habis) agar tidak ada makanan terbuang; (4) Edukasi Keamanan Pangan & Etika Syukur: Memberikan pemahaman tentang bahaya zat aditif jajanan berlebih serta nilai menghargai rezeki makanan; (5) Monitoring Kebersihan Nampan: Melakukan gerakan 'Nampan Bersih Tanpa Sisa' yang diawasi oleh piket ruang makan.",
     mekanisme: [
       "1. Observasi Ruang Makan: Mengawasi porsi pengambilan makanan dan mendata siswa yang sering membuang sisa makanan.",
@@ -329,10 +329,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_4: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 4: Tidak Tertib Antre Makan, Berebut Lauk & Lupa Mencuci Alat Makan",
+    label: "RHK 2 · Makan 4: Tidak Tertib Antre Makan, Berebut Lauk & Lupa Mencuci Alat Makan",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 4] Saat jam makan di ruang makan komunal asrama, ditemukan siswa yang menyerobot antrean pengambilan makanan, mengambil jatah lauk melebihi ketentuan hingga teman di belakang tidak kebagian, serta meninggalkan nampan/piring kotor di meja tanpa dicuci.",
+    permasalahan: "Saat jam makan di ruang makan komunal asrama, ditemukan siswa yang menyerobot antrean pengambilan makanan, mengambil jatah lauk melebihi ketentuan hingga teman di belakang tidak kebagian, serta meninggalkan nampan/piring kotor di meja tanpa dicuci.",
     solusi: "Menerapkan intervensi Pekerjaan Sosial berbasis Social Group Work, Pelatihan Kemandirian ADL (Behavioral Chaining), dan Internalisasi Norma Keadilan Sosial. Mekanisme yang dilakukan: (1) Penertiban Barisan Antrean: Mengatur sistem antrean makan bergilir per kelompok kamar dengan pengawasan wali asuh dan petugas piket makan; (2) Pembagian Porsi Berkeadilan: Menugaskan petugas piket/dapur membagikan porsi lauk utama secara merata agar setiap siswa mendapatkan hak gizi yang sama; (3) Pembiasaan Adab Makan Komunal: Memimpin doa bersama sebelum dan sesudah makan serta melatih etika makan tenang tanpa gaduh; (4) Pelatihan Rantai Mandiri Pasca-Makan: Mewajibkan alur 'Makan Tuntas → Buang Tulang/Sisa → Cuci Nampan & Gelas Sendiri → Susun di Rak Pengering'; (5) Evaluasi Ketertiban: Memberikan teguran edukatif dan kewajiban piket tambahan bagi siswa yang meninggalkan piring kotor di meja.",
     mekanisme: [
       "1. Pengaturan Antrean Berbasis Kamar: Menertibkan barisan antrean masuk ruang makan secara teratur dan membudayakan antre dengan sabar.",
@@ -347,10 +347,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_1: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 1: Keluar Area Asrama Tanpa Izin (Bolos Jam Malam / Panjat Pagar)",
+    label: "RHK 3 · Minggat/Bolos 1: Keluar Area Asrama Tanpa Izin (Bolos Jam Malam / Panjat Pagar)",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 1] Siswa kedapatan keluar meninggalkan lingkungan asrama tanpa izin wali asuh pada malam hari (memanjat pagar belakang / menyelinap lewat pintu samping) untuk nongkrong di warung luar area Sekolah Rakyat, yang melanggar tata tertib keamanan dan membahayakan keselamatan peserta didik.",
+    permasalahan: "Siswa kedapatan keluar meninggalkan lingkungan asrama tanpa izin wali asuh pada malam hari (memanjat pagar belakang / menyelinap lewat pintu samping) untuk nongkrong di warung luar area Sekolah Rakyat, yang melanggar tata tertib keamanan dan membahayakan keselamatan peserta didik.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Crisis Intervention, Restorative Discipline, Ecological Security Control, serta Behavioral Contracting. Mekanisme yang dilakukan: (1) Deteksi Cepat & Penjemputan Lapangan: Melakukan apel cek kehadiran malam (bed-check pukul 21.00 WIB), berkoordinasi dengan petugas keamanan (Satpam) untuk menelusuri titik keluar, dan menjemput siswa kembali ke asrama dalam keadaan aman; (2) Pemeriksaan Kondisi & Konfrontasi Empatik: Memeriksa kondisi fisik siswa dan melakukan wawancara khusus (Motivational Interviewing) untuk menggali motif keluar tanpa izin serta pihak luar yang ditemui; (3) Bimbingan Kesadaran Hukum & Risiko Keselamatan: Memberikan edukasi tegas mengenai bahaya pergaulan malam di luar asrama dan konsekuensi pelanggaran tata tertib Sekolah Rakyat; (4) Penyusunan Kontrak Perilaku & Sanksi Edukatif: Menandatangani Surat Perjanjian/Kontrak Perilaku tidak mengulangi perbuatan disertai penugasan pembinaan karakter di asrama; (5) Penguatan Sistem Pengawasan & Koordinasi: Memperketat patroli titik rawan pagar asrama bersama petugas keamanan serta melaporkan pembinaan kepada Kepala Asrama dan orang tua.",
     mekanisme: [
       "1. Deteksi Apel Malam & Penjemputan: Mengidentifikasi ketidakhadiran siswa saat bed-check, berkoordinasi dengan Satpam, dan menjemput siswa kembali ke asrama.",
@@ -363,10 +363,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_2: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Minggat/Bolos 2: Minggat Pulang ke Rumah Tanpa Prosedur Izin Akibat Homesickness",
+    label: "RHK 4 · Minggat/Bolos 2: Minggat Pulang ke Rumah Tanpa Prosedur Izin Akibat Homesickness",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 2] Siswa nekat minggat (kabur) meninggalkan asrama menuju rumah orang tuanya tanpa surat izin resmi pengasuh akibat mengalami kerinduan mendalam pada keluarga (acute homesickness), kecemasan perpisahan (separation anxiety), dan perasaan belum betah tinggal di asrama.",
+    permasalahan: "Siswa nekat minggat (kabur) meninggalkan asrama menuju rumah orang tuanya tanpa surat izin resmi pengasuh akibat mengalami kerinduan mendalam pada keluarga (acute homesickness), kecemasan perpisahan (separation anxiety), dan perasaan belum betah tinggal di asrama.",
     solusi: "Menerapkan intervensi Pekerjaan Sosial Klinis berbasis Trauma-Informed Care (Bath), Family Casework (Bowen), serta Psychological First Aid (PFA). Mekanisme yang dilakukan: (1) Tanggap Cepat & Koordinasi Keluarga: Segera menghubungi orang tua/wali siswa begitu siswa terdeteksi tidak berada di asrama untuk memastikan keberadaan dan keselamatan siswa di perjalanan/rumah; (2) Mediasi Keluarga & Penjemputan Kembali: Melakukan komunikasi terapeutik OARS dengan orang tua agar mendukung kembalinya anak ke asrama secara persuasif tanpa kekerasan fisik; (3) Konseling Stabilisasi Emosi: Menyambut kembalinya siswa di ruang konseling asrama secara hangat (non-judgmental), memfasilitasi ventilasi emosi atas rasa rindu rumah, dan mengidentifikasi pemicu ketidaknyamanan di kamar; (4) Rekayasa Dukungan Sosial (Buddy System): Memasangkan siswa dengan teman sekamar yang suportif, melibatkan dalam kegiatan ekstrakurikuler yang menyenangkan, serta menjadwalkan waktu komunikasi telepon keluarga secara teratur; (5) Penyelarasan Pola Asuh (Parenting Alignment): Menyepakati kontrak dukungan bersama antara anak, orang tua, dan wali asuh.",
     mekanisme: [
       "1.Pelacakan & Komunikasi Darurat Keluarga: Menghubungi orang tua/wali secara cepat untuk memverifikasi posisi dan keselamatan siswa.",
@@ -379,10 +379,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_3: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 3: Bolos Kegiatan Asrama & Keluyuran di Luar Lingkungan Sekolah Rakyat",
+    label: "RHK 3 · Minggat/Bolos 3: Bolos Kegiatan Asrama & Keluyuran di Luar Lingkungan Sekolah Rakyat",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 3] Siswa membolos dari kegiatan pembinaan sore/malam asrama dan diketahui keluyuran di luar kompleks Sekolah Rakyat tanpa kartu izin keluar (exit pass), sehingga melewatkan jadwal belajar mandiri dan pembinaan karakter.",
+    permasalahan: "Siswa membolos dari kegiatan pembinaan sore/malam asrama dan diketahui keluyuran di luar kompleks Sekolah Rakyat tanpa kartu izin keluar (exit pass), sehingga melewatkan jadwal belajar mandiri dan pembinaan karakter.",
     solusi: "Mengintegrasikan pendekatan Modifikasi Perilaku (Kazdin), Manajemen Tata Tertib Berbasis Kartu Kendali (Gate Pass System), dan Konseling Tanggung Jawab Sosial (Reality Therapy Glasser). Mekanisme yang dilakukan: (1) Verifikasi Presensi Kegiatan: Mencocokkan daftar hadir kegiatan sore asrama dengan buku log pos penjagaan gerbang utama; (2) Penjemputan & Klarifikasi Faktual: Memanggil siswa ke ruang pembinaan wali asuh untuk mengklarifikasi lokasi yang dikunjungi menggunakan pendekatan Reality Therapy (WDEP: Wants, Doing, Evaluation, Planning); (3) Penegakan SOP Kartu Izin Keluar: Menjelaskan kembali prosedur resmi perizinan keluar asrama yang wajib menggunakan Surat Izin Tertulis dan kartu pengenal; (4) Pemberian Tugas Restoratif: Menugaskan siswa mengejar ketertinggalan materi kegiatan serta melaksanakan tugas kebersihan fasilitas umum asrama; (5) Monitoring Gerbang Terpadu: Mengintegrasikan buku izin wali asuh dengan pos Satpam gerbang depan.",
     mekanisme: [
       "1. Audit Presensi & Pos Gerbang: Memeriksa absensi kegiatan sore/malam dan mencocokkan dengan catatan keluar-masuk pos keamanan.",
@@ -395,10 +395,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_4: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 4: Menyelinap Keluar Asrama Bersama Kelompok Sebaya Saat Jam Istirahat",
+    label: "RHK 3 · Minggat/Bolos 4: Menyelinap Keluar Asrama Bersama Kelompok Sebaya Saat Jam Istirahat",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 4] Sekelompok siswa (3–4 orang) saling memengaruhi untuk menyelinap keluar asrama pada jam istirahat siang/sore tanpa sepengetahuan pengasuh akibat dorongan konformitas teman sebaya (negative peer pressure) dan rasa jenuh di asrama.",
+    permasalahan: "Sekelompok siswa (3–4 orang) saling memengaruhi untuk menyelinap keluar asrama pada jam istirahat siang/sore tanpa sepengetahuan pengasuh akibat dorongan konformitas teman sebaya (negative peer pressure) dan rasa jenuh di asrama.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial dengan Kelompok (Social Group Work Toseland & Rivas), Restrukturisasi Dinamika Sebaya, dan Pengalihan Aktivitas Positif (Positive Youth Development). Mekanisme yang dilakukan: (1) Identifikasi Jaringan Sebaya: Memetakan peran masing-masing siswa dalam kelompok (inisiator/pengajak vs pengikut) secara adil; (2) Konseling Kelompok Terarah (Group Confrontation & Reflection): Mengumpulkan kelompok siswa tersebut untuk membedah risiko konformitas negatif dan membangun solidaritas yang positif; (3) Kanalisasi Energi Remaja: Mengarahkan kebutuhan rekreasi dan kebersamaan kelompok ke kegiatan olahraga sore, musik, atau berkebun di dalam area asrama; (4) Kontrak Perilaku Kelompok & Individu: Membuat komitmen tertulis bagi setiap anggota kelompok untuk saling menjaga agar tidak keluar tanpa izin; (5) Pemantauan Jam Istirahat: Melakukan patroli keliling area perbatasan asrama pada jam rawan istirahat siang dan sore.",
     mekanisme: [
       "1. Pemetaan Dinamika Kelompok (Peer Assessment): Mengidentifikasi aktor penggerak (leader) dan anggota pengikut dalam aksi keluar asrama.",
@@ -413,10 +413,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_1: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 1: Kedapatan Merokok Sembunyi-sembunyi di Kamar Mandi / Belakang Asrama",
+    label: "RHK 3 · Merokok 1: Kedapatan Merokok Sembunyi-sembunyi di Kamar Mandi / Belakang Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 1] Siswa kedapatan sedang merokok secara sembunyi-sembunyi di bilik kamar mandi ujung / sudut belakang gedung asrama pada malam hari, meninggalkan bau asap tembakau dan puntung rokok yang melanggar keras ketentuan Kawasan Tanpa Rokok (KTR) Sekolah Rakyat.",
+    permasalahan: "Siswa kedapatan sedang merokok secara sembunyi-sembunyi di bilik kamar mandi ujung / sudut belakang gedung asrama pada malam hari, meninggalkan bau asap tembakau dan puntung rokok yang melanggar keras ketentuan Kawasan Tanpa Rokok (KTR) Sekolah Rakyat.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Motivational Interviewing (Miller & Rollnick), Cognitive Behavioral Therapy (CBT Cessation), serta Edukasi Kesehatan Paru & Kawasan Tanpa Rokok (Kesehatan Masyarakat). Mekanisme yang dilakukan: (1) Penindakan Langsung & Penyitaan Barang Bukti: Mengamankan siswa di lokasi secara tenang dan tegas, menyita sisa batang rokok serta korek api, dan mendokumentasikan temuan pada berita acara pembinaan; (2) Asesmen & Konseling Motivational Interviewing: Menggali riwayat perilaku merokok, sumber perolehan rokok, serta frekuensi merokok tanpa memicu resistensi defensif siswa; (3) Psikoedukasi Bahaya Merokok & Regulasi KTR: Menjelaskan dampak klinis nikotin/tar terhadap paru-paru dan otak remaja serta aturan mutlak Kawasan Tanpa Rokok di lingkungan Kementerian Sosial; (4) Penyusunan Kontrak Berhenti Merokok & Konsekuensi Restoratif: Menandatangani Surat Pernyataan tidak merokok lagi disertai sanksi edukatif membersihkan area kamar mandi/taman asrama; (5) Pengawasan Area Rawan & Monitoring Berkala: Melakukan inspeksi mendadak (sidak) rutin di area kamar mandi dan belakang asrama.",
     mekanisme: [
       "1. Penindakan & Penyitaan Barang Bukti: Menghentikan aktivitas merokok di tempat, menyita rokok/korek api, dan mencatat dalam Berita Acara Pembinaan.",
@@ -429,10 +429,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_2: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 2: Menyimpan Rokok, Vape, atau Korek Api di Dalam Lemari Kamar Asrama",
+    label: "RHK 3 · Merokok 2: Menyimpan Rokok, Vape, atau Korek Api di Dalam Lemari Kamar Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 2] Saat pelaksanaan inspeksi kerapian dan keamanan kamar asrama, ditemukan bungkusan rokok, perangkat rokok elektrik (vape), dan korek api gas yang disembunyikan di bawah tumpukan pakaian dalam lemari pribadi siswa.",
+    permasalahan: "Saat pelaksanaan inspeksi kerapian dan keamanan kamar asrama, ditemukan bungkusan rokok, perangkat rokok elektrik (vape), dan korek api gas yang disembunyikan di bawah tumpukan pakaian dalam lemari pribadi siswa.",
     solusi: "Menerapkan pendekatan Environmental Safety Control, Behavioral Modification (Kazdin), serta Bimbingan Kepatuhan Tata Tertib Asrama. Mekanisme yang dilakukan: (1) Inspeksi Kamar & Pengamanan Barang Terlarang: Melaksanakan razia/pemeriksaan lemari secara transparan disaksikan ketua kamar, menyita rokok/vape/korek api untuk mencegah bahaya kebakaran dan penyalahgunaan; (2) Klarifikasi & Penelusuran Jalur Masuk: Meminta keterangan jujur dari siswa mengenai cara barang tersebut masuk ke dalam asrama untuk menutup celah keamanan; (3) Konseling Modifikasi Perilaku: Membimbing siswa mengenali konsekuensi kepemilikan benda terlarang di asrama dan melatih kontrol diri (self-control); (4) Pemanggilan & Informasi kepada Orang Tua/Wali: Mengomunikasikan temuan secara konstruktif kepada orang tua agar turut mengawasi uang saku dan barang bawaan anak saat kembali dari libur; (5) Sidak Berkala: Menjadwalkan pemeriksaan lemari secara acak setiap pekan untuk memastikan asrama 100% bebas rokok dan benda berbahaya.",
     mekanisme: [
       "1. Inspeksi & Pengamanan Barang Bukti: Menyita rokok, vape, dan korek api dari lemari siswa disaksikan saksi pengurus kamar serta membuat berita acara.",
@@ -445,10 +445,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_3: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Merokok 3: Merokok Akibat Konformitas Teman Sebaya & Pelampiasan Stres Emosional",
+    label: "RHK 4 · Merokok 3: Merokok Akibat Konformitas Teman Sebaya & Pelampiasan Stres Emosional",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH MEROKOK 3] Siswa mengaku ikut-ikutan merokok karena takut dikucilkan oleh teman pergaulannya (konformitas sebaya) serta menjadikan rokok sebagai pelampiasan semu saat mengalami tekanan emosi, kecemasan akademik, dan masalah keluarga.",
+    permasalahan: "Siswa mengaku ikut-ikutan merokok karena takut dikucilkan oleh teman pergaulannya (konformitas sebaya) serta menjadikan rokok sebagai pelampiasan semu saat mengalami tekanan emosi, kecemasan akademik, dan masalah keluarga.",
     solusi: "Mengintegrasikan pendekatan Cognitive Behavioral Therapy (CBT Coping Skills), Assertiveness Refusal Training (Pelatihan Menolak Ajakan Negatif), dan Regulasi Emosi Sehat. Mekanisme yang dilakukan: (1) Asesmen Psikososial Mendalam: Mengidentifikasi pemicu emosional (emotional triggers) dan tekanan sosial yang mendorong siswa merokok melalui sesi konseling privat; (2) Restrukturisasi Kognitif (CBT): Membantu siswa mengubah keyakinan keliru bahwa 'merokok dapat menghilangkan stres atau membuat keren' menjadi pemahaman berbasis fakta kesehatan; (3) Latihan Keterampilan Menolak (Refusal Skills Roleplay): Melatih siswa mempraktikkan kalimat penolakan yang tegas dan asertif ketika ditawari rokok oleh teman sebaya; (4) Substitusi Koping Sehat (Healthy Coping Substitution): Mengajarkan teknik pernapasan relaksasi, olahraga futsal/lari sore, dan konsumsi permen mint/air putih saat muncul keinginan merokok (craving); (5) Pendampingan & Evaluasi Emosi: Memantau kestabilan emosi dan pergaulan siswa selama 30 hari.",
     mekanisme: [
       "1. Asesmen Pemicu Psikologis (Trigger Identification): Menggali beban stres, masalah keluarga, atau tekanan teman sebaya yang memicu perilaku merokok.",
@@ -461,10 +461,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_4: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 4: Membawa Masuk Rokok dari Luar Asrama & Mengajak Teman Sekamar Merokok",
+    label: "RHK 3 · Merokok 4: Membawa Masuk Rokok dari Luar Asrama & Mengajak Teman Sekamar Merokok",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 4] Siswa terbukti membeli dan menyelundupkan rokok dari warung luar saat pulang sekolah/kegiatan luar, kemudian membagikan serta membujuk teman-teman sekamarnya yang semula tidak merokok untuk ikut mencoba merokok di asrama.",
+    permasalahan: "Siswa terbukti membeli dan menyelundupkan rokok dari warung luar saat pulang sekolah/kegiatan luar, kemudian membagikan serta membujuk teman-teman sekamarnya yang semula tidak merokok untuk ikut mencoba merokok di asrama.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Social Group Work, Pemutusan Rantai Penularan Perilaku Berisiko, serta Kontrak Disiplin Berjenjang. Mekanisme yang dilakukan: (1) Pemisahan & Klarifikasi Kasus: Memanggil siswa pembawa rokok dan teman-teman sekamarnya secara terpisah untuk memetakan kronologi dan melindungi siswa lain dari intimidasi/ajakan negatif; (2) Konseling Tanggung Jawab Sosial & Kepemimpinan: Membina siswa yang membawa rokok menggunakan pendekatan Restorative Justice agar menyadari dampak buruk mengajak teman melanggar aturan; (3) Penguatan Imunitas Kelompok Kamar (Peer Group Strengthening): Mengadakan sesi Social Group Work di kamar tersebut untuk membangun kesepakatan bersama menolak rokok dan saling mengingatkan dalam kebaikan; (4) Pengetatan Pemeriksaan Gerbang & Warung Sekitar: Berkoordinasi dengan Satpam untuk memeriksa tas saat kembali ke asrama serta memberikan imbauan kepada warung sekitar sekolah agar tidak menjual rokok kepada siswa berseragam; (5) Kontrak Perilaku & Pengawasan Khusus: Memberlakukan wajib lapor harian dan pemantauan uang saku bagi siswa bersangkutan.",
     mekanisme: [
       "1. Investigasi & Perlindungan Sebaya: Memisahkan pemeriksaan antara siswa penyelundup rokok dan teman sekamar yang diajak untuk menghentikan penyebaran.",
@@ -479,10 +479,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_5: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 5: Mematikan Alarm Kamar Secara Sepihak & Kembali Tidur Pulas",
+    label: "RHK 2 · Bangun Tidur 5: Mematikan Alarm Kamar Secara Sepihak & Kembali Tidur Pulas",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 5] Siswa sering mematikan bunyi jam beker/alarm komunal kamar pukul 04.30 WIB secara sepihak lalu kembali tidur pulas, sehingga seluruh anggota kamar ikut terlambat bangun pagi.",
+    permasalahan: "Siswa sering mematikan bunyi jam beker/alarm komunal kamar pukul 04.30 WIB secara sepihak lalu kembali tidur pulas, sehingga seluruh anggota kamar ikut terlambat bangun pagi.",
     solusi: "Menerapkan metode Group Contingency (Kazdin), Penempatan Alarm Jarak Jauh (Environmental Engineering), dan Task-Centered ADL. Mekanisme yang dilakukan: (1) Identifikasi Pola: Mengevaluasi penyebab keterlambatan bangun satu kamar; (2) Rekayasa Posisi Alarm: Meletakkan alarm di meja dekat pintu kamar sehingga siswa harus berdiri dan berjalan untuk mematikannya; (3) Rotasi Penanggung Jawab Alarm: Menunjuk jadwal piket penjaga alarm harian per siswa; (4) Pembiasaan Aktivasi Pagi: Mewajibkan siswa yang mematikan alarm langsung menyalakan lampu utama kamar; (5) Evaluasi Harian: Memantau ketepatan bangun kamar pada logbook pagi.",
     mekanisme: [
       "1. Identifikasi penyebab keterlambatan bangun kolektif di kamar asrama.",
@@ -495,10 +495,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_6: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 6: Marah / Tantrum Emosional Saat Dibangunkan Pagi oleh Ketua Kamar",
+    label: "RHK 2 · Bangun Tidur 6: Marah / Tantrum Emosional Saat Dibangunkan Pagi oleh Ketua Kamar",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 6] Siswa menunjukkan respons emosional negatif (menggerutu kasar, membentak ketua kamar, atau melempar bantal) ketika dibangunkan pada pukul 04.30 WIB akibat inersia tidur (sleep inertia) dan regulasi emosi pagi yang belum matang.",
+    permasalahan: "Siswa menunjukkan respons emosional negatif (menggerutu kasar, membentak ketua kamar, atau melempar bantal) ketika dibangunkan pada pukul 04.30 WIB akibat inersia tidur (sleep inertia) dan regulasi emosi pagi yang belum matang.",
     solusi: "Mengintegrasikan pendekatan Neurosains Sleep Inertia, Komunikasi Asertif Nir-Kekerasan, dan Regulasi Emosi CBT. Mekanisme yang dilakukan: (1) Asesmen Inersia Tidur: Mengamati respons bangun siswa dan durasi tidur malamnya; (2) Teknik Pembangungan Gradual: Membimbing ketua kamar menggunakan pencahayaan bertahap dan sapaan tenang 5 menit sebelum dibangunkan penuh; (3) Konseling Regulasi Emosi: Melatih siswa mengenali emosi pagi dan meminta maaf kepada ketua kamar; (4) Latihan Pernapasan Pagi: Membiasakan tarik napas dalam dan doa bangun tidur di atas kasur selama 1 menit; (5) Monitoring Relasi Kamar: Mengevaluasi keharmonisan interaksi pagi di kamar.",
     mekanisme: [
       "1. Mengidentifikasi pemicu kemarahan saat bangun tidur (sleep inertia & kurang tidur malam).",
@@ -511,10 +511,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_7: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 7: Pindah Tidur ke Kasur Teman yang Kosong Saat Jam Bangun Subuh",
+    label: "RHK 2 · Bangun Tidur 7: Pindah Tidur ke Kasur Teman yang Kosong Saat Jam Bangun Subuh",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 7] Saat teman sekamarnya sudah berangkat ke kamar mandi atau musala pukul 04.40 WIB, siswa justru berpindah tidur ke kasur temannya yang berada di sudut kamar agar tidak terlihat oleh wali asuh yang berpatroli.",
+    permasalahan: "Saat teman sekamarnya sudah berangkat ke kamar mandi atau musala pukul 04.40 WIB, siswa justru berpindah tidur ke kasur temannya yang berada di sudut kamar agar tidak terlihat oleh wali asuh yang berpatroli.",
     solusi: "Menerapkan pengawasan Ecological Room Sweep, Behavioral Contracting, dan Task-Centered Casework. Mekanisme yang dilakukan: (1) Sweeping Menyeluruh: Memeriksa seluruh sudut ranjang bertingkat saat patroli subuh; (2) Konfrontasi Empatik: Mengajak siswa bangun dan mengklarifikasi perilaku menghindarinya secara persuasif; (3) Aturan Kerapian Kasur: Mewajibkan setiap siswa melipat selimut sebelum keluar kamar sehingga kasur yang terpakai kembali mudah terdeteksi; (4) Kontrak Disiplin Pagi: Menyepakati target bangun serentak bersama wali asuh; (5) Evaluasi Berkala: Memantau kepatuhan siswa selama 14 hari.",
     mekanisme: [
       "1. Melakukan pemeriksaan menyeluruh ke seluruh ranjang atas dan bawah saat patroli pukul 04.40 WIB.",
@@ -527,10 +527,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_8: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 8: Mengantuk Berat Pagi Hari Akibat Membaca Komik/Novel dengan Senter Malam Hari",
+    label: "RHK 2 · Bangun Tidur 8: Mengantuk Berat Pagi Hari Akibat Membaca Komik/Novel dengan Senter Malam Hari",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 8] Siswa sangat sulit bangun pagi dan mengeluh mata perih karena diam-diam membaca buku cerita/komik di balik selimut menggunakan lampu senter kecil hingga lewat tengah malam.",
+    permasalahan: "Siswa sangat sulit bangun pagi dan mengeluh mata perih karena diam-diam membaca buku cerita/komik di balik selimut menggunakan lampu senter kecil hingga lewat tengah malam.",
     solusi: "Menerapkan intervensi Sleep Hygiene Education, Self-Regulation Training (Bandura), dan Penjadwalan Waktu Literasi. Mekanisme yang dilakukan: (1) Deteksi Aktivitas Malam: Menemukan kebiasaan membaca larut malam saat patroli kamar; (2) Edukasi Kesehatan Mata & Tidur: Menjelaskan bahaya membaca di tempat gelap dan dampaknya terhadap hormon melatonin; (3) Kanalisasi Minat Baca: Mengalokasikan waktu khusus membaca buku cerita pada jam istirahat sore pukul 16.00–17.00 WIB; (4) Penitipan Senter/Buku Non-Pelajaran: Menyimpan buku bacaan di rak pojok literasi sebelum pukul 21.30 WIB; (5) Evaluasi Kesegaran Pagi: Memantau kesiapan bangun pagi siswa.",
     mekanisme: [
       "1. Mengidentifikasi kebiasaan membaca di balik selimut saat patroli malam.",
@@ -543,10 +543,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_9: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 9: Tidur Kembali di Lantai / Karpet Kamar Seusai Sholat Subuh hingga Terlambat Mandi",
+    label: "RHK 2 · Bangun Tidur 9: Tidur Kembali di Lantai / Karpet Kamar Seusai Sholat Subuh hingga Terlambat Mandi",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 9] Siswa sudah bangun untuk mengikuti sholat Subuh, namun sekembalinya dari musala pukul 05.15 WIB justru berbaring dan tertidur kembali di karpet/kasur kamar sehingga terlambat antre mandi dan terlambat sarapan pagi.",
+    permasalahan: "Siswa sudah bangun untuk mengikuti sholat Subuh, namun sekembalinya dari musala pukul 05.15 WIB justru berbaring dan tertidur kembali di karpet/kasur kamar sehingga terlambat antre mandi dan terlambat sarapan pagi.",
     solusi: "Menerapkan metode Morning Activity Chaining, Behavioral Activation, dan Senam Pagi Komunal. Mekanisme yang dilakukan: (1) Pemetaan Titik Rawan Kantuk: Mengidentifikasi jam kritis pukul 05.15–05.45 WIB pasca-subuh; (2) Aktivasi Fisik Ba'da Subuh: Mengisi waktu seusai sholat Subuh dengan tadarus singkat dan senam peregangan pagi di halaman asrama selama 15 menit; (3) Larangan Tidur Ba'da Subuh: Menetapkan aturan kamar tidak boleh digunakan tidur kembali antara pukul 05.00–07.00 WIB; (4) Penjadwalan Giliran Mandi: Mengatur urutan mandi per anggota kamar secara efisien; (5) Monitoring Kesiapan Sekolah: Memeriksa kesiapan seragam siswa pukul 06.15 WIB.",
     mekanisme: [
       "1. Mengawasi kepulangan siswa dari musala pukul 05.15 WIB agar tidak kembali tidur di kamar.",
@@ -559,10 +559,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_10: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 10: Sulit Bangun Pagi karena Mengalami Insomnia / Cemas Memikirkan Keluarga",
+    label: "RHK 2 · Bangun Tidur 10: Sulit Bangun Pagi karena Mengalami Insomnia / Cemas Memikirkan Keluarga",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 10] Siswa terlambat bangun pagi karena baru bisa tertidur pukul 02.00 dini hari akibat mengalami kesulitan tidur (insomnia awal) yang dipicu kecemasan memikirkan kondisi orang tua di rumah.",
+    permasalahan: "Siswa terlambat bangun pagi karena baru bisa tertidur pukul 02.00 dini hari akibat mengalami kesulitan tidur (insomnia awal) yang dipicu kecemasan memikirkan kondisi orang tua di rumah.",
     solusi: "Mengintegrasikan pendekatan Cognitive Behavioral Therapy for Insomnia (CBT-I), Relaksasi Otot Progresif (Jacobson), dan Konseling Empatik Peksos. Mekanisme yang dilakukan: (1) Asesmen Psikologis Tidur: Menggali beban pikiran siswa melalui wawancara konseling sore hari; (2) Ventilasi Emosi & Jurnal Malam: Membimbing siswa menuliskan kekhawatiran dan doa di buku jurnal sebelum tidur agar pikiran tenang; (3) Teknik Relaksasi Sebelum Tidur: Melatih pernapasan diafragma 4-7-8 dan relaksasi otot di tempat tidur pukul 21.15 WIB; (4) Fasilitasi Kabar Keluarga: Mengizinkan komunikasi terjadwal dengan orang tua di akhir pekan untuk meredakan kecemasan; (5) Evaluasi Kualitas Tidur: Memantau durasi tidur dan kemudahan bangun pagi siswa.",
     mekanisme: [
       "1. Melakukan asesmen faktor psikologis pemicu insomnia (rindu rumah atau kecemasan keluarga).",
@@ -575,10 +575,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_11: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 11: Bangun Pagi Namun Duduk Melamun Lama di Kasur (Lambat Inisiasi Gerak)",
+    label: "RHK 2 · Bangun Tidur 11: Bangun Pagi Namun Duduk Melamun Lama di Kasur (Lambat Inisiasi Gerak)",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 11] Siswa sudah membuka mata dan duduk di tepi kasur saat dibangunkan pukul 04.30 WIB, namun hanya melamun pasif selama 20–30 menit tanpa segera mengambil handuk atau ke kamar mandi sehingga seluruh jadwal paginya mundur.",
+    permasalahan: "Siswa sudah membuka mata dan duduk di tepi kasur saat dibangunkan pukul 04.30 WIB, namun hanya melamun pasif selama 20–30 menit tanpa segera mengambil handuk atau ke kamar mandi sehingga seluruh jadwal paginya mundur.",
     solusi: "Menerapkan metode Prompting & Fading (Modifikasi Perilaku), Verbal & Visual Cueing, serta Task-Centered ADL. Mekanisme yang dilakukan: (1) Observasi Fungsi Eksekutif Pagi: Mengamati hambatan inisiasi aktivitas siswa saat bangun tidur; (2) Penyiapan Perlengkapan Malam Hari: Membimbing siswa menyiapkan handuk, keranjang mandi, dan pakaian ganti di ujung ranjang sebelum tidur malam; (3) Instruksi Langkah Tunggal (Single-Step Prompting): Memberikan arahan konkret bertahap ('Ambil handuk sekarang, lalu jalan ke wastafel'); (4) Pendampingan Wake-Up Buddy: Menugaskan teman sebelah ranjang mengajak jalan bersama ke kamar mandi; (5) Evaluasi Kecepatan Respons: Mengukur pengurangan waktu melamun pagi setiap hari.",
     mekanisme: [
       "1. Mengidentifikasi hambatan inisiasi gerak (executive dysfunction pagi) pada siswa.",
@@ -591,10 +591,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_12: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 12: Pura-pura Sakit Perut / Pusing Saat Dibangunkan agar Bisa Tidur Lagi",
+    label: "RHK 2 · Bangun Tidur 12: Pura-pura Sakit Perut / Pusing Saat Dibangunkan agar Bisa Tidur Lagi",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 12] Siswa berulang kali mengeluh sakit perut atau pusing setiap kali dibangunkan pukul 04.30 WIB agar diizinkan tetap tidur di kamar, namun keluhan tersebut hilang dan siswa tampak sehat ceria ketika jam pelajaran pagi sudah terlewat.",
+    permasalahan: "Siswa berulang kali mengeluh sakit perut atau pusing setiap kali dibangunkan pukul 04.30 WIB agar diizinkan tetap tidur di kamar, namun keluhan tersebut hilang dan siswa tampak sehat ceria ketika jam pelajaran pagi sudah terlewat.",
     solusi: "Menerapkan pendekatan Functional Behavior Assessment (FBA - Analisis ABC), Pemeriksaan Objektif UKS, dan Differential Reinforcement. Mekanisme yang dilakukan: (1) Pemeriksaan Tanda Vital Objektif: Mengukur suhu tubuh dan nadi menggunakan termometer/tensimeter untuk memastikan kondisi medis secara akurat; (2) Analisis Fungsi Perilaku (ABC): Mengidentifikasi bahwa keluhan sakit digunakan sebagai fungsi penghindaran (escape behavior) dari rutinitas pagi; (3) Protokol Observasi UKS: Menetapkan bahwa siswa yang mengeluh sakit tetap harus bangun, berpakaian rapi, dan diobservasi duduk di ruang UKS (bukan tidur bebas di kamar); (4) Konseling Motivasi Pagi: Menggali hal yang dihindari siswa di pagi hari; (5) Penguatan Positif: Memberikan pujian saat siswa bangun jujur dan semangat.",
     mekanisme: [
       "1. Melakukan pengecekan suhu tubuh dan tanda vital secara objektif saat siswa mengeluh sakit pagi hari.",
@@ -607,10 +607,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_13: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 13: Terlambat Bangun karena Kamar Pengap & Ventilasi Jendela Tertutup Rapat",
+    label: "RHK 2 · Bangun Tidur 13: Terlambat Bangun karena Kamar Pengap & Ventilasi Jendela Tertutup Rapat",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 13] Seluruh penghuni salah satu kamar asrama sering bangun dalam kondisi kepala berat, lemas, dan kesiangan akibat kebiasaan menutup rapat seluruh ventilasi udara dan jendela kamar sepanjang malam sehingga kadar oksigen kamar menurun.",
+    permasalahan: "Seluruh penghuni salah satu kamar asrama sering bangun dalam kondisi kepala berat, lemas, dan kesiangan akibat kebiasaan menutup rapat seluruh ventilasi udara dan jendela kamar sepanjang malam sehingga kadar oksigen kamar menurun.",
     solusi: "Mengintegrasikan Ilmu Kesehatan Lingkungan (Sanitasi & Sirkulasi Udara Asrama) dengan Pembiasaan Kemandirian ADL (RHK 2). Mekanisme yang dilakukan: (1) Audit Sanitasi Kamar: Memeriksa suhu, kelembapan, dan bukaan ventilasi kamar tidur siswa; (2) Edukasi Kesehatan Pernapasan: Menjelaskan hubungan penumpukan CO2 di kamar tertutup dengan rasa kantuk berat dan pusing saat bangun tidur; (3) Penataan Bukaan Ventilasi Aman: Mengatur kisi-kisi ventilasi atas tetap terbuka untuk sirkulasi oksigen malam hari; (4) SOP Buka Jendela Subuh: Menugaskan piket kamar membuka jendela lebar-lebar tepat pukul 04.30 WIB agar udara segar pagi masuk; (5) Monitoring Kualitas Kamar: Memeriksa kesegaran udara kamar setiap pagi.",
     mekanisme: [
       "1. Menginspeksi sistem ventilasi dan sirkulasi udara di kamar asrama yang penghuninya sering kesiangan.",
@@ -623,10 +623,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_14: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 14: Sulit Bangun Pagi Akibat Makan Malam/Mi Instan Terlalu Larut",
+    label: "RHK 2 · Bangun Tidur 14: Sulit Bangun Pagi Akibat Makan Malam/Mi Instan Terlalu Larut",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 14] Siswa mengalami gangguan tidur malam (perut begah/refluks asam lambung) dan sulit bangun pagi karena kebiasaan menyeduh mi instan atau makan camilan berat pukul 22.00 WIB tepat sebelum tidur.",
+    permasalahan: "Siswa mengalami gangguan tidur malam (perut begah/refluks asam lambung) dan sulit bangun pagi karena kebiasaan menyeduh mi instan atau makan camilan berat pukul 22.00 WIB tepat sebelum tidur.",
     solusi: "Menerapkan pendekatan Ilmu Gizi & Fisiologi Pencernaan, Sleep Hygiene Regulation, dan Pengendalian Lingkungan Kamar. Mekanisme yang dilakukan: (1) Identifikasi Pola Konsumsi Malam: Mendata kebiasaan makan larut malam siswa di kamar; (2) Edukasi Fisiologi Tidur: Menjelaskan bahwa makan berat tepat sebelum tidur mengganggu fase tidur dalam (deep sleep) dan memicu kantuk berat di pagi hari; (3) Aturan Batas Jam Makan Malam: Menetapkan makan malam maksimal pukul 19.30 WIB dan melarang menyeduh mi instan di atas pukul 20.30 WIB; (4) Penyediaan Air Putih Hangat: Mengarahkan siswa minum air putih hangat sebelum tidur; (5) Evaluasi Bangun Pagi: Memantau ketepatan bangun subuh siswa.",
     mekanisme: [
       "1. Mengidentifikasi hubungan kebiasaan makan larut malam dengan kesulitan bangun pagi siswa.",
@@ -639,10 +639,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_15: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 15: Ketergantungan Dibangunkan Berulang Kali (3-5 Kali) oleh Wali Asuh",
+    label: "RHK 2 · Bangun Tidur 15: Ketergantungan Dibangunkan Berulang Kali (3-5 Kali) oleh Wali Asuh",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 15] Siswa memiliki tingkat ketergantungan tinggi terhadap pengasuh, di mana siswa baru mau beranjak dari kasur setelah dipanggil dan diguncang bahunya hingga 4–5 kali oleh wali asuh setiap pagi.",
+    permasalahan: "Siswa memiliki tingkat ketergantungan tinggi terhadap pengasuh, di mana siswa baru mau beranjak dari kasur setelah dipanggil dan diguncang bahunya hingga 4–5 kali oleh wali asuh setiap pagi.",
     solusi: "Menerapkan metode Fading Prompts (Pengurangan Bantuan Bertahap), Empowerment Kemandirian Diri, dan Token Economy. Mekanisme yang dilakukan: (1) Baseline Measurement: Mencatat jumlah panggilan yang dibutuhkan siswa untuk bangun setiap pagi; (2) Kontrak Target Panggilan Pertama: Menyepakati target 'Bangun pada Panggilan Pertama' dengan sistem poin bintang kemandirian; (3) Teknik Fading Supervision: Mengurangi intervensi fisik menjadi ketukan pintu dan panggilan nama satu kali disertai alarm kamar; (4) Penguatan Positif: Memberikan poin reward setiap kali siswa sudah duduk/berdiri pada kunjungan pertama wali asuh; (5) Evaluasi Kemandirian: Menilai kemandirian bangun tidur setelah 2 pekan.",
     mekanisme: [
       "1. Mencatat frekuensi panggilan bangun pagi siswa sebagai data awal (baseline).",
@@ -655,10 +655,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_16: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 16: Kesiangan di Hari Sabtu/Minggu hingga Melewatkan Sholat Subuh & Senam Pagi",
+    label: "RHK 2 · Bangun Tidur 16: Kesiangan di Hari Sabtu/Minggu hingga Melewatkan Sholat Subuh & Senam Pagi",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 16] Siswa beranggapan bahwa hari libur akhir pekan (Sabtu/Minggu) bebas bangun siang, sehingga tetap tidur hingga pukul 07.30 WIB dan melewatkan sholat Subuh berjamaah serta kegiatan senam kebugaran dan kerja bakti asrama.",
+    permasalahan: "Siswa beranggapan bahwa hari libur akhir pekan (Sabtu/Minggu) bebas bangun siang, sehingga tetap tidur hingga pukul 07.30 WIB dan melewatkan sholat Subuh berjamaah serta kegiatan senam kebugaran dan kerja bakti asrama.",
     solusi: "Menerapkan prinsip Konsistensi Ritme Sirkadian (Sleep Consistency) dan Pembinaan Karakter Disiplin Akhir Pekan. Mekanisme yang dilakukan: (1) Sosialisasi Jadwal Akhir Pekan: Menegaskan bahwa waktu bangun pagi pukul 04.30 WIB dan sholat Subuh berlaku konsisten setiap hari termasuk hari libur; (2) Edukasi Social Jetlag: Menjelaskan bahwa bangun terlalu siang di akhir pekan merusak jam biologis tubuh untuk hari Senin; (3) Pengemasan Kegiatan Pagi Menarik: Menyelenggarakan senam musik kreatif, jalan pagi bersama, dan sarapan spesial akhir pekan pukul 06.00 WIB; (4) Absensi Senam & Kerja Bakti: Memeriksa kehadiran seluruh siswa di lapangan asrama; (5) Evaluasi Disiplin Libur: Memberikan apresiasi kamar teraktif di akhir pekan.",
     mekanisme: [
       "1. Mensosialisasikan konsistensi jam bangun pukul 04.30 WIB pada hari akhir pekan di asrama.",
@@ -671,10 +671,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_17: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 17: Berebut Kamar Mandi Pagi Hari Akibat Bangun Serentak di Menit Terakhir",
+    label: "RHK 2 · Bangun Tidur 17: Berebut Kamar Mandi Pagi Hari Akibat Bangun Serentak di Menit Terakhir",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 17] Terjadi penumpukan antrean dan keributan berebut kamar mandi pada pukul 06.00 WIB karena sebagian besar siswa di lorong tersebut menunda bangun dan baru bergegas mandi di menit-menit terakhir sebelum apel pagi.",
+    permasalahan: "Terjadi penumpukan antrean dan keributan berebut kamar mandi pada pukul 06.00 WIB karena sebagian besar siswa di lorong tersebut menunda bangun dan baru bergegas mandi di menit-menit terakhir sebelum apel pagi.",
     solusi: "Menerapkan Manajemen Waktu Komunal (Staggered Morning Schedule), Social Group Work, dan Disiplin Durasi Mandi. Mekanisme yang dilakukan: (1) Pemetaan Kapasitas Kamar Mandi: Menghitung rasio jumlah siswa dengan bilik kamar mandi per lorong; (2) Pembagian Gelombang Mandi: Membagi jadwal mandi menjadi 2 gelombang (Gelombang I pukul 04.30–04.50 sebelum Subuh, Gelombang II pukul 05.15–05.45 ba'da Subuh); (3) Batas Durasi Mandi 7 Menit: Menetapkan standar efisiensi waktu mandi maksimal 7 menit per siswa; (4) Pengawasan Koordinator Lorong: Menunjuk petugas ketertiban antrean mandi pagi; (5) Evaluasi Ketepatan Apel: Memastikan seluruh siswa sudah rapi berpakaian pukul 06.00 WIB.",
     mekanisme: [
       "1. Menganalisis penyebab kemacetan antrean kamar mandi pagi di lorong asrama.",
@@ -687,10 +687,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_18: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 18: Siswa Ranjang Atas (Bunk Bed) Malas Turun Saat Dibangunkan Pagi",
+    label: "RHK 2 · Bangun Tidur 18: Siswa Ranjang Atas (Bunk Bed) Malas Turun Saat Dibangunkan Pagi",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 18] Siswa yang menempati ranjang tingkat bagian atas (upper bunk bed) cenderung lebih sulit dibangunkan dan malas menuruni tangga ranjang di pagi hari karena posisi ranjang atas yang kurang terjangkau pandangan langsung.",
+    permasalahan: "Siswa yang menempati ranjang tingkat bagian atas (upper bunk bed) cenderung lebih sulit dibangunkan dan malas menuruni tangga ranjang di pagi hari karena posisi ranjang atas yang kurang terjangkau pandangan langsung.",
     solusi: "Menerapkan teknik Environmental Accessibility Adjustment, Penataan Pasangan Ranjang (Bunk-Mate Pairing), dan Pengawasan Aktif. Mekanisme yang dilakukan: (1) Pemeriksaan Langsung Ranjang Atas: Wali asuh menggunakan pijakan/tangga ranjang untuk menyapa langsung siswa di ranjang atas; (2) Sistem Bunk-Mate Accountability: Memasangkan penghuni ranjang bawah dan ranjang atas sebagai pasangan saling membangunkan; (3) Rotasi Posisi Ranjang: Melakukan rotasi atau memindahkan siswa yang sangat sulit bangun ke ranjang bawah dekat pintu agar lebih mudah dipantau; (4) Aturan Turun Ranjang Pukul 04.35 WIB: Mewajibkan penghuni ranjang atas sudah turun ke lantai kamar pukul 04.35 WIB; (5) Evaluasi Harian: Memantau kepatuhan pasangan ranjang.",
     mekanisme: [
       "1. Melakukan pemeriksaan visual langsung ke seluruh ranjang tingkat atas saat membangunkan siswa.",
@@ -703,10 +703,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_19: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 19: Tertidur di Dalam Kamar Mandi Pagi Hari karena Masih Mengantuk",
+    label: "RHK 2 · Bangun Tidur 19: Tertidur di Dalam Kamar Mandi Pagi Hari karena Masih Mengantuk",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 19] Siswa berada di dalam bilik kamar mandi terlalu lama (lebih dari 20 menit) saat pagi hari dan ketika diketuk ternyata duduk mengantuk/tertidur di dalam kamar mandi sehingga menghambat antrean teman lainnya.",
+    permasalahan: "Siswa berada di dalam bilik kamar mandi terlalu lama (lebih dari 20 menit) saat pagi hari dan ketika diketuk ternyata duduk mengantuk/tertidur di dalam kamar mandi sehingga menghambat antrean teman lainnya.",
     solusi: "Menerapkan intervensi Keselamatan Kamar Mandi (Bathroom Safety Monitoring), Sleep Hygiene, dan Aktivasi Kesadaran Pagi. Mekanisme yang dilakukan: (1) Pengawasan Durasi Kamar Mandi: Mengetuk pintu bilik kamar mandi jika siswa berada di dalam lebih dari 8 menit demi keselamatan; (2) Aktivasi Sebelum Masuk Kamar Mandi: Mewajibkan siswa melakukan peregangan ringan dan minum air putih di kamar sebelum berjalan ke kamar mandi agar tidak linglung/mengantuk; (3) Evaluasi Jam Tidur Malam: Memastikan siswa mendapatkan tidur malam cukup 7–8 jam sejak pukul 21.30 WIB; (4) Edukasi Bahaya Terpeleset: Mengingatkan risiko jatuh di kamar mandi jika masih setengah tertidur; (5) Monitoring Harian: Memantau kelancaran aktivitas mandi pagi.",
     mekanisme: [
       "1. Memantau durasi penggunaan bilik kamar mandi pagi dan mengetuk pintu bila melebihi 8 menit.",
@@ -719,10 +719,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_20: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 20: Sulit Bangun Pagi Pasca Kembali dari Libur Panjang di Rumah",
+    label: "RHK 2 · Bangun Tidur 20: Sulit Bangun Pagi Pasca Kembali dari Libur Panjang di Rumah",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 20] Pada minggu pertama kembali ke asrama seusai masa libur semester di rumah, banyak siswa mengalami keterlambatan bangun pagi karena terbiasa tidur larut malam dan bangun siang selama berada di rumah.",
+    permasalahan: "Pada minggu pertama kembali ke asrama seusai masa libur semester di rumah, banyak siswa mengalami keterlambatan bangun pagi karena terbiasa tidur larut malam dan bangun siang selama berada di rumah.",
     solusi: "Menerapkan program Re-Orientasi Habituasi Asrama (Circadian Reset Program), Parenting Alignment, dan Behavioral Shaping. Mekanisme yang dilakukan: (1) Briefing Penyesuaian Kembali: Mengadakan apel malam penyambutan untuk menyegarkan kembali jadwal disiplin tidur pukul 21.30 WIB dan bangun pukul 04.30 WIB; (2) Penyesuaian Bertahap & Olahraga Sore: Mengadakan olahraga sore hari agar tubuh siswa lelah secara sehat dan mudah tertidur tepat waktu di malam hari; (3) Penguatan Alarm & Patroli Pagi: Mengintensifkan pendampingan bangun pagi oleh seluruh wali asuh selama 7 hari pertama pasca-libur; (4) Evaluasi Buku Pantau Liburan: Meninjau catatan jadwal tidur siswa selama di rumah; (5) Apresiasi Adaptasi Cepat: Memberikan pujian bagi kamar yang langsung tertib sejak hari pertama.",
     mekanisme: [
       "1. Mengadakan briefing re-orientasi jadwal harian asrama pada hari pertama siswa kembali dari liburan.",
@@ -735,10 +735,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_21: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 21: Bangun Tepat Waktu Namun Berlama-lama Mengobrol hingga Terlambat Berpakaian Seragam",
+    label: "RHK 2 · Bangun Tidur 21: Bangun Tepat Waktu Namun Berlama-lama Mengobrol hingga Terlambat Berpakaian Seragam",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 21] Siswa sebenarnya sudah bangun pagi pukul 04.30 WIB, namun setelah mandi pagi justru berlama-lama mengobrol santai dan bercermin di kamar sehingga terlambat mengenakan seragam sekolah dan terlambat turun sarapan.",
+    permasalahan: "Siswa sebenarnya sudah bangun pagi pukul 04.30 WIB, namun setelah mandi pagi justru berlama-lama mengobrol santai dan bercermin di kamar sehingga terlambat mengenakan seragam sekolah dan terlambat turun sarapan.",
     solusi: "Menerapkan metode Time-Boxing Management, Task-Centered ADL, dan Visual Countdown Timer. Mekanisme yang dilakukan: (1) Analisis Kebocoran Waktu Pagi: Mengidentifikasi aktivitas mengobrol yang menghabiskan waktu antara pukul 05.30–06.10 WIB; (2) Penerapan Time-Boxing: Menetapkan batas waktu tegas (Pukul 05.45 WIB seluruh siswa wajib sudah berseragam lengkap, Pukul 06.00 WIB bergerak ke ruang makan); (3) Pengingat Lonceng Transisi: Membunyikan bel pengingat 10 menit sebelum waktu sarapan; (4) Peran Ketua Kamar: Menugaskan ketua kamar memastikan seluruh anggota mengenakan seragam sebelum mengobrol; (5) Evaluasi Ketepatan Waktu: Memantau kehadiran kamar di ruang makan tepat pukul 06.00 WIB.",
     mekanisme: [
       "1. Mengidentifikasi titik kebocoran waktu persiapan pagi seusai mandi di kamar asrama.",
@@ -751,10 +751,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_bangun_22: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Bangun Tidur 22: Mengigau / Gelisah Tidur Malam & Bangun Pagi dalam Kondisi Lelah Emosional",
+    label: "RHK 2 · Bangun Tidur 22: Mengigau / Gelisah Tidur Malam & Bangun Pagi dalam Kondisi Lelah Emosional",
     isTemplateRhk: true,
     kategoriTemplate: "bangun_tidur",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH BANGUN TIDUR 22] Siswa sering mengalami tidur gelisah, mengigau, atau terbangun karena mimpi buruk di malam hari, sehingga saat waktu bangun pagi pukul 04.30 WIB tampak pucat, kelelahan emosional, dan sulit berkonsentrasi.",
+    permasalahan: "Siswa sering mengalami tidur gelisah, mengigau, atau terbangun karena mimpi buruk di malam hari, sehingga saat waktu bangun pagi pukul 04.30 WIB tampak pucat, kelelahan emosional, dan sulit berkonsentrasi.",
     solusi: "Mengintegrasikan pendekatan Trauma-Informed Sleep Support (Bath), Konseling Relaksasi Malam, dan Pembiasaan Adab Tidur Spiritual. Mekanisme yang dilakukan: (1) Observasi & Konseling Empatik: Menggali pengalaman stres atau ketakutan yang memicu mimpi buruk siswa; (2) Rutinitas Penenang Sebelum Tidur (Wind-Down Routine): Membimbing siswa berwudhu sebelum tidur, membersihkan kasur, dan membaca doa/dzikir pelindung diri; (3) Penataan Pencahayaan Tidur: Memasang lampu tidur redup yang memberikan rasa aman psikologis (psychological safety) di kamar; (4) Pendampingan Bangun Pagi Lembut: Membangunkan siswa dengan sapaan menenangkan dan memberi air putih hangat; (5) Koordinasi Psikolog/UKS: Melakukan rujukan konseling lanjutan bila gangguan tidur berlanjut.",
     mekanisme: [
       "1. Melakukan asesmen psikososial terhadap pemicu mimpi buruk dan kegelisahan tidur siswa.",
@@ -769,10 +769,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_5: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 5: Berwudhu Terburu-buru / Tidak Sempurna & Bermain Air di Tempat Wudhu",
+    label: "RHK 3 · Sholat 5: Berwudhu Terburu-buru / Tidak Sempurna & Bermain Air di Tempat Wudhu",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 5] Saat menjelang waktu sholat berjamaah, beberapa siswa terlihat berwudhu secara terburu-buru tanpa memperhatikan basuhan anggota wudhu yang sempurna, serta saling mencipratkan air dan bercanda di area keran wudhu musala.",
+    permasalahan: "Saat menjelang waktu sholat berjamaah, beberapa siswa terlihat berwudhu secara terburu-buru tanpa memperhatikan basuhan anggota wudhu yang sempurna, serta saling mencipratkan air dan bercanda di area keran wudhu musala.",
     solusi: "Menerapkan metode Direct Modeling & Demonstration, Pengawasan Area Wudhu, dan Edukasi Fiqih Thaharah (Bersuci). Mekanisme yang dilakukan: (1) Pengawasan Langsung Area Wudhu: Wali asuh berdiri mendampingi di area tempat wudhu 10 menit sebelum azan; (2) Praktik Simulasi Wudhu Sempurna: Mendemonstrasikan urutan rukun dan sunnah wudhu secara benar serta hemat air; (3) Pengaturan Antrean Keran: Mengatur barisan antrean wudhu agar tidak berdesakan dan tidak saling mencipratkan air; (4) Pembiasaan Doa Setelah Wudhu: Memandu siswa melafalkan doa selesai berwudhu sebelum melangkah masuk ke musala; (5) Evaluasi Ketertiban: Memantau kerapian dan kesempurnaan wudhu siswa setiap hari.",
     mekanisme: [
       "1. Mengawasi langsung aktivitas siswa di area tempat wudhu menjelang waktu sholat berjamaah.",
@@ -785,10 +785,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_6: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 6: Belum Hafal Bacaan Sholat Fardhu & Merasa Malu/Minder dengan Teman Sebaya",
+    label: "RHK 3 · Sholat 6: Belum Hafal Bacaan Sholat Fardhu & Merasa Malu/Minder dengan Teman Sebaya",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 6] Siswa tampak hanya mengikuti gerakan sholat secara diam dan ragu-ragu karena belum hafal bacaan doa iftitah, ruku', sujud, serta tahiyat, namun merasa malu untuk mengakui hal tersebut di hadapan teman sebayanya.",
+    permasalahan: "Siswa tampak hanya mengikuti gerakan sholat secara diam dan ragu-ragu karena belum hafal bacaan doa iftitah, ruku', sujud, serta tahiyat, namun merasa malu untuk mengakui hal tersebut di hadapan teman sebayanya.",
     solusi: "Mengintegrasikan pendekatan Vygotsky Scaffolding, Konseling Spiritual Non-Shaming, dan Bimbingan Privat Ibadah. Mekanisme yang dilakukan: (1) Asesmen Privat Ramah Anak: Memetakan hafalan bacaan sholat siswa secara personal di ruang bimbingan tanpa diketahui teman lain; (2) Penyediaan Buku Saku & Kartu Hafalan: Memberikan kartu panduan bacaan sholat bertahap yang mudah dihafalkan per bagian; (3) Sesi Coaching Privat 15 Menit: Membimbing pelafalan bacaan sholat secara intensif setiap sore selama 15 menit; (4) Penguatan Self-Efficacy (Bandura): Memberikan apresiasi atas setiap satu bacaan rukun sholat yang berhasil dihafal; (5) Evaluasi Bertahap: Memantau kelancaran bacaan sholat siswa hingga mandiri penuh.",
     mekanisme: [
       "1. Melakukan asesmen hafalan bacaan sholat secara privat dengan menjaga privasi dan harga diri siswa.",
@@ -801,10 +801,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_7: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 7: Terburu-buru Keluar Musala Seusai Salam Tanpa Mengikuti Dzikir & Doa Bersama",
+    label: "RHK 3 · Sholat 7: Terburu-buru Keluar Musala Seusai Salam Tanpa Mengikuti Dzikir & Doa Bersama",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 7] Begitu imam mengucapkan salam terakhir sholat fardhu berjamaah, sejumlah siswa di barisan belakang langsung berdiri dan bergegas keluar pintu musala tanpa mengikuti rangkaian wirid, dzikir, dan doa bersama.",
+    permasalahan: "Begitu imam mengucapkan salam terakhir sholat fardhu berjamaah, sejumlah siswa di barisan belakang langsung berdiri dan bergegas keluar pintu musala tanpa mengikuti rangkaian wirid, dzikir, dan doa bersama.",
     solusi: "Menerapkan metode Social Group Work, Pembiasaan Regulasi Diri Spiritual (Mindfulness Dzikir), dan Penataan Barisan Pintu Musala. Mekanisme yang dilakukan: (1) Edukasi Makna Dzikir Ba'da Sholat: Menjelaskan manfaat dzikir dan doa pasca-sholat bagi ketenangan batin serta adab berjamaah; (2) Penempatan Wali Asuh di Shaf Belakang: Wali asuh duduk di shaf paling belakang dekat pintu untuk memberi teladan ketenangan berdzikir; (3) Pelibatan Siswa Memimpin Doa: Menjadwalkan siswa secara bergilir untuk memimpin bacaan istighfar, tasbih, tahmid, takbir, dan doa singkat setelah sholat; (4) Pembiasaan Salam Mushafahah: Membudayakan bersalaman tertib antar-jamaah setelah doa selesai sebelum keluar musala; (5) Evaluasi Ketertiban: Memantau kekhidmatan penutupan sholat berjamaah.",
     mekanisme: [
       "1. Memberikan bimbingan mengenai adab berdzikir dan berdoa seusai sholat fardhu berjamaah.",
@@ -817,10 +817,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_8: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 8: Mengenakan Pakaian Tidak Rapi / Kaos Kotor Berbau Keringat Saat Sholat Berjamaah",
+    label: "RHK 3 · Sholat 8: Mengenakan Pakaian Tidak Rapi / Kaos Kotor Berbau Keringat Saat Sholat Berjamaah",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 8] Siswa berangkat ke musala untuk sholat Maghrib/Isya masih mengenakan kaos olahraga yang basah oleh keringat atau pakaian tidur yang kusut serta tidak memakai peci/sarung yang bersih, sehingga mengganggu kekhusyukan jamaah di sebelahnya.",
+    permasalahan: "Siswa berangkat ke musala untuk sholat Maghrib/Isya masih mengenakan kaos olahraga yang basah oleh keringat atau pakaian tidur yang kusut serta tidak memakai peci/sarung yang bersih, sehingga mengganggu kekhusyukan jamaah di sebelahnya.",
     solusi: "Mengintegrasikan Pembinaan Adab Berpakaian Ibadah (RHK 3) dengan Kemandirian Higiene Pakaian (ADL RHK 2). Mekanisme yang dilakukan: (1) Inspeksi Kerapian Pra-Musala: Memeriksa kelayakan dan kebersihan pakaian ibadah siswa di lorong asrama sebelum berangkat ke musala; (2) Penyiapan Gantungan Khusus Alat Sholat: Mewajibkan setiap siswa memiliki gantungan khusus berisi baju koko/pakaian bersih, sarung, sajadah, dan peci/mukena bersih di lemari; (3) Jadwal Cuci Perlengkapan Ibadah: Menetapkan jadwal mencuci sarung/mukena dan sajadah setiap hari Jumat/Sabtu; (4) Edukasi Adab Menghadap Tuhan: Menanamkan kesadaran mengenakan pakaian terbaik dan harum saat beribadah; (5) Evaluasi Mingguan: Memberikan apresiasi bagi kamar dengan perlengkapan ibadah paling bersih.",
     mekanisme: [
       "1. Melakukan pengecekan kerapian dan kebersihan pakaian sholat siswa sebelum menuju musala.",
@@ -833,10 +833,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_9: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 9: Mengantuk & Tertidur Saat Mendengarkan Kultum / Tausiyah Ba'da Maghrib",
+    label: "RHK 3 · Sholat 9: Mengantuk & Tertidur Saat Mendengarkan Kultum / Tausiyah Ba'da Maghrib",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 9] Saat sesi kultum dan bimbingan pembinaan karakter keagamaan ba'da sholat Maghrib di musala, banyak siswa tampak menyandarkan badan ke dinding, menguap berulang kali, hingga tertidur sehingga materi tidak terserap.",
+    permasalahan: "Saat sesi kultum dan bimbingan pembinaan karakter keagamaan ba'da sholat Maghrib di musala, banyak siswa tampak menyandarkan badan ke dinding, menguap berulang kali, hingga tertidur sehingga materi tidak terserap.",
     solusi: "Menerapkan metode Interactive Spiritual Pedagogy, Dialogis Dua Arah, dan Manajemen Posisi Duduk Jamaah. Mekanisme yang dilakukan: (1) Penataan Posisi Duduk: Mengarahkan seluruh siswa duduk merapat di tengah ruang musala (tidak bersandar di tembok/tiang belakang); (2) Metode Kultum Interaktif 10 Menit: Mengemas tausiyah secara singkat, padat, menggunakan kisah inspiratif dan tanya-jawab langsung (active learning); (3) Pelibatan Siswa Kultum Sebaya: Memberikan kesempatan siswa menyampaikan kultum singkat 5 menit secara bergilir; (4) Catatan Intisari Kultum: Membimbing siswa mencatat 2 poin hikmah kultum di buku saku ibadah; (5) Apresiasi Kuis Hikmah: Memberikan pujian bagi siswa yang mampu menjawab pertanyaan refleksi kultum.",
     mekanisme: [
       "1. Menertibkan posisi duduk jamaah siswa agar merapat ke depan dan tidak bersandar di dinding belakang.",
@@ -849,10 +849,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_10: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 10: Menolak Menjadi Muazin atau Imam/Pemimpin Doa karena Gugup & Kurang Percaya Diri",
+    label: "RHK 3 · Sholat 10: Menolak Menjadi Muazin atau Imam/Pemimpin Doa karena Gugup & Kurang Percaya Diri",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 10] Siswa menolak dan menghindar ketika mendapat giliran jadwal mengumandangkan azan atau memimpin doa di musala asrama karena mengalami kecemasan tampil (performance anxiety) dan takut ditertawakan jika salah lafal.",
+    permasalahan: "Siswa menolak dan menghindar ketika mendapat giliran jadwal mengumandangkan azan atau memimpin doa di musala asrama karena mengalami kecemasan tampil (performance anxiety) dan takut ditertawakan jika salah lafal.",
     solusi: "Menerapkan pendekatan Behavioral Rehearsal (Simulasi Terarah), Self-Efficacy Building (Bandura), dan Iklim Jamaah Suportif. Mekanisme yang dilakukan: (1) Latihan Simulasi di Luar Jam Sholat: Melatih siswa melafalkan azan dan iqamah di musala saat kosong bersama wali asuh; (2) Menciptakan Psychological Safety: Menegaskan aturan dilarang keras menertawakan teman yang sedang belajar azan atau memimpin doa; (3) Pendampingan Bertahap (Gradual Exposure): Memulai dari memimpin iqamah, lalu azan sholat Ashar/Dzuhur, hingga sholat Maghrib/Subuh; (4) Penguatan Positif: Memberikan apresiasi hangat seusai siswa berani tampil mengumandangkan azan; (5) Evaluasi Keberanian: Memantau jadwal rotasi muazin seluruh siswa.",
     mekanisme: [
       "1. Melaksanakan latihan privat pelafalan azan, iqamah, dan doa bersama wali asuh.",
@@ -865,10 +865,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_11: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 11: Meninggalkan Sholat Ashar atau Isya karena Kelelahan Setelah Bermain/Belajar",
+    label: "RHK 3 · Sholat 11: Meninggalkan Sholat Ashar atau Isya karena Kelelahan Setelah Bermain/Belajar",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 11] Siswa tertidur di kamar pada sore hari menjelang waktu Ashar atau langsung tidur malam seusai belajar mandiri pukul 20.30 WIB sebelum menunaikan sholat Isya berjamaah.",
+    permasalahan: "Siswa tertidur di kamar pada sore hari menjelang waktu Ashar atau langsung tidur malam seusai belajar mandiri pukul 20.30 WIB sebelum menunaikan sholat Isya berjamaah.",
     solusi: "Menerapkan Manajemen Jadwal Transisi Asrama, Pengawasan Presensi Kamar-ke-Musala, dan Pembinaan Tanggung Jawab Ibadah. Mekanisme yang dilakukan: (1) Sinkronisasi Jadwal Belajar & Sholat Isya: Mengatur jadwal sholat Isya berjamaah dilaksanakan terlebih dahulu sebelum sesi belajar malam selesai atau memastikan tidak ada siswa tidur sebelum sholat Isya; (2) Larangan Tidur Sore Menjelang Ashar: Membatasi waktu istirahat siang hanya pukul 13.30–14.45 WIB agar pukul 15.00 WIB siswa siap berwudhu sholat Ashar; (3) Cek Kehadiran Per Kamar: Ketua kamar mencocokkan jumlah anggota kamar di shaf musala; (4) Pendampingan Qadha/Sholat Segera: Membimbing siswa yang tertidur untuk segera berwudhu dan menunaikan sholat; (5) Evaluasi Jurnal 5 Waktu: Memeriksa kelengkapan sholat harian siswa.",
     mekanisme: [
       "1. Menata jadwal istirahat siang dan belajar malam agar tidak berbenturan dengan waktu sholat Ashar dan Isya.",
@@ -881,10 +881,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_12: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 12: Kurang Menjaga Kebersihan Musala & Meninggalkan Sarung/Sajadah Berserakan",
+    label: "RHK 3 · Sholat 12: Kurang Menjaga Kebersihan Musala & Meninggalkan Sarung/Sajadah Berserakan",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 12] Seusai pelaksanaan sholat berjamaah dan mengaji di musala asrama, ditemukan beberapa sarung, sajadah, dan Al-Qur'an ditinggalkan berserakan di karpet musala tanpa dilipat dan dikembalikan ke rak penyimpanan.",
+    permasalahan: "Seusai pelaksanaan sholat berjamaah dan mengaji di musala asrama, ditemukan beberapa sarung, sajadah, dan Al-Qur'an ditinggalkan berserakan di karpet musala tanpa dilipat dan dikembalikan ke rak penyimpanan.",
     solusi: "Mengintegrasikan Pembinaan Adab Memuliakan Rumah Ibadah & Mushaf dengan Task-Centered Responsibility. Mekanisme yang dilakukan: (1) Edukasi Adab Mushaf & Musala: Menanamkan rasa hormat dalam merawat Al-Qur'an dan menjaga kerapian musala; (2) Aturan 'Lipat & Simpan Sebelum Keluar': Mewajibkan setiap siswa melipat sajadah sendiri dan menyusun kembali Al-Qur'an di rak sesuai urutan sebelum meninggalkan musala; (3) Penjadwalan Piket Takmir Siswa: Membentuk tim piket kebersihan dan kerapian musala harian per kamar; (4) Pelabelan Sarung & Sajadah: Memberi label nama pada perlengkapan sholat agar pemiliknya bertanggung jawab penuh; (5) Inspeksi Pasca-Ibadah: Wali asuh memeriksa kerapian musala setiap selesai kegiatan.",
     mekanisme: [
       "1. Memberikan bimbingan adab memuliakan Al-Qur'an dan menjaga kesucian ruang musala asrama.",
@@ -897,10 +897,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_13: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 13: Terlambat Berangkat Sholat Jumat Berjamaah & Mengobrol Saat Khutbah Jumat",
+    label: "RHK 3 · Sholat 13: Terlambat Berangkat Sholat Jumat Berjamaah & Mengobrol Saat Khutbah Jumat",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 13] Pada hari Jumat siang, beberapa siswa putra lambat bersiap mandi/ganti baju koko sehingga berangkat ke masjid menjelang khutbah dimulai, serta terlihat mengobrol dengan teman di sampingnya saat khatib sedang menyampaikan khutbah Jumat.",
+    permasalahan: "Pada hari Jumat siang, beberapa siswa putra lambat bersiap mandi/ganti baju koko sehingga berangkat ke masjid menjelang khutbah dimulai, serta terlihat mengobrol dengan teman di sampingnya saat khatib sedang menyampaikan khutbah Jumat.",
     solusi: "Menerapkan Pembinaan Fiqih & Adab Sholat Jumat, Apel Persiapan Jumat Pukul 11.15 WIB, serta Tugas Refleksi Khutbah. Mekanisme yang dilakukan: (1) Apel Persiapan Sholat Jumat: Mengumpulkan seluruh siswa putra pukul 11.15 WIB dalam pakaian muslim bersih untuk berangkat bersama ke masjid sebelum pukul 11.30 WIB; (2) Edukasi Hukum Menyimak Khutbah: Menjelaskan ketentuan agama bahwa berbicara saat khutbah Jumat berlangsung dapat menggugurkan pahala Jumat; (3) Penyebaran Posisi Duduk & Pengawasan: Wali asuh mendampingi di beberapa baris shaf masjid; (4) Tugas Rangkuman Khutbah Jumat: Mewajibkan siswa mencatat tema dan 3 pesan inti khatib seusai sholat Jumat; (5) Evaluasi & Diskusi: Membahas pesan khutbah Jumat saat apel sore asrama.",
     mekanisme: [
       "1. Melaksanakan apel kesiapan keberangkatan Sholat Jumat tepat pukul 11.15 WIB di halaman asrama.",
@@ -913,10 +913,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_14: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 14: Siswa Putri yang Sedang Berhalangan (Haid) Tidak Mengikuti Pembinaan Keputrian/Dzikir",
+    label: "RHK 3 · Sholat 14: Siswa Putri yang Sedang Berhalangan (Haid) Tidak Mengikuti Pembinaan Keputrian/Dzikir",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 14] Siswa putri yang sedang mengalami masa haid (menstruasi) memanfaatkan waktu sholat berjamaah untuk tidur-tiduran atau bermain di kamar tanpa mengikuti sesi pembinaan keputrian, dzikir, dan kajian akhlak yang telah disiapkan.",
+    permasalahan: "Siswa putri yang sedang mengalami masa haid (menstruasi) memanfaatkan waktu sholat berjamaah untuk tidur-tiduran atau bermain di kamar tanpa mengikuti sesi pembinaan keputrian, dzikir, dan kajian akhlak yang telah disiapkan.",
     solusi: "Menerapkan program Bimbingan Keputrian Terstruktur (Social Group Work Putri), Pencatatan Buku Siklus Kesehatan Reproduksi, dan Pembinaan Spiritual Alternatif. Mekanisme yang dilakukan: (1) Pencatatan & Verifikasi Buku Haid: Wali asuh putri mencatat siswa yang berhalangan pada buku pemantauan kesehatan reproduksi secara tertib; (2) Penyelenggaraan Halaqah Keputrian: Mengumpulkan siswa yang berhalangan di serambi musala/ruang bimbingan untuk mengikuti dzikir pagi/petang, kajian fiqih wanita, dan edukasi kebersihan menstruasi (PHBS); (3) Pelibatan Tugas Sosial: Menugaskan siswa membantu kerapian serambi musala atau menyimak hafalan doa; (4) Konseling Kesehatan Reproduksi: Memberikan edukasi manajemen nyeri haid (dismenore) dan kebersihan pembalut; (5) Evaluasi Kehadiran: Memastikan seluruh siswa putri tetap produktif dan terbina.",
     mekanisme: [
       "1. Mencatat dan memverifikasi jadwal siklus menstruasi siswa putri pada buku kendali wali asuh putri.",
@@ -929,10 +929,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_15: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 15: Saling Dorong & Berebut Shaf atau Tempat Duduk Favorit di Musala",
+    label: "RHK 3 · Sholat 15: Saling Dorong & Berebut Shaf atau Tempat Duduk Favorit di Musala",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 15] Siswa terlibat aksi saling dorong dan berebut tempat duduk di dekat kipas angin atau tiang musala menjelang iqamah, yang memicu keributan suara dan merusak kekhidmatan suasana musala asrama.",
+    permasalahan: "Siswa terlibat aksi saling dorong dan berebut tempat duduk di dekat kipas angin atau tiang musala menjelang iqamah, yang memicu keributan suara dan merusak kekhidmatan suasana musala asrama.",
     solusi: "Menerapkan metode Pengaturan Shaf Tertib (Structured Seating Queue), Pembinaan Akhlak Mengutamakan Sahabat (Itsar), dan Social Group Work. Mekanisme yang dilakukan: (1) Aturan Mengisi Shaf dari Depan: Mewajibkan siswa yang masuk musala terlebih dahulu mengisi shaf terdepan secara berurutan dari tengah ke samping (tidak membooking tempat di dekat kipas angin); (2) Pemerataan Arah Kipas Angin: Mengatur osilasi kipas angin musala agar udara sejuk merata ke seluruh shaf; (3) Bimbingan Adab Keutamaan Shaf Pertama: Menjelaskan hadis dan keutamaan mengisi shaf bagian depan secara rapi dan rapat; (4) Pengawasan Iqamah: Wali asuh meluruskan dan merapatkan shaf sebelum takbiratul ihram dimulai; (5) Evaluasi Ketertiban: Memberikan teguran edukatif bagi siswa yang membuat kegaduhan di musala.",
     mekanisme: [
       "1. Menerapkan aturan wajib mengisi shaf musala dari barisan paling depan secara berurutan.",
@@ -945,10 +945,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_16: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 16: Malas Mengikuti Hafalan Surat Pendek (Juz Amma) & Doa Harian Asrama",
+    label: "RHK 3 · Sholat 16: Malas Mengikuti Hafalan Surat Pendek (Juz Amma) & Doa Harian Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 16] Siswa kurang bersemangat dan sering tidak menyetorkan target hafalan surat-surat pendek Al-Qur'an (Juz Amma) serta doa-doa harian pada sesi pembinaan rohani malam karena merasa sulit menghafal.",
+    permasalahan: "Siswa kurang bersemangat dan sering tidak menyetorkan target hafalan surat-surat pendek Al-Qur'an (Juz Amma) serta doa-doa harian pada sesi pembinaan rohani malam karena merasa sulit menghafal.",
     solusi: "Mengintegrasikan metode Audio-Visual Repetition (Murattal Berjamaah), Peer Pairing (Setoran Berpasangan), dan Positive Reinforcement. Mekanisme yang dilakukan: (1) Pembacaan Bersama (Choral Recitation): Memandu pembacaan 1 surat pendek secara bersama-sama berulang 3 kali setiap selesai sholat fardhu sehingga siswa hafal secara alami melalui pendengaran; (2) Target Mikro Terukur (1 Hari 2 Ayat): Memecah target hafalan menjadi 2–3 ayat pendek per hari agar tidak membebani memori siswa; (3) Sistem Setoran Sebaya: Memasangkan siswa dengan teman sekamar untuk saling menyimak hafalan sebelum disetorkan ke wali asuh; (4) Kartu Bintang Tahfidz: Memberikan paraf dan bintang apresiasi pada kartu setoran hafalan; (5) Evaluasi Akhir Pekan: Mengadakan murajaah (pengulangan hafalan) bersama setiap malam Jumat.",
     mekanisme: [
       "1. Membiasakan pelafalan surat pendek Juz Amma secara berjamaah seusai sholat lima waktu.",
@@ -961,10 +961,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_17: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 17: Beralasan Sarung/Mukena Basah Dicuci untuk Tidak Mengikuti Sholat Berjamaah",
+    label: "RHK 3 · Sholat 17: Beralasan Sarung/Mukena Basah Dicuci untuk Tidak Mengikuti Sholat Berjamaah",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 17] Siswa tidak hadir di musala saat waktu sholat berjamaah dengan alasan satu-satunya sarung atau mukena miliknya sedang basah dicuci dan belum kering di jemuran.",
+    permasalahan: "Siswa tidak hadir di musala saat waktu sholat berjamaah dengan alasan satu-satunya sarung atau mukena miliknya sedang basah dicuci dan belum kering di jemuran.",
     solusi: "Menerapkan Manajemen Logistik Perlengkapan Ibadah Cadangan, Kemandirian Jadwal Cuci (ADL), dan Pengawasan Kehadiran Ibadah. Mekanisme yang dilakukan: (1) Penyediaan Lemari Wakaf/Pinjaman Musala: Menyediakan stok sarung, mukena, dan peci bersih cadangan di lemari musala sehingga tidak ada alasan meninggalkan sholat berjamaah; (2) Pengaturan Jadwal Cuci Pagi Hari: Membimbing siswa mencuci perlengkapan ibadah pada pagi hari yang cerah (bukan sore menjelang Maghrib) atau bergantian dengan celana panjang/pakaian muslim bersih; (3) Verifikasi Alasan di Kamar: Memeriksa kebenaran alasan siswa dan langsung meminjamkan perlengkapan cadangan untuk ikut sholat berjamaah; (4) Edukasi Prioritas Ibadah: Menanamkan pemahaman bahwa kewajiban sholat tidak boleh gugur karena kendala teknis sepele; (5) Monitoring Kehadiran: Memastikan kehadiran siswa 100% di musala.",
     mekanisme: [
       "1. Menyediakan stok sarung, mukena, dan peci bersih cadangan di lemari inventaris musala asrama.",
@@ -977,10 +977,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_18: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Sholat 18: Kehilangan Motivasi Beribadah & Merasa Doanya Tidak Dikabulkan Saat Mengalami Masalah Keluarga",
+    label: "RHK 4 · Sholat 18: Kehilangan Motivasi Beribadah & Merasa Doanya Tidak Dikabulkan Saat Mengalami Masalah Keluarga",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH SHOLAT 18] Siswa tampak murung, malas melaksanakan sholat dan berdoa, serta mengungkapkan kekecewaan spiritual (spiritual distress) karena merasa keadaannya dan kesulitan ekonomi keluarganya tidak kunjung berubah.",
+    permasalahan: "Siswa tampak murung, malas melaksanakan sholat dan berdoa, serta mengungkapkan kekecewaan spiritual (spiritual distress) karena merasa keadaannya dan kesulitan ekonomi keluarganya tidak kunjung berubah.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial Klinis berbasis Spiritual Counseling, Cognitive Restructuring (CBT), dan Logotherapy (Frankl - Pemaknaan Hidup). Mekanisme yang dilakukan: (1) Mendengarkan Empatik Tanpa Menghakimi (OARS): Menerima curahan hati dan kesedihan siswa di ruang konseling dengan penuh kehangatan tanpa langsung menceramahi secara dogmatis; (2) Konseling Pemaknaan Spiritual (Spiritual Reframing): Membantu siswa memaknai ibadah dan doa sebagai sumber kekuatan batin, ketenangan jiwa, serta ikhtiar menuntut ilmu di Sekolah Rakyat untuk mengangkat derajat keluarga; (3) Kisah Keteladanan & Harapan (Instilling Hope): Membagikan kisah tokoh sukses yang bangkit dari keterbatasan melalui ketekunan ibadah dan belajar; (4) Pendampingan Muhasabah & Doa Personal: Menemani siswa berdoa dengan bahasa hati yang menenangkan; (5) Monitoring Kesejahteraan Emosional: Memantau pemulihan semangat ibadah dan suasana hati siswa.",
     mekanisme: [
       "1. Melakukan sesi konseling empatik OARS untuk memvalidasi perasaan sedih dan beban keluarga yang dialami siswa.",
@@ -993,10 +993,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_19: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 19: Menertawakan Teman yang Salah Melafalkan Tajwid Saat Kegiatan Tadarus Mengaji",
+    label: "RHK 3 · Sholat 19: Menertawakan Teman yang Salah Melafalkan Tajwid Saat Kegiatan Tadarus Mengaji",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 19] Saat kegiatan tadarus Al-Qur'an bergilir di musala, beberapa siswa spontan tertawa dan mengejek teman yang terbata-bata atau salah melafalkan makhraj huruf, sehingga teman tersebut merasa dipermalukan dan menangis/menolak mengaji lagi.",
+    permasalahan: "Saat kegiatan tadarus Al-Qur'an bergilir di musala, beberapa siswa spontan tertawa dan mengejek teman yang terbata-bata atau salah melafalkan makhraj huruf, sehingga teman tersebut merasa dipermalukan dan menangis/menolak mengaji lagi.",
     solusi: "Menerapkan metode Restorative Circle (Social Group Work), Edukasi Adab Majelis Ilmu, dan Mediasi Empati Sebaya. Mekanisme yang dilakukan: (1) Intervensi Langsung & Penghentian Ejekan: Menghentikan tawa jamaah secara tegas dan bijaksana saat kejadian berlangsung; (2) Edukasi Pahala Belajar Mengaji: Menjelaskan hadis bahwa orang yang belajar membaca Al-Qur'an dengan terbata-bata karena berusaha keras justru mendapatkan dua pahala; (3) Mediasi & Permintaan Maaf Restoratif: Memfasilitasi siswa yang menertawakan untuk meminta maaf secara tulus dan memberikan semangat kepada temannya; (4) Pemulihan Kepercayaan Diri Korban: Mendampingi siswa yang terbata-bata secara suportif hingga berani melanjutkan bacaannya; (5) Pakta Adab Halaqah: Menetapkan aturan mutlak saling menghormati dalam majelis mengaji.",
     mekanisme: [
       "1. Menghentikan perilaku menertawakan teman secara langsung dan menenangkan suasana halaqah mengaji.",
@@ -1009,10 +1009,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_20: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 20: Melewatkan Sholat Dzuhur Berjamaah karena Langsung Tidur Siang Seusai Pulang Sekolah",
+    label: "RHK 3 · Sholat 20: Melewatkan Sholat Dzuhur Berjamaah karena Langsung Tidur Siang Seusai Pulang Sekolah",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 20] Siswa yang belum melaksanakan sholat Dzuhur di masjid sekolah langsung masuk ke kamar asrama untuk tidur siang saat jam istirahat pukul 12.30 WIB hingga terlewat waktu sholat Dzuhur.",
+    permasalahan: "Siswa yang belum melaksanakan sholat Dzuhur di masjid sekolah langsung masuk ke kamar asrama untuk tidur siang saat jam istirahat pukul 12.30 WIB hingga terlewat waktu sholat Dzuhur.",
     solusi: "Menerapkan Protokol Transisi Pulang Sekolah (School-to-Dormitory Transition Protocol), Verifikasi Sholat Dzuhur, dan Task-Centered Routine. Mekanisme yang dilakukan: (1) Checkpoint Siang Hari: Menetapkan alur wajib 'Sholat Dzuhur Berjamaah → Makan Siang → Istirahat Kamar' bagi seluruh siswa; (2) Koordinasi Wali Kelas & Masjid Sekolah: Memastikan jadwal sholat Dzuhur berjamaah terintegrasi sebelum siswa kembali ke kamar asrama; (3) Pemeriksaan Kamar Pukul 12.30 WIB: Wali asuh mengecek kamar untuk memastikan tidak ada siswa yang langsung tidur sebelum sholat Dzuhur dan makan siang; (4) Pengisian Kartu Presensi Dzuhur: Ketua kamar memparaf bukti pelaksanaan sholat Dzuhur anggota kamarnya; (5) Evaluasi Harian: Memantau kedisiplinan ibadah siang hari.",
     mekanisme: [
       "1. Menetapkan alur baku siang hari: Sholat Dzuhur Berjamaah terlebih dahulu sebelum makan siang dan istirahat kamar.",
@@ -1025,10 +1025,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_21: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 21: Tidak Membawa Al-Qur'an / Buku Iqro dan Buku Catatan Kultum ke Musala",
+    label: "RHK 3 · Sholat 21: Tidak Membawa Al-Qur'an / Buku Iqro dan Buku Catatan Kultum ke Musala",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 21] Siswa berangkat ke musala dengan tangan kosong tanpa membawa mushaf Al-Qur'an/buku Iqro maupun buku catatan rohani miliknya, sehingga saat sesi tadarus dan kultum hanya duduk diam atau mengganggu teman di sebelahnya.",
+    permasalahan: "Siswa berangkat ke musala dengan tangan kosong tanpa membawa mushaf Al-Qur'an/buku Iqro maupun buku catatan rohani miliknya, sehingga saat sesi tadarus dan kultum hanya duduk diam atau mengganggu teman di sebelahnya.",
     solusi: "Menerapkan metode Self-Management Checklist Ibadah, Penyediaan Tas Perlengkapan Musala, dan Pengawasan Pra-Keberangkatan. Mekanisme yang dilakukan: (1) Pemeriksaan Perlengkapan di Pintu Lorong: Wali asuh dan Duta Ibadah memeriksa kelengkapan buku Iqro/Al-Qur'an dan buku catatan kultum sebelum siswa turun ke musala; (2) Penggunaan Tas/Map Khusus Musala: Membimbing siswa menyimpan buku Iqro, buku catatan kultum, dan pena dalam satu map/kantong khusus di gantungan alat sholat; (3) Pemanfaatan Mushaf Rak Musala: Menyediakan mushaf cadangan di rak musala bagi yang membutuhkan; (4) Pemeriksaan Paraf Catatan Harian: Memeriksa dan memparaf buku catatan kultum setiap selesai sholat Isya; (5) Evaluasi Mingguan: Memberikan poin kerapian administrasi ibadah siswa.",
     mekanisme: [
       "1. Memeriksa kelengkapan bawaan ibadah (Iqro/Al-Qur'an & buku catatan kultum) sebelum siswa berangkat ke musala.",
@@ -1041,10 +1041,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_sholat_22: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Sholat 22: Sikap KurangToleran & Kurang Menghargai Ketertiban Jam Ibadah Antar-Siswa",
+    label: "RHK 3 · Sholat 22: Sikap KurangToleran & Kurang Menghargai Ketertiban Jam Ibadah Antar-Siswa",
     isTemplateRhk: true,
     kategoriTemplate: "sholat",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH SHOLAT 22] Terdapat siswa yang masih membuat suara bising atau memutar musik/berbicara keras di lorong kamar ketika teman-teman lainnya sedang melaksanakan ibadah atau doa, yang menunjukkan kurangnya kepekaan dan penghormatan terhadap kekhusyukan ibadah.",
+    permasalahan: "Terdapat siswa yang masih membuat suara bising atau memutar musik/berbicara keras di lorong kamar ketika teman-teman lainnya sedang melaksanakan ibadah atau doa, yang menunjukkan kurangnya kepekaan dan penghormatan terhadap kekhusyukan ibadah.",
     solusi: "Menerapkan Pembinaan Moderasi Beragama & Toleransi Sosial, Social Group Work, serta Penegakan Zona Hening Jam Ibadah. Mekanisme yang dilakukan: (1) Penetapan Zona Hening Ibadah: Menetapkan aturan seluruh area kamar dan lorong asrama wajib hening penuh selama waktu pelaksanaan ibadah berlangsung; (2) Konseling Kepekaan Sosial & Toleransi: Membimbing siswa memahami nilai saling menghormati, tenggang rasa, dan menjaga kekhusyukan ibadah sesama penghuni asrama; (3) Dialog Harmoni Kamar: Mengadakan sesi lingkaran kamar untuk memperkuat sikap saling mendukung dalam ketaatan beribadah; (4) Konsekuensi Edukatif: Memberikan teguran konstruktif dan komitmen tertulis menjaga ketenangan asrama; (5) Monitoring Iklim Asrama: Memantau terciptanya suasana ibadah yang damai dan kondusif.",
     mekanisme: [
       "1. Memberlakukan aturan Zona Hening Asrama selama jam pelaksanaan ibadah pagi, sore, dan malam.",
@@ -1059,10 +1059,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_5: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 5: Membawa Makanan Berkuah dari Ruang Makan ke Kamar Tidur hingga Mengundang Semut",
+    label: "RHK 2 · Makan 5: Membawa Makanan Berkuah dari Ruang Makan ke Kamar Tidur hingga Mengundang Semut",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 5] Siswa diam-diam membawa piring makan berisi nasi dan lauk berkuah dari ruang makan ke dalam kamar tidur asrama, lalu makan di atas kasur hingga kuah tumpah mengotori sprei dan mengundang kerumunan semut.",
+    permasalahan: "Siswa diam-diam membawa piring makan berisi nasi dan lauk berkuah dari ruang makan ke dalam kamar tidur asrama, lalu makan di atas kasur hingga kuah tumpah mengotori sprei dan mengundang kerumunan semut.",
     solusi: "Menerapkan kebijakan Zoning Sanitasi Asrama (Eating Zone Restriction), Task-Centered ADL, dan Kesehatan Lingkungan (PHBS). Mekanisme yang dilakukan: (1) Penertiban Pintu Ruang Makan: Mengawasi pintu keluar ruang makan agar tidak ada piring/nampan inventaris dapur yang dibawa ke gedung kamar tidur (kecuali siswa sakit di UKS); (2) Pembersihan Kasur & Sanitasi Kamar: Membimbing siswa mencuci sprei yang terkena tumpahan kuah dan membersihkan sarang semut di kamar; (3) Edukasi Sanitasi & Vektor Penyakit: Menjelaskan bahaya remah makanan di kasur yang mengundang semut, kecoa, dan tikus; (4) Pembiasaan Makan Komunal: Memastikan seluruh siswa makan bersama dengan tertib di meja ruang makan; (5) Inspeksi Kamar Harian: Memeriksa kamar dari keberadaan piring kotor dapur.",
     mekanisme: [
       "1. Menegakkan aturan larangan membawa piring/nampan makanan dari ruang makan ke kamar tidur asrama.",
@@ -1075,10 +1075,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_6: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 6: Melewatkan Sarapan Pagi karena Terburu-buru Berangkat Sekolah hingga Lemas di Kelas",
+    label: "RHK 2 · Makan 6: Melewatkan Sarapan Pagi karena Terburu-buru Berangkat Sekolah hingga Lemas di Kelas",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 6] Siswa sengaja melewatkan jadwal sarapan pagi di ruang makan asrama pukul 06.00 WIB dengan alasan belum lapar atau takut terlambat ke sekolah, sehingga pada jam pelajaran kedua mengalami pusing, gemetar, dan lemas di kelas.",
+    permasalahan: "Siswa sengaja melewatkan jadwal sarapan pagi di ruang makan asrama pukul 06.00 WIB dengan alasan belum lapar atau takut terlambat ke sekolah, sehingga pada jam pelajaran kedua mengalami pusing, gemetar, dan lemas di kelas.",
     solusi: "Mengintegrasikan Manajemen Waktu Pagi (ADL), Ilmu Gizi Kognitif Sekolah, dan Pengawasan Presensi Sarapan Wajib. Mekanisme yang dilakukan: (1) Penanganan Awal Energi: Memberikan asupan teh manis hangat dan roti/nasi hangat kepada siswa yang lemas; (2) Wajib Ceklis Presensi Sarapan: Menetapkan aturan bahwa seluruh siswa wajib masuk ruang makan dan sarapan pukul 06.00 WIB sebelum diizinkan berangkat ke gedung sekolah; (3) Edukasi Glukosa Otak: Menjelaskan pentingnya sarapan pagi sebagai bahan bakar glukosa otak untuk konsentrasi belajar dan mencegah pingsan; (4) Penertiban Persiapan Pagi: Memastikan siswa sudah selesai mandi dan berseragam pukul 05.45 WIB sehingga memiliki waktu 20 menit sarapan dengan tenang; (5) Monitoring Harian: Memantau kehadiran sarapan per kamar.",
     mekanisme: [
       "1. Memberlakukan sistem presensi wajib sarapan pagi pukul 06.00 WIB bagi seluruh siswa sebelum berangkat sekolah.",
@@ -1091,10 +1091,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_7: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 7: Makan Terlalu Cepat / Tergesa-gesa tanpa Mengunyah dengan Baik hingga Tersedak",
+    label: "RHK 2 · Makan 7: Makan Terlalu Cepat / Tergesa-gesa tanpa Mengunyah dengan Baik hingga Tersedak",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 7] Siswa memiliki kebiasaan makan sangat terburu-buru dalam suapan besar tanpa mengunyah makanan dengan baik agar cepat selesai dan bisa bermain, sehingga sering tersedak, cegukan, dan mengeluh nyeri ulu hati (dispepsia).",
+    permasalahan: "Siswa memiliki kebiasaan makan sangat terburu-buru dalam suapan besar tanpa mengunyah makanan dengan baik agar cepat selesai dan bisa bermain, sehingga sering tersedak, cegukan, dan mengeluh nyeri ulu hati (dispepsia).",
     solusi: "Menerapkan pelatihan Mindful Eating, Edukasi Fisiologi Pencernaan, dan Pengaturan Waktu Ruang Makan. Mekanisme yang dilakukan: (1) Pertolongan & Penenangan: Memberikan air putih hangat dan membimbing siswa mengatur napas saat tersedak/cegukan; (2) Edukasi Enzim Pencernaan: Menjelaskan pentingnya mengunyah makanan 20–30 kali agar kerja lambung ringan dan penyerapan gizi optimal; (3) Aturan Waktu Minimum di Ruang Makan: Menetapkan bahwa seluruh siswa duduk tenang di ruang makan minimal selama 15 menit (tidak boleh langsung berlari keluar setelah 3 menit makan); (4) Modeling Adab Makan: Wali asuh mencontohkan cara menyuap porsi sedang dan minum air secara tertib; (5) Evaluasi Perilaku Makan: Memantau kebiasaan makan tenang siswa setiap hari.",
     mekanisme: [
       "1. Mengidentifikasi siswa yang makan tergesa-gesa dan sering mengalami tersedak atau keluhan lambung.",
@@ -1107,10 +1107,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_8: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 8: Mengeluh Sakit Maag/Gastritis Akibat Suka Menunda Makan & Konsumsi Sambal/Pedas Berlebih",
+    label: "RHK 2 · Makan 8: Mengeluh Sakit Maag/Gastritis Akibat Suka Menunda Makan & Konsumsi Sambal/Pedas Berlebih",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 8] Siswa sering mengalami kambuh nyeri lambung (gastritis/maag akut), mual, dan keringat dingin akibat kebiasaan menunda jadwal makan asrama serta sangat gemar menambahkan sambal/bubuk cabai pedas berlebihan pada makanannya.",
+    permasalahan: "Siswa sering mengalami kambuh nyeri lambung (gastritis/maag akut), mual, dan keringat dingin akibat kebiasaan menunda jadwal makan asrama serta sangat gemar menambahkan sambal/bubuk cabai pedas berlebihan pada makanannya.",
     solusi: "Mengintegrasikan pendekatan Biopsychosocial Medical Social Work, Diet Lambung Sehat, dan Pengawasan Konsumsi Pedas. Mekanisme yang dilakukan: (1) Penanganan Medis UKS: Memberikan obat antasida/pelindung mukosa lambung sesuai arahan medis UKS serta kompres hangat di perut; (2) Pembatasan Bubuk Cabai & Sambal: Menertibkan kepemilikan bubuk cabai kemasan instan yang dibawa siswa dan membatasi porsi sambal bagi siswa dengan riwayat gastritis; (3) Jadwal Makan Tepat Waktu: Memastikan siswa makan tepat pukul 06.00, 12.30, dan 18.30 WIB tanpa terlambat; (4) Koordinasi Menu Ramah Lambung: Menyediakan nasi lunak/sayur bening bagi siswa yang sedang masa pemulihan maag; (5) Edukasi Kesehatan Pencernaan: Membimbing siswa mengenali pemicu asam lambung.",
     mekanisme: [
       "1. Memberikan pertolongan pertama penanganan gastritis/maag di ruang UKS asrama.",
@@ -1123,10 +1123,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_9: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 9: Tidak Mencuci Tangan Pakai Sabun (CTPS) Sebelum Makan di Ruang Makan",
+    label: "RHK 2 · Makan 9: Tidak Mencuci Tangan Pakai Sabun (CTPS) Sebelum Makan di Ruang Makan",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 9] Sejumlah siswa langsung mengantre mengambil nampan makanan seusai beraktivitas olahraga atau bermain di lapangan tanpa mencuci tangan menggunakan sabun di wastafel ruang makan, sehingga berisiko terinfeksi bakteri diare dan cacingan.",
+    permasalahan: "Sejumlah siswa langsung mengantre mengambil nampan makanan seusai beraktivitas olahraga atau bermain di lapangan tanpa mencuci tangan menggunakan sabun di wastafel ruang makan, sehingga berisiko terinfeksi bakteri diare dan cacingan.",
     solusi: "Menerapkan program Perilaku Hidup Bersih dan Sehat (PHBS - 6 Langkah CTPS WHO), Behavioral Chaining, dan Pengawasan Wastafel. Mekanisme yang dilakukan: (1) Penempatan Checkpoint Wastafel: Mengarahkan alur barisan masuk ruang makan melewati deretan wastafel cuci tangan terlebih dahulu sebelum meja pengambilan nampan; (2) Penyediaan Sabun Cair & Poster 6 Langkah CTPS: Memastikan seluruh dispenser sabun di wastafel ruang makan terisi penuh; (3) Praktik Bersama CTPS: Memandu siswa mempraktikkan 6 langkah cuci tangan pakai sabun dengan air mengalir selama 20 detik; (4) Pengawasan Duta Kesehatan Siswa: Menugaskan piket UKS/ruang makan memeriksa kebersihan tangan siswa; (5) Evaluasi Kesehatan: Memantau penurunan kasus sakit perut/diare di asrama.",
     mekanisme: [
       "1. Mengatur alur masuk ruang makan agar seluruh siswa wajib melewati stasiun wastafel cuci tangan.",
@@ -1139,10 +1139,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_10: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 10: Mengobrol Keras, Bercanda & Memainkan Sendok/Nasi Saat Jam Makan Berlangsung",
+    label: "RHK 2 · Makan 10: Mengobrol Keras, Bercanda & Memainkan Sendok/Nasi Saat Jam Makan Berlangsung",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 10] Suasana ruang makan menjadi sangat gaduh karena beberapa kelompok meja makan bercanda berlebihan, tertawa keras dengan mulut penuh makanan, memukul-mukul sendok ke nampan, hingga butiran nasi berceceran di atas meja dan lantai.",
+    permasalahan: "Suasana ruang makan menjadi sangat gaduh karena beberapa kelompok meja makan bercanda berlebihan, tertawa keras dengan mulut penuh makanan, memukul-mukul sendok ke nampan, hingga butiran nasi berceceran di atas meja dan lantai.",
     solusi: "Menerapkan Pembinaan Table Manners (Adab & Etika Makan Komunal), Social Group Work, dan Pengawasan Meja Makan. Mekanisme yang dilakukan: (1) Pembiasaan Hening & Doa Sebelum Makan: Memimpin doa makan bersama dalam suasana tenang sebelum siswa mulai menyantap makanan; (2) Edukasi Adab Makan: Menjelaskan etika tidak berbicara saat mulut mengunyah, tidak membunyikan sendok, dan menjaga kebersihan meja; (3) Penunjukan Kepala Meja (Table Captain): Menunjuk satu siswa di setiap meja makan untuk menjaga ketertiban dan kebersihan mejanya; (4) Konsekuensi Restoratif: Mewajibkan siswa yang membuat nasi berceceran untuk mengelap meja dan menyapu lantai area mejanya seusai makan; (5) Evaluasi Ketertiban Ruang Makan: Memberikan apresiasi meja makan paling tertib.",
     mekanisme: [
       "1. Memimpin doa makan bersama dan menciptakan suasana tenang sebelum santap makan dimulai.",
@@ -1155,10 +1155,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_11: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 11: Menolak Makan Ikan/Telur karena Mengaku Alergi Tanpa Riwayat Medis Jelas",
+    label: "RHK 2 · Makan 11: Menolak Makan Ikan/Telur karena Mengaku Alergi Tanpa Riwayat Medis Jelas",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 11] Siswa menolak mengonsumsi lauk protein hewani (ikan/telur/ayam) di ruang makan dengan alasan alergi gatal, padahal dalam data rekam medis awal tidak tercatat riwayat alergi makanan dan siswa hanya tidak menyukai aroma amis ikan.",
+    permasalahan: "Siswa menolak mengonsumsi lauk protein hewani (ikan/telur/ayam) di ruang makan dengan alasan alergi gatal, padahal dalam data rekam medis awal tidak tercatat riwayat alergi makanan dan siswa hanya tidak menyukai aroma amis ikan.",
     solusi: "Mengintegrasikan Verifikasi Medis UKS, Konseling Gizi, dan Substitusi Protein Setara. Mekanisme yang dilakukan: (1) Verifikasi Rekam Medis & Uji Observasi UKS: Memeriksa kartu kesehatan siswa bersama perawat UKS dan orang tua untuk memastikan apakah benar alergi klinis atau sekadar ketidaksukaan sensorik; (2) Penyediaan Kartu Diet Khusus (Bagi Alergi Medis Nyata): Jika terbukti alergi klinis, memberikan tanda khusus pada nampan untuk mendapatkan substitusi protein (tahu/tempe/daging/telur sesuai toleransi); (3) Desensitisasi Olahan Ikan (Bila Non-Alergi): Berkoordinasi dengan dapur menyajikan olahan ikan tanpa bau amis (bumbu kuning/crispy) dan membimbing siswa mencoba bertahap; (4) Edukasi Pentingnya Protein: Menjelaskan peran protein bagi perkembangan otot dan otak; (5) Monitoring Gizi: Memantau kecukupan protein harian siswa.",
     mekanisme: [
       "1. Memverifikasi kebenaran riwayat alergi makanan siswa bersama petugas medis UKS dan orang tua.",
@@ -1171,10 +1171,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_12: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 12: Menyembunyikan atau Membuang Sayur/Nasi Sisa ke Saluran Wastafel Cuci Piring",
+    label: "RHK 2 · Makan 12: Menyembunyikan atau Membuang Sayur/Nasi Sisa ke Saluran Wastafel Cuci Piring",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 12] Siswa yang tidak menghabiskan porsi sayur atau nasinya langsung membuang sisa makanan tersebut ke lubang wastafel tempat cuci piring agar tidak ketahuan pengasuh, sehingga menyebabkan pipa saluran pembuangan air ruang makan tersumbat dan berbau.",
+    permasalahan: "Siswa yang tidak menghabiskan porsi sayur atau nasinya langsung membuang sisa makanan tersebut ke lubang wastafel tempat cuci piring agar tidak ketahuan pengasuh, sehingga menyebabkan pipa saluran pembuangan air ruang makan tersumbat dan berbau.",
     solusi: "Menerapkan metode Environmental Sanitation Control, Behavioral Accountability, dan Edukasi Pemilahan Sampah Organik. Mekanisme yang dilakukan: (1) Pemasangan Saringan & Ember Sampah Organik: Menyediakan ember khusus sisa makanan organik (kompos) tepat di sebelah wastafel dengan pengawasan petugas piket; (2) Kerja Bakti Pembersihan Saluran: Melibatkan siswa dalam membersihkan saringan wastafel agar memahami dampak penyumbatan pipa; (3) Aturan Pengambilan Porsi Sesuai Kemampuan: Membimbing siswa mengambil porsi makan yang pasti sanggup dihabiskan di awal; (4) Alur Cuci Nampan 3 Tahap: Memisahkan tahap (a) Tuntaskan makan/buang tulang ke tempat sampah organik, (b) Sabuni nampan, (c) Bilas di air mengalir; (5) Pengawasan Piket Wastafel: Menempatkan petugas piket di area cuci piring.",
     mekanisme: [
       "1. Menyediakan wadah khusus pembuangan sisa tulang/sampah organik terpisah sebelum wastafel cuci piring.",
@@ -1187,10 +1187,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_13: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 13: Meminta atau Mengambil Jatah Lauk Teman yang Lebih Kecil/Pendiam (Intimidasi Meja Makan)",
+    label: "RHK 2 · Makan 13: Meminta atau Mengambil Jatah Lauk Teman yang Lebih Kecil/Pendiam (Intimidasi Meja Makan)",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 13] Ditemukan siswa yang bersikap dominan di meja makan dengan meminta paksa atau mengambil potongan lauk ayam/ikan dan buah dari nampan teman sekamarnya yang pendiam dengan alasan temannya tidak sanggup menghabiskan.",
+    permasalahan: "Ditemukan siswa yang bersikap dominan di meja makan dengan meminta paksa atau mengambil potongan lauk ayam/ikan dan buah dari nampan teman sekamarnya yang pendiam dengan alasan temannya tidak sanggup menghabiskan.",
     solusi: "Melaksanakan intervensi Pekerjaan Sosial berbasis Anti-Bullying Protection, Restorative Justice, dan Pengawasan Distribusi Gizi Individu. Mekanisme yang dilakukan: (1) Intervensi Langsung & Perlindungan Hak Gizi: Menghentikan praktik pengambilan jatah lauk teman dan mengembalikan hak porsi makan siswa yang pendiam; (2) Konseling Empati & Batasan Hak: Membina siswa yang mengambil lauk teman agar menghormati hak gizi orang lain dan tidak melakukan intimidasi halus; (3) Pelatihan Asertivitas Siswa Pendiam: Melatih siswa yang pendiam untuk berani berkata 'Tidak, ini porsi makan saya' dan melapor ke wali asuh; (4) Penataan Ulang Posisi Duduk Meja Makan: Menempatkan wali asuh atau ketua kamar yang adil di meja tersebut; (5) Monitoring Ruang Makan: Mengawasi dinamika interaksi di setiap meja makan.",
     mekanisme: [
       "1. Mengawasi langsung meja makan untuk mencegah pengambilan paksa jatah lauk/buah milik siswa lain.",
@@ -1203,10 +1203,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_14: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 14: Tidak Mau Makan Buah-buahan Pencuci Mulut yang Disediakan Dapur Asrama",
+    label: "RHK 2 · Makan 14: Tidak Mau Makan Buah-buahan Pencuci Mulut yang Disediakan Dapur Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 14] Siswa sering meninggalkan potongan buah segar (pisang/pepaya/jeruk/semangka) yang dibagikan saat makan siang dan malam di meja makan karena kurang menyukai buah dan belum memahami manfaat serat serta vitamin C.",
+    permasalahan: "Siswa sering meninggalkan potongan buah segar (pisang/pepaya/jeruk/semangka) yang dibagikan saat makan siang dan malam di meja makan karena kurang menyukai buah dan belum memahami manfaat serat serta vitamin C.",
     solusi: "Menerapkan metode Nutrition Psychoeducation, Variasi Penyajian Buah, dan Gerakan Makan Buah Serentak. Mekanisme yang dilakukan: (1) Gerakan 'Makan Buah Bersama': Memandu seluruh siswa memakan buah pencuci mulut secara serentak di meja makan sebelum berdoa selesai makan; (2) Edukasi Manfaat Serat & Vitamin: Menjelaskan manfaat buah segar untuk mencegah sariawan, sembelit (susah BAB), dan menjaga kebugaran kulit serta imunitas tubuh; (3) Koordinasi Penyajian Dapur: Berkoordinasi dengan dapur asrama agar buah disajikan dalam potongan rapi, dingin/segar, dan bervariasi setiap hari; (4) Penguatan Positif: Memberikan apresiasi meja makan yang menuntaskan porsi nasi, sayur, lauk, dan buah; (5) Evaluasi Kesehatan: Memantau kelancaran pencernaan dan bebas sariawan pada siswa.",
     mekanisme: [
       "1. Memandu gerakan makan buah pencuci mulut secara serentak sebelum doa penutup makan.",
@@ -1219,10 +1219,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_15: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 15: Menyimpan Makanan Sisa di Loker Kamar hingga Basi & Berjamur",
+    label: "RHK 2 · Makan 15: Menyimpan Makanan Sisa di Loker Kamar hingga Basi & Berjamur",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 15] Siswa membungkus lauk atau nasi dari ruang makan/kiriman orang tua dan menyimpannya di dalam loker pakaian selama berhari-hari hingga makanan tersebut basi, berjamur, mengeluarkan bau busuk, dan berisiko dikonsumsi kembali.",
+    permasalahan: "Siswa membungkus lauk atau nasi dari ruang makan/kiriman orang tua dan menyimpannya di dalam loker pakaian selama berhari-hari hingga makanan tersebut basi, berjamur, mengeluarkan bau busuk, dan berisiko dikonsumsi kembali.",
     solusi: "Mengintegrasikan Keamanan Pangan (Food Safety Kesehatan Masyarakat), Inspeksi Sanitasi Loker, dan Manajemen Makanan Kiriman. Mekanisme yang dilakukan: (1) Pemeriksaan & Pemusnahan Makanan Basi: Memeriksa loker kamar, membuang makanan yang sudah basi/berjamur, dan membersihkan loker dengan cairan disinfektan; (2) Edukasi Bahaya Keracunan Makanan (Foodborne Illness): Menjelaskan bahaya bakteri Salmonella dan E. coli pada makanan matang yang disimpan lebih dari 4–6 jam di suhu ruang; (3) Aturan Penitipan Makanan Kiriman: Menetapkan bahwa makanan basah kiriman orang tua wajib langsung dimakan bersama di ruang makan pada hari yang sama dan dilarang disimpan di lemari baju; (4) Penyediaan Wadah Kering Tertutup: Mengizinkan hanya camilan kering bersegel di loker khusus; (5) Sidak Loker Mingguan: Memeriksa kebersihan loker setiap akhir pekan.",
     mekanisme: [
       "1. Melaksanakan inspeksi kebersihan loker dan membuang makanan basah yang telah basi atau berjamur.",
@@ -1235,10 +1235,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_16: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 16: Kurang Minum Air Putih Saat dan Setelah Makan hingga Mengalami Dehidrasi Ringan",
+    label: "RHK 2 · Makan 16: Kurang Minum Air Putih Saat dan Setelah Makan hingga Mengalami Dehidrasi Ringan",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 16] Siswa jarang mengambil air putih di dispenser ruang makan dan malas mengisi botol minum (tumbler) pribadinya, sehingga asupan cairan harian kurang dari 1 liter dan siswa mengalami bibir pecah-pecah, urine pekat, serta mudah mengantuk.",
+    permasalahan: "Siswa jarang mengambil air putih di dispenser ruang makan dan malas mengisi botol minum (tumbler) pribadinya, sehingga asupan cairan harian kurang dari 1 liter dan siswa mengalami bibir pecah-pecah, urine pekat, serta mudah mengantuk.",
     solusi: "Menerapkan program Hydration Habit Tracking, Gerakan 8 Gelas Air Putih Sehari, dan Kesehatan Masyarakat. Mekanisme yang dilakukan: (1) Wajib 1 Gelas Air Putih Setiap Makan: Memastikan setiap siswa mengisi gelas air putih penuh saat makan pagi, siang, dan malam di ruang makan; (2) Gerakan Isi Penuh Tumbler Pagi: Mewajibkan siswa mengisi penuh botol minum (tumbler) berlabel nama dari dispenser asrama sebelum berangkat ke sekolah; (3) Edukasi Tanda Dehidrasi: Mengajarkan siswa mengenali indikator kecukupan cairan melalui warna urine dan kesegaran tubuh; (4) Pemeliharaan Dispenser Asrama: Memastikan ketersediaan galon air minum bersih di setiap lorong kamar dan ruang makan; (5) Monitoring Hidrasi: Memeriksa kepemilikan tumbler air minum siswa saat apel pagi.",
     mekanisme: [
       "1. Mewajibkan setiap siswa meminum minimal 1 gelas penuh air putih pada setiap jadwal makan di ruang makan.",
@@ -1251,10 +1251,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_17: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 17: Terlambat Datang ke Ruang Makan hingga Jam Makan Malam Hampir Selesai",
+    label: "RHK 2 · Makan 17: Terlambat Datang ke Ruang Makan hingga Jam Makan Malam Hampir Selesai",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 17] Siswa sering datang terlambat ke ruang makan pada jadwal makan malam (baru datang pukul 19.25 WIB saat petugas dapur sudah mulai merapikan prasmanan) karena asyik mengobrol atau menunda turun dari kamar.",
+    permasalahan: "Siswa sering datang terlambat ke ruang makan pada jadwal makan malam (baru datang pukul 19.25 WIB saat petugas dapur sudah mulai merapikan prasmanan) karena asyik mengobrol atau menunda turun dari kamar.",
     solusi: "Menerapkan metode Pergerakan Kolektif Kamar (Group Mobilization), Disiplin Waktu Ruang Makan, dan Task-Centered Routine. Mekanisme yang dilakukan: (1) Lonceng Panggilan Makan: Membunyikan tanda jam makan malam tepat pukul 18.30 WIB seusai sholat Maghrib/tadarus; (2) Pergerakan Bersama dari Musala ke Ruang Makan: Mengarahkan seluruh siswa bergerak langsung secara tertib dari musala menuju ruang makan tanpa singgah berlama-lama di kamar tidur; (3) Presensi Meja Makan per Kamar: Ketua kamar memastikan seluruh anggotanya hadir lengkap di meja makan pukul 18.35 WIB; (4) Konsekuensi Edukatif Keterlambatan: Siswa yang terlambat tanpa alasan jelas membantu petugas piket membersihkan meja ruang makan; (5) Evaluasi Ketepatan Waktu: Mencatat ketertiban jam makan malam setiap hari.",
     mekanisme: [
       "1. Mengarahkan pergerakan kolektif siswa langsung menuju ruang makan tepat pada jadwal makan pukul 18.30 WIB.",
@@ -1267,10 +1267,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_18: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 18: Mengeluh Bosan Menu Makanan Asrama & Memaksa Memesan Makanan Luar",
+    label: "RHK 2 · Makan 18: Mengeluh Bosan Menu Makanan Asrama & Memaksa Memesan Makanan Luar",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 18] Siswa mengeluhkan rasa bosan terhadap menu makanan harian asrama, memprovokasi teman sekamar untuk tidak makan di ruang makan, dan berusaha memesan makanan cepat saji dari luar tanpa izin pengasuh.",
+    permasalahan: "Siswa mengeluhkan rasa bosan terhadap menu makanan harian asrama, memprovokasi teman sekamar untuk tidak makan di ruang makan, dan berusaha memesan makanan cepat saji dari luar tanpa izin pengasuh.",
     solusi: "Mengintegrasikan pendekatan Participatory Feedback (Kotak Saran Gizi), Konseling Rasa Syukur, dan Koordinasi Variasi Menu Dapur. Mekanisme yang dilakukan: (1) Konseling Empatik & Penyaluran Aspirasi: Mendengarkan masukan siswa secara konstruktif dan mengarahkan siswa mengisi Formulir Masukan Menu Mingguan (bukan memboikot makan); (2) Koordinasi Ahli Gizi & Juru Masak Dapur: Menyampaikan aspirasi variasi cara pengolahan bumbu kepada tim dapur asrama agar menu tetap bergizi namun menggugah selera remaja; (3) Penertiban Pemesanan Makanan Luar: Menegaskan aturan keamanan pangan yang melarang pemesanan makanan luar tanpa izin demi mencegah keracunan dan kesenjangan sosial antar-siswa; (4) Pembinaan Karakter Syukur: Mengajak siswa menghargai kerja keras petugas dapur dan nikmat makanan bergizi; (5) Evaluasi Kepuasan Makan: Memantau daya terima menu baru.",
     mekanisme: [
       "1. Menampung aspirasi siswa terkait variasi rasa menu melalui forum/kotak saran gizi asrama secara santun.",
@@ -1283,10 +1283,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_19: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 19: Tidak Tertib Melaksanakan Tugas Piket Kebersihan Ruang Makan Asrama",
+    label: "RHK 2 · Makan 19: Tidak Tertib Melaksanakan Tugas Piket Kebersihan Ruang Makan Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 19] Siswa yang terjadwal sebagai petugas piket kebersihan ruang makan langsung meninggalkan ruang makan seusai selesai makan dan membebankan tugas mengelap meja serta menyapu lantai ruang makan kepada teman piket lainnya.",
+    permasalahan: "Siswa yang terjadwal sebagai petugas piket kebersihan ruang makan langsung meninggalkan ruang makan seusai selesai makan dan membebankan tugas mengelap meja serta menyapu lantai ruang makan kepada teman piket lainnya.",
     solusi: "Menerapkan metode Social Group Work (Keadilan Pembagian Tugas), Task-Centered Accountability, dan Pengawasan Serah Terima Piket. Mekanisme yang dilakukan: (1) Briefing Piket Pra-Makan: Mengumpulkan tim kamar yang bertugas piket ruang makan 5 menit sebelum jam makan untuk membagi tugas spesifik (2 orang mengelap meja, 2 orang menyapu/mengepel, 2 orang merapikan rak nampan); (2) Aturan Pulang Bersama Setelah Serah Terima: Menetapkan bahwa tim piket baru boleh meninggalkan ruang makan setelah diperiksa dan diizinkan oleh wali asuh/koordinator dapur; (3) Konsekuensi Restoratif: Siswa yang kabur dari jadwal piket diberikan jadwal piket pengganti pada sesi makan berikutnya; (4) Penguatan Gotong Royong: Menanamkan nilai kerja sama tim dan keadilan; (5) Evaluasi Kebersihan: Menilai kebersihan ruang makan setiap selesai sesi makan.",
     mekanisme: [
       "1. Membagi rincian tugas spesifik bagi setiap anggota tim piket ruang makan sebelum jadwal makan dimulai.",
@@ -1299,10 +1299,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_20: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 20: Makan Sambil Berdiri atau Berjalan-jalan di Sekitar Ruang Makan & Teras Asrama",
+    label: "RHK 2 · Makan 20: Makan Sambil Berdiri atau Berjalan-jalan di Sekitar Ruang Makan & Teras Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 20] Siswa terlihat membawa piring/makanan dan menyantapnya sambil berdiri atau berjalan-jalan di koridor teras ruang makan sambil mengobrol ke meja lain, yang tidak sesuai dengan adab sopan santun makan.",
+    permasalahan: "Siswa terlihat membawa piring/makanan dan menyantapnya sambil berdiri atau berjalan-jalan di koridor teras ruang makan sambil mengobrol ke meja lain, yang tidak sesuai dengan adab sopan santun makan.",
     solusi: "Menerapkan Pembinaan Adab & Karakter Sopan Santun (RHK 2 & RHK 3), Pengaturan Kapasitas Kursi Ruang Makan, dan Direct Guidance. Mekanisme yang dilakukan: (1) Teguran Santun & Penempatan Duduk: Mengarahkan siswa yang berdiri untuk segera duduk di kursi meja makan yang tersedia; (2) Edukasi Kesehatan & Adab Makan Duduk: Menjelaskan manfaat medis dan nilai kesopanan budaya/agama mengenai makan dan minum sambil duduk tenang; (3) Penataan Kursi Meja Makan: Memastikan jumlah kursi di ruang makan selalu cukup dan tertata rapi sebelum jam makan; (4) Aturan Dilarang Berpindah Meja Sambil Membawa Nampan: Membiasakan siswa tetap di meja kelompoknya hingga selesai makan; (5) Monitoring Harian: Mengawasi ketertiban posisi duduk seluruh siswa saat jam makan.",
     mekanisme: [
       "1. Mengarahkan setiap siswa untuk duduk rapi di kursi meja makan sebelum mulai menyantap makanan.",
@@ -1315,10 +1315,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_21: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 21: Porsi Makan Berlebih & Kurang Aktivitas Fisik hingga Berisiko Obesitas/Kegemukan",
+    label: "RHK 2 · Makan 21: Porsi Makan Berlebih & Kurang Aktivitas Fisik hingga Berisiko Obesitas/Kegemukan",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 21] Siswa memiliki kebiasaan menambah porsi nasi putih hingga 2–3 kali lipat pada setiap jam makan malam disertai konsumsi minuman manis kemasan dan minim bergerak (sedentary behavior), sehingga mengalami kenaikan berat badan berlebih dan cepat mengantuk saat belajar.",
+    permasalahan: "Siswa memiliki kebiasaan menambah porsi nasi putih hingga 2–3 kali lipat pada setiap jam makan malam disertai konsumsi minuman manis kemasan dan minim bergerak (sedentary behavior), sehingga mengalami kenaikan berat badan berlebih dan cepat mengantuk saat belajar.",
     solusi: "Mengintegrasikan Konseling Gizi Seimbang (Pengaturan Proporsi Karbohidrat-Sayur-Protein), Aktivasi Olahraga Sore, dan Pemantauan IMT UKS. Mekanisme yang dilakukan: (1) Pengukuran Indeks Massa Tubuh (IMT): Memeriksa berat dan tinggi badan siswa di ruang UKS untuk memetakan status gizi secara objektif; (2) Penataan Proporsi 'Isi Piringku': Membimbing siswa memperbanyak porsi sayuran berserat dan protein serta menakar porsi nasi putih secara wajar tanpa membuat siswa merasa lapar; (3) Pengurangan Minuman Manis Kemasan: Mengganti minuman serbuk manis dengan air putih segar dan buah potong; (4) Pelibatan Olahraga Sore Rutin: Mengajak siswa aktif bermain futsal, bulu tangkis, atau jogging sore selama 45 menit; (5) Monitoring Bulanan: Memantau kebugaran dan berat badan sehat siswa secara suportif tanpa body-shaming.",
     mekanisme: [
       "1. Melakukan pengukuran berat badan, tinggi badan, dan IMT siswa secara berkala di ruang UKS.",
@@ -1331,10 +1331,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_makan_22: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Makan 22: Siswa Sakit di Ruang UKS Menolak Makan Bubur / Makanan Pemulihan",
+    label: "RHK 2 · Makan 22: Siswa Sakit di Ruang UKS Menolak Makan Bubur / Makanan Pemulihan",
     isTemplateRhk: true,
     kategoriTemplate: "makan",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH MAKAN 22] Siswa yang sedang menjalani istirahat pemulihan sakit demam/flu di ruang UKS asrama menolak menyantap bubur hangat atau makanan lunak karena lidah terasa pahit, padahal siswa harus segera meminum obat setelah makan.",
+    permasalahan: "Siswa yang sedang menjalani istirahat pemulihan sakit demam/flu di ruang UKS asrama menolak menyantap bubur hangat atau makanan lunak karena lidah terasa pahit, padahal siswa harus segera meminum obat setelah makan.",
     solusi: "Melaksanakan intervensi Biopsychosocial Caring Support (Engel), Pendampingan Makan Pasien UKS, dan Komunikasi Terapeutik OARS. Mekanisme yang dilakukan: (1) Pendampingan Penuh Kasih Sayang: Wali asuh mendampingi siswa di tempat tidur UKS dengan sikap keibuan/kebapakan yang menenangkan; (2) Penyajian Hangat & Penambah Selera: Menyajikan bubur ayam/sup hangat dengan kuah kaldu gurih serta teh manis hangat atau buah segar untuk mengurangi rasa pahit di mulut; (3) Pemberian Makan Porsi Kecil Bertahap: Membantu menyuapi siswa sedikit demi sedikit (5–7 suap) hingga perut terisi cukup untuk mengonsumsi obat medis; (4) Pengawasan Minum Obat Tepat Waktu: Memastikan siswa menelan obat sesuai dosis resep Puskesmas/UKS; (5) Pemantauan Pemulihan: Mencatat asupan makan dan penurunan suhu demam siswa di buku log UKS.",
     mekanisme: [
       "1. Mendampingi siswa yang sakit di ruang UKS dengan komunikasi terapeutik yang hangat dan menenangkan.",
@@ -1349,10 +1349,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_5: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 5: Keluar Asrama Tanpa Izin untuk Bermain Rental PlayStation / Warnet",
+    label: "RHK 3 · Minggat/Bolos 5: Keluar Asrama Tanpa Izin untuk Bermain Rental PlayStation / Warnet",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 5] Siswa menyelinap keluar asrama pada sore/malam hari tanpa izin pengasuh untuk bermain game di rental PlayStation/warnet di luar lingkungan Sekolah Rakyat hingga melewati jam belajar malam.",
+    permasalahan: "Siswa menyelinap keluar asrama pada sore/malam hari tanpa izin pengasuh untuk bermain game di rental PlayStation/warnet di luar lingkungan Sekolah Rakyat hingga melewati jam belajar malam.",
     solusi: "Menerapkan intervensi Behavioral Addiction Control, Reality Therapy (Glasser), dan Pengalihan Rekreasi Dalam Asrama. Mekanisme yang dilakukan: (1) Penjemputan & Pemetaan Lokasi: Menjemput siswa di lokasi rental bersama petugas keamanan dan mendata titik tempat bermain luar yang sering dikunjungi; (2) Konseling Kontrol Impuls & Manajemen Uang Saku: Membimbing siswa memahami dampak kecanduan game terhadap masa depan akademik serta mengatur penitipan uang saku harian; (3) Penyediaan Rekreasi Olahraga/Permainan Edukatif Asrama: Menyalurkan kebutuhan hiburan siswa ke kompetisi tenis meja, catur, futsal, dan pemutaran film edukatif akhir pekan di asrama; (4) Kontrak Perilaku & Wajib Lapor: Menandatangani komitmen tidak keluar ke tempat rental; (5) Koordinasi Lingkungan Sekitar: Mengimbau pemilik rental sekitar agar tidak menerima siswa asrama pada jam belajar/jam malam.",
     mekanisme: [
       "1. Menjemput siswa dari lokasi rental luar dan mencatat kronologi dalam buku pembinaan disiplin.",
@@ -1365,10 +1365,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_6: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 6: Menyalahgunakan Izin Berobat Luar / Beli Alat Tulis untuk Keluyuran",
+    label: "RHK 3 · Minggat/Bolos 6: Menyalahgunakan Izin Berobat Luar / Beli Alat Tulis untuk Keluyuran",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 6] Siswa mengajukan izin resmi keluar gerbang selama 30 menit dengan alasan membeli alat tulis sekolah di koperasi/toko depan, namun ternyata menyalahgunakan izin tersebut untuk jalan-jalan/nongkrong hingga 3 jam belum kembali ke asrama.",
+    permasalahan: "Siswa mengajukan izin resmi keluar gerbang selama 30 menit dengan alasan membeli alat tulis sekolah di koperasi/toko depan, namun ternyata menyalahgunakan izin tersebut untuk jalan-jalan/nongkrong hingga 3 jam belum kembali ke asrama.",
     solusi: "Menerapkan sistem Time-Stamped Gate Pass Control, Konseling Integritas & Amanah (Kohlberg Moral Development), serta Pendampingan Belanja Kolektif. Mekanisme yang dilakukan: (1) Verifikasi Keterlambatan di Pos Gerbang: Memeriksa selisih jam keluar-masuk pada Kartu Izin Keluar (Exit Pass) bersama Satpam; (2) Klarifikasi Bukti Pembelian: Meminta siswa menunjukkan barang/alat tulis yang dibeli dan mengklarifikasi tempat yang disinggahi secara jujur; (3) Konseling Nilai Kejujuran (Trust Building): Menjelaskan bahwa penyalahgunaan izin merusak kepercayaan (trust) wali asuh terhadap siswa; (4) Program Belanja Alat Tulis Kolektif: Mengatur pemenuhan kebutuhan alat tulis melalui koperasi dalam sekolah atau belanja kolektif didampingi wali asuh setiap Sabtu; (5) Pembatasan Izin Mandiri: Menangguhkan izin keluar mandiri siswa selama 14 hari.",
     mekanisme: [
       "1. Memeriksa catatan jam keluar dan jam kembali siswa pada buku log pos keamanan gerbang.",
@@ -1381,10 +1381,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_7: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Minggat/Bolos 7: Minggat dari Asrama Akibat Takut/Tertekan Setelah Berselisih dengan Teman Sekamar",
+    label: "RHK 4 · Minggat/Bolos 7: Minggat dari Asrama Akibat Takut/Tertekan Setelah Berselisih dengan Teman Sekamar",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 7] Siswa meninggalkan asrama tanpa izin karena merasa takut, tertekan, atau dikucilkan setelah mengalami pertengkaran verbal/konflik dengan teman-teman sekamarnya.",
+    permasalahan: "Siswa meninggalkan asrama tanpa izin karena merasa takut, tertekan, atau dikucilkan setelah mengalami pertengkaran verbal/konflik dengan teman-teman sekamarnya.",
     solusi: "Mengintegrasikan pendekatan Trauma-Informed Protection (Bath), Mediasi Konflik Restoratif (Social Group Work), dan Jaminan Rasa Aman Kamar. Mekanisme yang dilakukan: (1) Penjemputan & Pemberian Ruang Aman: Menjemput siswa dengan pendekatan hangat dan menempatkannya sementara di ruang konseling yang aman; (2) Asesmen Konflik & Perlindungan Anti-Bullying: Menggali secara mendalam dinamika konflik kamar dan memastikan tidak ada intimidasi/perundungan terhadap siswa; (3) Mediasi Restoratif Kamar (Restorative Circle): Mempertemukan siswa dengan anggota kamar untuk saling memaafkan, meluruskan kesalahpahaman, atau melakukan penataan ulang kamar bila diperlukan; (4) Pelatihan Problem-Solving & Koping: Mengajarkan siswa agar melapor kepada wali asuh saat menghadapi masalah, bukan lari/minggat dari asrama; (5) Monitoring Iklim Kamar: Memantau keakraban kamar setiap hari.",
     mekanisme: [
       "1. Menjemput siswa secara empatik dan memberikan jaminan perlindungan rasa aman (psychological safety).",
@@ -1397,10 +1397,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_8: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 8: Tidak Kembali ke Asrama Tepat Waktu Seusai Masa Izin Bermalam / Libur Rumah",
+    label: "RHK 3 · Minggat/Bolos 8: Tidak Kembali ke Asrama Tepat Waktu Seusai Masa Izin Bermalam / Libur Rumah",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 8] Siswa sengaja memperpanjang waktu tinggal di rumah dan tidak kembali ke asrama pada hari Minggu sore pukul 17.00 WIB sesuai batas waktu surat izin pulang/libur tanpa pemberitahuan resmi dari orang tua.",
+    permasalahan: "Siswa sengaja memperpanjang waktu tinggal di rumah dan tidak kembali ke asrama pada hari Minggu sore pukul 17.00 WIB sesuai batas waktu surat izin pulang/libur tanpa pemberitahuan resmi dari orang tua.",
     solusi: "Menerapkan intervensi Family Casework (Bowen), Komunikasi Kontrak Kepatuhan Orang Tua-Asrama, dan Pembinaan Disiplin Waktu. Mekanisme yang dilakukan: (1) Kontak Langsung Orang Tua/Wali: Menghubungi orang tua siswa pada Minggu pukul 17.15 WIB untuk menanyakan posisi siswa dan meminta kepastian jam keberangkatan kembali ke asrama; (2) Asesmen Hambatan Kepulangan: Mengidentifikasi apakah keterlambatan disebabkan kendala transportasi, keengganan anak kembali ke asrama, atau kelalaian keluarga; (3) Konseling Kedatangan & Motivasi Asrama: Menyambut siswa saat tiba di asrama, mengevaluasi alasan keterlambatan, dan memulihkan semangat belajarnya; (4) Penegasan Pakta Komitmen Orang Tua: Mengingatkan orang tua agar tidak membiarkan anak menambah hari libur di luar ketentuan akademik; (5) Pencatatan Buku Disiplin: Mencatat ketepatan waktu kembali dari izin pulang.",
     mekanisme: [
       "1. Menghubungi orang tua/wali siswa segera setelah batas waktu kembali ke asrama (pukul 17.00 WIB) terlewat.",
@@ -1413,10 +1413,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_9: {
     targetRhk: "1",
     judul: OFFICIAL_RHK_TITLES["1"],
-    label: "[TEMPLATE RHK 1] Minggat/Bolos 9: Berangkat dari Asrama Pagi Hari Namun Bolos Tidak Masuk ke Ruang Kelas Sekolah",
+    label: "RHK 1 · Minggat/Bolos 9: Berangkat dari Asrama Pagi Hari Namun Bolos Tidak Masuk ke Ruang Kelas Sekolah",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 1 — VARIASI MASALAH MINGGAT/BOLOS 9] Siswa sudah keluar dari gedung asrama dengan seragam lengkap saat apel pagi pukul 06.30 WIB, namun berdasarkan laporan absensi guru piket ternyata siswa tidak sampai ke ruang kelas dan bersembunyi di belakang kantin/kebun sekolah.",
+    permasalahan: "Siswa sudah keluar dari gedung asrama dengan seragam lengkap saat apel pagi pukul 06.30 WIB, namun berdasarkan laporan absensi guru piket ternyata siswa tidak sampai ke ruang kelas dan bersembunyi di belakang kantin/kebun sekolah.",
     solusi: "Mengintegrasikan Pengawalan Transisi Asrama-Sekolah (Escorted Handover), Konseling Akademik (School Social Work), dan Koordinasi Guru BK. Mekanisme yang dilakukan: (1) Sinkronisasi Presensi Pagi Pukul 07.15 WIB: Mencocokkan daftar siswa yang berangkat dari asrama dengan daftar hadir jam pertama di kelas bersama guru piket; (2) Penyisiran Area Sekolah & Pendampingan ke Kelas: Mencari siswa di titik persembunyian sekitar sekolah dan mengantarnya masuk ke kelas secara persuasif; (3) Asesmen Hambatan Akademik: Menggali mata pelajaran atau tugas yang ditakuti siswa pada hari tersebut; (4) Pendampingan Belajar Malam (Scaffolding): Membantu siswa menuntaskan tugas pelajaran yang belum dikuasai saat belajar malam di asrama; (5) Sistem Serah Terima Barisan: Mengawal barisan siswa dari asrama langsung hingga gerbang kelas.",
     mekanisme: [
       "1. Melakukan verifikasi silang daftar keberangkatan pagi asrama dengan presensi jam pertama di kelas sekolah.",
@@ -1429,10 +1429,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_10: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 10: Menyelinap Keluar Asrama Malam Hari untuk Membeli Jajanan / Kopi di Warung Luar",
+    label: "RHK 3 · Minggat/Bolos 10: Menyelinap Keluar Asrama Malam Hari untuk Membeli Jajanan / Kopi di Warung Luar",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 10] Siswa kedapatan menyelinap keluar melalui celah pagar samping asrama pukul 21.15 WIB seusai jam belajar malam hanya untuk membeli jajanan gorengan atau minuman kopi saset di warung luar kompleks sekolah.",
+    permasalahan: "Siswa kedapatan menyelinap keluar melalui celah pagar samping asrama pukul 21.15 WIB seusai jam belajar malam hanya untuk membeli jajanan gorengan atau minuman kopi saset di warung luar kompleks sekolah.",
     solusi: "Menerapkan metode Environmental Perimeter Control, Edukasi Keamanan Malam, dan Penataan Kebutuhan Kudapan Malam. Mekanisme yang dilakukan: (1) Pengamanan Titik Celah Pagar: Menindaklanjuti temuan celah pagar bersama bagian sarana-prasarana dan Satpam agar ditutup permanen; (2) Pemeriksaan & Pembinaan Siswa: Memeriksa siswa yang kembali dari warung luar dan memberikan pemahaman risiko kecelakaan atau bahaya kriminalitas malam hari; (3) Evaluasi Kecukupan Makan Malam: Memastikan siswa sudah makan malam dengan porsi cukup di ruang makan pukul 18.30 WIB sehingga tidak kelaparan malam hari; (4) Larangan Konsumsi Kopi Malam Hari: Mengedukasi bahwa minum kopi malam hari merusak kualitas tidur dan memicu kesiangan bangun subuh; (5) Kontrak Disiplin Jam Malam: Mewajibkan siswa berada di dalam kamar pukul 21.00 WIB.",
     mekanisme: [
       "1. Mengidentifikasi dan menutup celah akses pagar samping/belakang asrama bersama tim keamanan.",
@@ -1445,10 +1445,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_11: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 11: Menutupi / Berbohong Saat Teman Sekamarnya Kabur Keluar Asrama",
+    label: "RHK 3 · Minggat/Bolos 11: Menutupi / Berbohong Saat Teman Sekamarnya Kabur Keluar Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 11] Anggota kamar bersekongkol menyembunyikan fakta bahwa salah satu teman sekamarnya telah keluar asrama tanpa izin (dengan menumpuk bantal di bawah selimut seolah-olah sedang tidur atau menjawab 'sedang di kamar mandi' saat ditanya wali asuh).",
+    permasalahan: "Anggota kamar bersekongkol menyembunyikan fakta bahwa salah satu teman sekamarnya telah keluar asrama tanpa izin (dengan menumpuk bantal di bawah selimut seolah-olah sedang tidur atau menjawab 'sedang di kamar mandi' saat ditanya wali asuh).",
     solusi: "Menerapkan intervensi Social Group Work (Restrukturisasi Norma Solidaritas Kamar), Pembinaan Kejujuran Kolektif, dan Verifikasi Fisik Apel Malam. Mekanisme yang dilakukan: (1) Verifikasi Wajah Saat Bed-Check: Wali asuh memeriksa kehadiran fisik setiap siswa secara langsung (tidak sekadar melihat gundukan selimut) saat apel malam pukul 21.00 WIB; (2) Konseling Kelompok Kamar: Mengumpulkan seluruh anggota kamar untuk meluruskan pemahaman bahwa 'solidaritas sejati adalah menyelamatkan teman dari pelanggaran dan bahaya, bukan menutupi kebohongan'; (3) Edukasi Risiko Keselamatan: Menjelaskan bahwa menyembunyikan teman yang kabur dapat membahayakan nyawa teman tersebut jika terjadi kecelakaan di luar; (4) Pakta Integritas Ketua & Anggota Kamar: Mewajibkan pelaporan segera dalam 5 menit jika ada anggota kamar yang tidak diketahui keberadaannya; (5) Evaluasi Tanggung Jawab Kamar: Memantau keterbukaan komunikasi kamar.",
     mekanisme: [
       "1. Menerapkan SOP verifikasi tatap muka langsung (face-to-face bed-check) pada setiap apel malam di kamar.",
@@ -1461,10 +1461,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_12: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 12: Bolos Mengikuti Kegiatan Kerja Bakti / Olahraga Pagi Asrama",
+    label: "RHK 3 · Minggat/Bolos 12: Bolos Mengikuti Kegiatan Kerja Bakti / Olahraga Pagi Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 12] Saat seluruh penghuni asrama berkumpul di lapangan untuk melaksanakan kegiatan kerja bakti kebersihan lingkungan dan olahraga pagi, ditemukan siswa yang membolos dengan bersembunyi di belakang gedung laundry atau lorong atas.",
+    permasalahan: "Saat seluruh penghuni asrama berkumpul di lapangan untuk melaksanakan kegiatan kerja bakti kebersihan lingkungan dan olahraga pagi, ditemukan siswa yang membolos dengan bersembunyi di belakang gedung laundry atau lorong atas.",
     solusi: "Menerapkan metode Group Mobilization & Sweep, Task-Centered Participation, dan Penguatan Karakter Gotong Royong. Mekanisme yang dilakukan: (1) Penguncian Gedung Kamar & Penyisiran Area: Mengunci akses kamar tidur dan menyisir area belakang gedung sebelum kegiatan lapangan dimulai; (2) Pembagian Zona Kerja Bakti Spesifik: Memberikan tanggung jawab area kebersihan yang jelas dan terukur bagi setiap siswa sehingga ketidakhadiran satu anggota langsung terlihat; (3) Pendampingan Kerja Bersama: Wali asuh turut bekerja bakti bersama siswa untuk membangun keteladanan dan suasana gembira; (4) Konsekuensi Restoratif: Siswa yang membolos diberikan tugas tambahan merapikan peralatan kebersihan gudang asrama; (5) Apresiasi Kebersamaan: Menikmati kudapan sehat bersama seusai kerja bakti tuntas.",
     mekanisme: [
       "1. Melakukan penyisiran dan penguncian gedung kamar selama kegiatan komunal lapangan berlangsung.",
@@ -1477,10 +1477,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_13: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 13: Keluar Asrama Tanpa Izin untuk Menemui Teman Luar / Kenalan Media Sosial",
+    label: "RHK 3 · Minggat/Bolos 13: Keluar Asrama Tanpa Izin untuk Menemui Teman Luar / Kenalan Media Sosial",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 13] Siswa nekat keluar dari lingkungan asrama tanpa izin pada sore hari untuk menemui kenalan baru dari media sosial/teman luar di sekitar persimpangan jalan raya dekat Sekolah Rakyat, yang sangat berisiko terhadap keselamatan dan perlindungan anak.",
+    permasalahan: "Siswa nekat keluar dari lingkungan asrama tanpa izin pada sore hari untuk menemui kenalan baru dari media sosial/teman luar di sekitar persimpangan jalan raya dekat Sekolah Rakyat, yang sangat berisiko terhadap keselamatan dan perlindungan anak.",
     solusi: "Mengintegrasikan pendekatan Child Safeguarding & Protection (Perlindungan Anak UU No. 35/2014), Literasi Keamanan Digital, dan Konseling Perilaku Berisiko. Mekanisme yang dilakukan: (1) Penjemputan & Pengamanan Anak: Segera menjemput siswa bersama petugas keamanan dan memastikan siswa tidak menjadi korban eksploitasi atau pengaruh buruk pihak luar; (2) Konseling Child Safeguarding: Memberikan pemahaman mendalam tentang bahaya menemui orang asing/kenalan daring tanpa pengawasan orang dewasa; (3) Penertiban Prosedur Tamu Asrama: Menegaskan bahwa setiap pihak yang ingin menemui siswa wajib memiliki hubungan keluarga yang jelas, melapor di pos Satpam, dan bertemu di Ruang Tamu Resmi Asrama; (4) Koordinasi Orang Tua: Menginformasikan kejadian kepada orang tua untuk bersama-sama memantau pergaulan anak; (5) Pengawasan Ketat: Memantau aktivitas sore dan penggunaan perangkat komunikasi siswa.",
     mekanisme: [
       "1. Mengamankan siswa kembali ke dalam lingkungan asrama sesuai protokol Perlindungan Anak (Child Safeguarding).",
@@ -1493,10 +1493,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_14: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 14: Bolos Jam Belajar Mandiri Malam di Aula & Nongkrong di Atap/Balkon Belakang",
+    label: "RHK 3 · Minggat/Bolos 14: Bolos Jam Belajar Mandiri Malam di Aula & Nongkrong di Atap/Balkon Belakang",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 14] Saat jam belajar mandiri malam pukul 19.30–21.00 WIB berlangsung, beberapa siswa tidak berada di meja belajarnya dan ditemukan sedang nongkrong mengobrol di tangga darurat/balkon belakang gedung asrama.",
+    permasalahan: "Saat jam belajar mandiri malam pukul 19.30–21.00 WIB berlangsung, beberapa siswa tidak berada di meja belajarnya dan ditemukan sedang nongkrong mengobrol di tangga darurat/balkon belakang gedung asrama.",
     solusi: "Menerapkan Pengawasan Zona Belajar Malam, Pembatasan Akses Area Berbahaya (Balkon/Atap), dan Konseling Motivasi Akademik. Mekanisme yang dilakukan: (1) Patroli & Penguncian Akses Balkon/Tangga Atap: Memastikan pintu akses menuju atap atau balkon belakang yang gelap terkunci aman demi keselamatan siswa; (2) Absensi Meja Belajar Pukul 19.35 WIB: Memeriksa kehadiran seluruh siswa di ruang belajar/meja belajar kamar masing-masing; (3) Asesmen Kendala Belajar: Mengidentifikasi apakah siswa membolos belajar malam karena jenuh atau mengalami kesulitan memahami PR sekolah; (4) Pendampingan Belajar Interaktif: Membantu siswa menyelesaikan tugas sekolah dengan metode diskusi kelompok terarah; (5) Kontrak Disiplin Belajar Malam: Mencatat kehadiran penuh siswa selama jam belajar.",
     mekanisme: [
       "1. Mengamankan dan membatasi akses ke area gelap/berisiko (balkon belakang atau tangga atap) pada malam hari.",
@@ -1509,10 +1509,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_15: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Minggat/Bolos 15: Mencoba Kabur dari Asrama karena Merasa Tidak Sanggup Mengikuti Aturan Disiplin",
+    label: "RHK 4 · Minggat/Bolos 15: Mencoba Kabur dari Asrama karena Merasa Tidak Sanggup Mengikuti Aturan Disiplin",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 15] Siswa baru tampak mengemasi pakaiannya ke dalam tas ransel dan berniat kabur meninggalkan asrama karena merasa kaget budaya (culture shock) serta kewalahan mengikuti jadwal disiplin asrama yang teratur dari bangun subuh hingga malam.",
+    permasalahan: "Siswa baru tampak mengemasi pakaiannya ke dalam tas ransel dan berniat kabur meninggalkan asrama karena merasa kaget budaya (culture shock) serta kewalahan mengikuti jadwal disiplin asrama yang teratur dari bangun subuh hingga malam.",
     solusi: "Melaksanakan intervensi Crisis Counseling, Gradual Adaptation Support, dan Cognitive Reframing (CBT). Mekanisme yang dilakukan: (1) Deteksi Dini & Pendekatan Menenangkan: Menghampiri siswa yang sedang mengemasi tas dengan sikap sabar, mengajak duduk minum air hangat di ruang konseling, dan mendengarkan keluh kesahnya (OARS); (2) Validasi Emosi Culture Shock: Menjelaskan bahwa rasa berat di minggu-minggu awal tinggal di asrama adalah hal wajar yang dialami hampir semua siswa baru sebelum akhirnya betah dan sukses; (3) Penyesuaian Bertahap & Pendampingan Kakak Asuh: Memasangkan siswa dengan kakak kelas/teman sekamar yang ramah untuk membimbing rutinitas harian tanpa terasa menekan; (4) Penguatan Visi Masa Depan: Mengajak siswa mengingat kembali cita-cita membanggakan orang tua melalui Sekolah Rakyat; (5) Monitoring Adaptasi Harian: Mendampingi siswa secara intensif selama masa transisi.",
     mekanisme: [
       "1. Melakukan deteksi dini terhadap tanda-tanda siswa ingin kabur (mengemasi pakaian/menarik diri) dan menenangkannya.",
@@ -1525,10 +1525,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_16: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 16: Memanjat Pagar / Tembok Belakang Asrama untuk Mengambil Bola atau Barang Tanpa Izin",
+    label: "RHK 3 · Minggat/Bolos 16: Memanjat Pagar / Tembok Belakang Asrama untuk Mengambil Bola atau Barang Tanpa Izin",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 16] Siswa nekat memanjat tembok/pagar besi pembatas belakang asrama yang tinggi tanpa melapor ke petugas keamanan/wali asuh dengan alasan ingin mengambil bola atau barang yang terjatuh di luar pagar, sehingga membahayakan keselamatan fisik (risiko jatuh/terluka).",
+    permasalahan: "Siswa nekat memanjat tembok/pagar besi pembatas belakang asrama yang tinggi tanpa melapor ke petugas keamanan/wali asuh dengan alasan ingin mengambil bola atau barang yang terjatuh di luar pagar, sehingga membahayakan keselamatan fisik (risiko jatuh/terluka).",
     solusi: "Menerapkan Pembinaan Keselamatan Fisik (Safety Education), Penegakan SOP Bantuan Keamanan Gerbang, dan Behavioral Modification. Mekanisme yang dilakukan: (1) Penghentian & Pemeriksaan Fisik: Memastikan siswa turun dengan selamat dan memeriksa ada/tidaknya luka гоresan akibat memanjat pagar; (2) Edukasi Risiko Kecelakaan Fatal: Menjelaskan bahaya cedera patah tulang atau luka besi tajam akibat memanjat pagar pembatas asrama; (3) Sosialisasi Prosedur Ambil Barang Lewat Pos Satpam: Menetapkan bahwa jika ada bola/barang keluar pagar, siswa cukup melapor kepada Satpam atau Wali Asuh untuk diambilkan melalui pintu akses resmi; (4) Pemasangan Jaring Pengaman Lapangan: Mengusulkan pemasangan jaring penahan bola di sisi pagar lapangan olahraga; (5) Kontrak Kepatuhan Keselamatan: Menyepakati larangan mutlak memanjat pagar dalam kondisi apa pun.",
     mekanisme: [
       "1. Mengamankan siswa dan memeriksa kondisi fisik dari risiko luka akibat memanjat pagar.",
@@ -1541,10 +1541,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_17: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 17: Keluar Asrama Tanpa Izin pada Siang Hari untuk Berenang di Sungai / Danau Sekitar",
+    label: "RHK 3 · Minggat/Bolos 17: Keluar Asrama Tanpa Izin pada Siang Hari untuk Berenang di Sungai / Danau Sekitar",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 17] Sekelompok siswa diketahui menyelinap keluar lingkungan asrama pada jam istirahat siang/akhir pekan untuk bermain air atau berenang di aliran sungai/kolam luar kawasan sekolah tanpa pengawasan, yang berisiko sangat tinggi terhadap bahaya tenggelam.",
+    permasalahan: "Sekelompok siswa diketahui menyelinap keluar lingkungan asrama pada jam istirahat siang/akhir pekan untuk bermain air atau berenang di aliran sungai/kolam luar kawasan sekolah tanpa pengawasan, yang berisiko sangat tinggi terhadap bahaya tenggelam.",
     solusi: "Melaksanakan intervensi High-Risk Safety Prevention, Crisis Discipline, dan Sosialisasi Bahaya Perairan Terbuka. Mekanisme yang dilakukan: (1) Penjemputan Darurat & Pengamanan Kelompok: Segera menjemput seluruh siswa dari lokasi sungai dan memastikan jumlah anggota lengkap dalam keadaan selamat; (2) Briefing Keselamatan Jiwa (Water Safety): Memberikan edukasi tegas mengenai bahaya arus sungai dan risiko tenggelam yang mengancam keselamatan nyawa; (3) Pemanggilan & Kontrak Perilaku Ketat: Menyusun Surat Perjanjian Disiplin Tingkat Tinggi bersama Kepala Asrama dan menginformasikan kepada orang tua; (4) Patroli Siang Hari & Absensi Istirahat: Memberlakukan pengecekan kehadiran kamar pada pukul 13.30 WIB saat jam istirahat siang; (5) Penyaluran Olahraga Aman: Mengadakan kegiatan olahraga terawasi di dalam kampus Sekolah Rakyat.",
     mekanisme: [
       "1. Menjemput dan mengamankan kelompok siswa dari area sungai/perairan luar secara cepat dan lengkap.",
@@ -1557,10 +1557,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_18: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 18: Meminjamkan Seragam / Topi kepada Teman untuk Menyamar Keluar Gerbang",
+    label: "RHK 3 · Minggat/Bolos 18: Meminjamkan Seragam / Topi kepada Teman untuk Menyamar Keluar Gerbang",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 18] Siswa meminjamkan jaket, topi, atau kartu izin keluar miliknya kepada teman lain agar temannya tersebut dapat mengelabui petugas penjaga gerbang dan keluar dari kompleks asrama tanpa izin.",
+    permasalahan: "Siswa meminjamkan jaket, topi, atau kartu izin keluar miliknya kepada teman lain agar temannya tersebut dapat mengelabui petugas penjaga gerbang dan keluar dari kompleks asrama tanpa izin.",
     solusi: "Menerapkan Pembaruan Sistem Kartu Izin Berfoto (Photo-ID Exit Pass), Konseling Integritas & Tanggung Jawab Hukum, serta Restorative Discipline. Mekanisme yang dilakukan: (1) Penyitaan Kartu Izin yang Disalahgunakan: Mengamankan kartu izin di pos gerbang dan memanggil kedua siswa (peminjam dan pemilik kartu/atribut); (2) Konseling Etika & Kejujuran: Membina kedua siswa mengenai kesalahan membantu pelanggaran tata tertib dan pemalsuan identitas izin; (3) Penerapan Kartu Izin Keluar Berfoto & Nama Spesifik: Memperbarui format Surat Izin Keluar Asrama dengan mencantumkan nama lengkap, nomor kamar, jam berlaku, dan tanda tangan basah Wali Asuh Piket; (4) Sanksi Edukatif Bersama: Menugaskan kedua siswa melaksanakan piket kebersihan halaman pos keamanan; (5) Evaluasi SOP Gerbang: Melakukan briefing bersama petugas Satpam terkait verifikasi identitas siswa.",
     mekanisme: [
       "1. Mengamankan bukti kartu izin/atribut yang dipinjamkan dan mengklarifikasi kedua siswa yang terlibat.",
@@ -1573,10 +1573,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_19: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 19: Bolos Kegiatan Apel Malam Asrama & Bersembunyi di Ruang Laundry / Jemuran",
+    label: "RHK 3 · Minggat/Bolos 19: Bolos Kegiatan Apel Malam Asrama & Bersembunyi di Ruang Laundry / Jemuran",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 19] Siswa tidak hadir dalam barisan apel malam evaluasi harian pukul 20.45 WIB dan sengaja bersembunyi di ruang jemuran/laundry belakang agar tidak mendengarkan arahan pengasuh dan tidak ikut piket malam.",
+    permasalahan: "Siswa tidak hadir dalam barisan apel malam evaluasi harian pukul 20.45 WIB dan sengaja bersembunyi di ruang jemuran/laundry belakang agar tidak mendengarkan arahan pengasuh dan tidak ikut piket malam.",
     solusi: "Menerapkan metode Accountability Roll-Call (Apel Berbasis Formasi Kamar), Sweeping Ruang Penunjang, dan Pembinaan Disiplin Komunal. Mekanisme yang dilakukan: (1) Laporan Presensi Formasi Ketua Kamar: Mewajibkan setiap ketua kamar menghitung dan melaporkan jumlah anggota kamarnya yang hadir dan kurang dalam 2 menit pertama apel malam; (2) Pemeriksaan Ruang Laundry/Jemuran: Mengunci ruang laundry dan area jemuran tepat pukul 18.00 WIB sehingga tidak dapat dijadikan tempat bersembunyi pada malam hari; (3) Penjemputan & Pembinaan di Depan Barisan: Mengarahkan siswa bergabung ke barisan kamar dan memberikan pembinaan tanggung jawab seusai apel; (4) Evaluasi Alasan Menghindar: Menggali apakah siswa menghindar karena belum menyelesaikan tugas piket kamar; (5) Monitoring Kehadiran Apel: Mencatat presensi apel pagi dan malam 100%.",
     mekanisme: [
       "1. Menerapkan sistem laporan presensi berjenjang oleh ketua kamar pada awal apel malam pukul 20.45 WIB.",
@@ -1589,10 +1589,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_20: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 20: Memaksa Pulang ke Rumah di Tengah Pekan dengan Alasan Rindu / Acara Keluarga Tidak Mendesak",
+    label: "RHK 3 · Minggat/Bolos 20: Memaksa Pulang ke Rumah di Tengah Pekan dengan Alasan Rindu / Acara Keluarga Tidak Mendesak",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 20] Siswa merengek dan mendesak wali asuh untuk diizinkan pulang ke rumah pada hari efektif sekolah (Selasa/Rabu) dengan alasan ada acara keluarga biasa, serta mengancam akan pulang sendiri jika tidak diberi izin.",
+    permasalahan: "Siswa merengek dan mendesak wali asuh untuk diizinkan pulang ke rumah pada hari efektif sekolah (Selasa/Rabu) dengan alasan ada acara keluarga biasa, serta mengancam akan pulang sendiri jika tidak diberi izin.",
     solusi: "Mengintegrasikan Komunikasi Terapeutik OARS, Mediasi Telepon Orang Tua (Family Casework), dan Penegakan Kalender Akademik Sekolah Rakyat. Mekanisme yang dilakukan: (1) De-eskalasi Emosi Siswa: Menenangkan siswa di ruang konseling dengan pendekatan empatik sambil menjelaskan aturan bahwa izin pulang pada hari efektif sekolah hanya diberikan untuk kondisi darurat (sakit keras/kedukaan); (2) Konfirmasi & Kolaborasi dengan Orang Tua: Menghubungi orang tua siswa agar memberikan penguatan kepada anaknya untuk tetap fokus bersekolah di asrama hingga jadwal libur resmi; (3) Fasilitasi Video Call Singkat: Mengizinkan siswa melakukan panggilan video 10 menit dengan keluarga agar rasa rindunya terobati tanpa harus membolos sekolah; (4) Pengawasan Pasca-Konseling: Memastikan siswa tidak melakukan aksi nekat keluar gerbang; (5) Evaluasi Ketahanan Emosi: Memantau fokus belajar siswa keesokan harinya.",
     mekanisme: [
       "1. Menenangkan siswa melalui komunikasi terapeutik OARS dan menjelaskan regulasi izin pulang hari efektif.",
@@ -1605,10 +1605,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_21: {
     targetRhk: "1",
     judul: OFFICIAL_RHK_TITLES["1"],
-    label: "[TEMPLATE RHK 1] Minggat/Bolos 21: Bolos Kegiatan Ekstrakurikuler Sore & Tidur Sembunyi di Kamar Asrama",
+    label: "RHK 1 · Minggat/Bolos 21: Bolos Kegiatan Ekstrakurikuler Sore & Tidur Sembunyi di Kamar Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 1 — VARIASI MASALAH MINGGAT/BOLOS 21] Pada jadwal kegiatan ekstrakurikuler wajib sore hari (Pramuka/Olahraga/Kesenian) pukul 15.30 WIB, siswa tidak hadir di lapangan dan diam-diam kembali masuk ke kamar asrama untuk tidur sore.",
+    permasalahan: "Pada jadwal kegiatan ekstrakurikuler wajib sore hari (Pramuka/Olahraga/Kesenian) pukul 15.30 WIB, siswa tidak hadir di lapangan dan diam-diam kembali masuk ke kamar asrama untuk tidur sore.",
     solusi: "Menerapkan Sinkronisasi Pengawasan Asrama-Ekstrakurikuler, Pemetaan Minat Bakat (Positive Youth Development), dan Penguncian Kamar Jam Kegiatan. Mekanisme yang dilakukan: (1) Patroli Kosongkan Kamar Pukul 15.20 WIB: Wali asuh memeriksa seluruh kamar selepas sholat Ashar dan mengarahkan seluruh siswa turun mengikuti kegiatan ekstrakurikuler; (2) Koordinasi Pembina Ekstrakurikuler: Mencocokkan daftar hadir siswa asrama dengan daftar hadir pembina di lapangan; (3) Asesmen Minat & Kelelahan: Menggali apakah siswa kurang cocok dengan cabang ekstrakurikuler pilihannya atau mengalami kelelahan fisik; (4) Konseling Manfaat Ekstrakurikuler: Menumbuhkan semangat kepemimpinan, kebugaran, dan kerja sama tim; (5) Evaluasi Keaktifan Sore: Memantau partisipasi aktif siswa setiap sore.",
     mekanisme: [
       "1. Melakukan pemeriksaan dan pengosongan kamar tidur asrama pada jam kegiatan ekstrakurikuler sore pukul 15.25 WIB.",
@@ -1621,10 +1621,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_minggat_22: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Minggat/Bolos 22: Merusak Gembok / Engsel Jendela Belakang Kamar untuk Akses Keluar Malam",
+    label: "RHK 3 · Minggat/Bolos 22: Merusak Gembok / Engsel Jendela Belakang Kamar untuk Akses Keluar Malam",
     isTemplateRhk: true,
     kategoriTemplate: "minggat_bolos",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MINGGAT/BOLOS ASRAMA 22] Saat inspeksi fasilitas kamar, ditemukan engsel atau teralis jendela belakang kamar sengaja dilonggarkan/dirusak oleh oknum penghuni kamar agar dapat dibuka sewaktu-waktu sebagai jalur menyelinap keluar asrama pada malam hari.",
+    permasalahan: "Saat inspeksi fasilitas kamar, ditemukan engsel atau teralis jendela belakang kamar sengaja dilonggarkan/dirusak oleh oknum penghuni kamar agar dapat dibuka sewaktu-waktu sebagai jalur menyelinap keluar asrama pada malam hari.",
     solusi: "Melaksanakan intervensi Facility Security Audit, Restorative Accountability (Tanggung Jawab Kerusakan Inventaris Negara), dan Pembinaan Disiplin Ketat. Mekanisme yang dilakukan: (1) Perbaikan Segera & Pengamanan Teralis: Berkoordinasi dengan teknisi sarana-prasarana untuk mengelas/memperkuat kembali teralis jendela dan memasang kunci pengaman permanen pada hari yang sama; (2) Investigasi Kamar & Klarifikasi Pelaku: Memeriksa penghuni kamar secara objektif hingga siswa yang merusak engsel mengakui perbuatannya; (3) Konseling Tanggung Jawab Fasilitas Negara: Memberikan pembinaan tegas mengenai larangan merusak fasilitas asrama dan bahaya keamanan jika jendela terbuka di malam hari (risiko pencurian/bahaya luar); (4) Kontrak Perilaku & Sanksi Restoratif: Menugaskan siswa membantu teknisi dalam pemeliharaan kebersihan fasilitas gedung; (5) Inspeksi Jendela Berkala: Memeriksa keutuhan teralis jendela seluruh kamar setiap pekan.",
     mekanisme: [
       "1. Melakukan perbaikan dan penguatan segera pada teralis/kunci jendela kamar bersama tim sarana prasarana.",
@@ -1639,10 +1639,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_5: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 5: Ditemukan Puntung Rokok & Bau Asap Tembakau di Saluran Pembuangan Kamar Mandi",
+    label: "RHK 3 · Merokok 5: Ditemukan Puntung Rokok & Bau Asap Tembakau di Saluran Pembuangan Kamar Mandi",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 5] Saat patroli pagi, petugas kebersihan dan wali asuh menemukan beberapa puntung rokok yang dibuang di lubang saringan air kamar mandi lorong putra serta masih tercium sisa bau asap tembakau di plafon kamar mandi.",
+    permasalahan: "Saat patroli pagi, petugas kebersihan dan wali asuh menemukan beberapa puntung rokok yang dibuang di lubang saringan air kamar mandi lorong putra serta masih tercium sisa bau asap tembakau di plafon kamar mandi.",
     solusi: "Menerapkan metode Environmental Forensics & Group Accountability, Social Group Work, serta Penegakan Kawasan Tanpa Rokok (KTR). Mekanisme yang dilakukan: (1) Pengamanan Bukti & Pertemuan Lorong Kamar: Mengamankan barang bukti puntung rokok dan mengumpulkan penghuni lorong kamar pengguna kamar mandi tersebut; (2) Pendekatan Kejujuran Restoratif: Memberikan kesempatan bagi siswa yang merokok untuk mengaku secara ksatria di ruang wali asuh dengan jaminan pembinaan edukatif; (3) Pemeriksaan Kuku/Aroma Tangan & Loker: Melakukan pemeriksaan kebersihan diri dan sidak loker di lorong tersebut hingga pelaku teridentifikasi; (4) Konseling Berhenti Merokok & Pembersihan Kamar Mandi: Membina siswa pelaku dengan Motivational Interviewing dan menugaskan pembersihan menyeluruh kamar mandi; (5) Pemasangan Stiker KTR & Patroli Acak: Memasang peringatan KTR dan mengacak jadwal patroli malam.",
     mekanisme: [
       "1. Mengamankan temuan puntung rokok di kamar mandi dan memetakan jam kejadian.",
@@ -1655,10 +1655,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_6: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 6: Menyembunyikan Rokok / Liquid Vape di Dalam Kotak Sepatu atau Lipatan Plafon/Kasur",
+    label: "RHK 3 · Merokok 6: Menyembunyikan Rokok / Liquid Vape di Dalam Kotak Sepatu atau Lipatan Plafon/Kasur",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 6] Dalam kegiatan razia kebersihan dan ketertiban kamar, ditemukan bungkusan rokok batangan dan botol liquid vape yang disembunyikan secara rapi di bawah sol kotak sepatu serta di balik lipatan bawah kasur busa siswa.",
+    permasalahan: "Dalam kegiatan razia kebersihan dan ketertiban kamar, ditemukan bungkusan rokok batangan dan botol liquid vape yang disembunyikan secara rapi di bawah sol kotak sepatu serta di balik lipatan bawah kasur busa siswa.",
     solusi: "Menerapkan Deep Room Inspection Protocol, Behavioral Modification (Kazdin), dan Konseling Kepatuhan Aturan Asrama. Mekanisme yang dilakukan: (1) Sidak Menyeluruh & Penyitaan: Memeriksa titik-titik tersembunyi di kamar (bawah kasur, kotak sepatu, atas lemari) disaksikan ketua kamar dan menyita barang bukti rokok/vape; (2) Pembuatan Berita Acara Penyitaan: Mencatat rincian barang bukti yang ditandatangani oleh siswa bersangkutan dan wali asuh; (3) Konseling Bahaya Vape & Nikotin: Menjelaskan bahwa uap vape mengandung propilen glikol, logam berat, dan nikotin adiktif yang merusak jaringan paru-paru remaja (EVALI); (4) Pemusnahan Barang Bukti: Memusnahkan rokok/liquid yang disita di hadapan siswa agar tidak disalahgunakan kembali; (5) Kontrak Perilaku & Sidak Ulang: Melakukan pemeriksaan ulang tanpa pemberitahuan pada pekan berikutnya.",
     mekanisme: [
       "1. Melaksanakan inspeksi menyeluruh pada area bawah kasur, rak sepatu, dan sudut lemari kamar.",
@@ -1671,10 +1671,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_7: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 7: Menyalahgunakan Uang Saku Bulanan / Uang Keperluan Sekolah untuk Membeli Rokok",
+    label: "RHK 3 · Merokok 7: Menyalahgunakan Uang Saku Bulanan / Uang Keperluan Sekolah untuk Membeli Rokok",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 7] Siswa kehabisan uang saku dalam waktu singkat dan bahkan menggunakan uang yang diberikan untuk membeli buku/keperluan pribadi guna membeli rokok eceran di luar sekolah.",
+    permasalahan: "Siswa kehabisan uang saku dalam waktu singkat dan bahkan menggunakan uang yang diberikan untuk membeli buku/keperluan pribadi guna membeli rokok eceran di luar sekolah.",
     solusi: "Mengintegrasikan Financial Custody & Literacy (Manajemen Penitipan Uang Saku), Konseling Kejujuran Keluarga, dan CBT Cessation. Mekanisme yang dilakukan: (1) Audit Pengeluaran Uang Saku: Memeriksa buku catatan pengeluaran uang saku siswa dan mengidentifikasi ketidakwajaran penggunaan uang; (2) Sistem Penitipan Uang Saku pada Wali Asuh: Mengambil alih penyimpanan uang saku siswa di brankas wali asuh dan mencairkannya secara nontunai/langsung berupa barang kebutuhan yang diperlukan (sabun, alat tulis); (3) Konseling Kejujuran & Empati Orang Tua: Menyadarkan siswa akan jerih payah orang tua/negara dalam membiayai pendidikannya; (4) Koordinasi Orang Tua/Wali: Meminta orang tua menyalurkan uang saku hanya melalui rekening/buku titipan resmi wali asuh; (5) Evaluasi Perilaku: Memantau berhentinya akses siswa membeli rokok.",
     mekanisme: [
       "1. Mengevaluasi penggunaan uang saku siswa yang habis tidak wajar akibat digunakan membeli rokok.",
@@ -1687,10 +1687,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_8: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 8: Siswa Senior Memaksa / Menyuruh Siswa Junior Membelikan atau Menyimpan Rokok",
+    label: "RHK 3 · Merokok 8: Siswa Senior Memaksa / Menyuruh Siswa Junior Membelikan atau Menyimpan Rokok",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 8] Ditemukan kasus senioritas negatif di mana siswa kelas atas menyuruh atau mengintimidasi siswa adik kelas (junior) untuk menyimpankan bungkus rokok di lemarinya atau membelikan rokok di warung luar agar siswa senior tersebut lolos dari razia.",
+    permasalahan: "Ditemukan kasus senioritas negatif di mana siswa kelas atas menyuruh atau mengintimidasi siswa adik kelas (junior) untuk menyimpankan bungkus rokok di lemarinya atau membelikan rokok di warung luar agar siswa senior tersebut lolos dari razia.",
     solusi: "Melaksanakan intervensi Child Protection & Anti-Bullying Enforcement, Pemisahan Kamar/Blok, serta Pembinaan Tegas Senioritas. Mekanisme yang dilakukan: (1) Perlindungan Saksi Siswa Junior: Memberikan jaminan perlindungan keamanan penuh kepada siswa junior yang melapor atau yang dipaksa menyimpan rokok, serta membebaskannya dari tuduhan kepemilikan; (2) Konfrontasi Tegas Siswa Senior: Memanggil siswa senior pelaku intimidasi ke hadapan Kepala Asrama dan Wali Asuh untuk pertanggungjawaban pelanggaran ganda (merokok + perundungan/eksploitasi adik kelas); (3) Konseling Restoratif & Kontrak Disiplin Berat: Mewajibkan siswa senior meminta maaf, menandatangani surat peringatan resmi, dan menjalani pembinaan khusus; (4) Pengawasan Blok Junior-Senior: Melarang siswa senior masuk ke kamar adik kelas tanpa izin wali asuh; (5) Evaluasi Iklim Aman Asrama: Memantau keamanan siswa junior setiap hari.",
     mekanisme: [
       "1. Melindungi siswa junior yang dijadikan tempat penitipan paksa rokok dan memulihkan rasa amannya.",
@@ -1703,10 +1703,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_9: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 9: Merokok Saat Jam Pulang Sekolah di Perjalanan Menuju Gerbang Asrama",
+    label: "RHK 3 · Merokok 9: Merokok Saat Jam Pulang Sekolah di Perjalanan Menuju Gerbang Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 9] Siswa terlihat oleh warga/guru sedang menghisap rokok sambil masih mengenakan pakaian seragam sekolah di gang/jalan samping saat perjalanan transisi pulang dari gedung sekolah menuju gerbang asrama.",
+    permasalahan: "Siswa terlihat oleh warga/guru sedang menghisap rokok sambil masih mengenakan pakaian seragam sekolah di gang/jalan samping saat perjalanan transisi pulang dari gedung sekolah menuju gerbang asrama.",
     solusi: "Menerapkan Pengawalan Jalur Transisi Sekolah-Asrama (Corridor Supervision), Pembinaan Citra & Kehormatan Pelajar Sekolah Rakyat, serta Pemeriksaan Aroma Saat Masuk Gerbang. Mekanisme yang dilakukan: (1) Pemeriksaan Fisik & Aroma Saat Masuk Asrama: Memanggil siswa yang dilaporkan, memeriksa bau asap rokok pada jari/mulut dan memeriksa saku seragam; (2) Konseling Etika & Martabat Pelajar: Membimbing siswa memahami bahwa merokok dengan seragam sekolah mencoreng kehormatan diri, keluarga, dan institusi Sekolah Rakyat Kemensos RI; (3) Patroli Jalur Transisi: Menempatkan petugas piket/wali asuh di titik belokan jalan antara gedung sekolah dan asrama pada jam pulang sekolah; (4) Kontrak Perilaku & Sanksi Edukatif: Mewajibkan siswa membuat refleksi tertulis dan mengikuti program kebugaran paru sore hari; (5) Koordinasi Guru BK & Masyarakat: Membuka saluran laporan warga sekitar.",
     mekanisme: [
       "1. Melakukan pemeriksaan saku tas dan indikasi bau asap rokok saat siswa memasuki gerbang asrama.",
@@ -1719,10 +1719,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_10: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Merokok 10: Siswa Mengalami Gejala Gelisah / Sulit Konsentrasi Saat Berusaha Berhenti Merokok (Withdrawal)",
+    label: "RHK 4 · Merokok 10: Siswa Mengalami Gejala Gelisah / Sulit Konsentrasi Saat Berusaha Berhenti Merokok (Withdrawal)",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH MEROKOK 10] Siswa yang sebelumnya sudah terbiasa merokok sebelum masuk Sekolah Rakyat mengeluhkan rasa gelisah, mulut asam, mudah marah (irritability), dan sulit fokus belajar pada minggu-minggu awal menjalani aturan bebas rokok di asrama (gejala putus nikotin / nicotine withdrawal).",
+    permasalahan: "Siswa yang sebelumnya sudah terbiasa merokok sebelum masuk Sekolah Rakyat mengeluhkan rasa gelisah, mulut asam, mudah marah (irritability), dan sulit fokus belajar pada minggu-minggu awal menjalani aturan bebas rokok di asrama (gejala putus nikotin / nicotine withdrawal).",
     solusi: "Mengintegrasikan pendekatan Clinical Social Work for Addiction Recovery, Nicotine Craving Management (CBT), dan Dukungan Medis UKS. Mekanisme yang dilakukan: (1) Validasi & Edukasi Gejala Putus Nikotin: Menjelaskan secara empatik bahwa rasa gelisah dan mulut asam tersebut adalah tanda positif tubuh sedang membersihkan racun nikotin dan akan membaik dalam 7–14 hari; (2) Strategi 4D Mengatasi Craving: Melatih siswa mempraktikkan Delay (tunda 10 menit), Deep breath (tarik napas dalam), Drink water (minum air putih dingin), dan Do something else (alihkan ke olahraga/permen mint bebas gula); (3) Pemberian Vitamin C & Permen Mint UKS: Menyediakan vitamin C dan permen pelega tenggorokan di ruang UKS/wali asuh saat siswa merasa mulutnya tidak nyaman; (4) Olahraga Kardio Sore: Mengajak siswa berlari/futsal sore untuk memicu hormon endorfin alami pengganti dopamin nikotin; (5) Apresiasi Hari Bebas Rokok: Memberikan pujian atas setiap minggu keberhasilan siswa bertahan tidak merokok.",
     mekanisme: [
       "1. Memberikan konseling suportif dan psikoedukasi mengenai proses detoksifikasi alami tubuh dari nikotin.",
@@ -1735,10 +1735,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_11: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 11: Melempar / Menerima Bungkusan Rokok Melalui Pagar Belakang Asrama dari Pihak Luar",
+    label: "RHK 3 · Merokok 11: Melempar / Menerima Bungkusan Rokok Melalui Pagar Belakang Asrama dari Pihak Luar",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 11] Siswa terdeteksi berkomunikasi dengan teman luar sekolah dan menerima lemparan bungkusan rokok serta korek api melalui sela-sela pagar besi belakang asrama pada sore hari.",
+    permasalahan: "Siswa terdeteksi berkomunikasi dengan teman luar sekolah dan menerima lemparan bungkusan rokok serta korek api melalui sela-sela pagar besi belakang asrama pada sore hari.",
     solusi: "Menerapkan Perimeter Security Hardening, Pemutusan Akses Transaksi Pagar, dan Konseling Kepatuhan Tata Tertib. Mekanisme yang dilakukan: (1) Penyitaan Langsung & Pengamanan Lokasi: Mengamankan bungkusan yang dilempar melalui pagar dan meminta petugas Satpam menegur pihak luar agar menjauh dari pagar asrama; (2) Penutupan Rapat Sela Pagar Belakang: Memasang lembaran fiber/kawat kasa rapat pada pagar bagian belakang yang berbatasan dengan jalan umum; (3) Larangan Berada di Zona Sabuk Hijau Pagar: Menetapkan jarak 3 meter dari pagar belakang sebagai zona terlarang nongkrong bagi siswa; (4) Pemeriksaan & Pembinaan Siswa: Menggali cara siswa menghubungi pihak luar dan menyusun kontrak disiplin; (5) Pemantauan CCTV / Patroli Sore: Mengawasi area pagar belakang secara rutin.",
     mekanisme: [
       "1. Mengamankan barang bukti di area pagar belakang dan menertibkan pihak luar bersama petugas Satpam.",
@@ -1751,10 +1751,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_12: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 12: Menyemprotkan Parfum / Pengharum Ruangan Berlebihan di Kamar untuk Menutupi Bau Asap Rokok",
+    label: "RHK 3 · Merokok 12: Menyemprotkan Parfum / Pengharum Ruangan Berlebihan di Kamar untuk Menutupi Bau Asap Rokok",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 12] Saat patroli malam, wali asuh mencium bau parfum menyengat yang disemprotkan secara berlebihan di salah satu kamar tidur serta jendela dibuka lebar pada pukul 22.00 WIB, yang setelah diperiksa ternyata dilakukan untuk menyamarkan bau asap rokok/vape di dalam kamar.",
+    permasalahan: "Saat patroli malam, wali asuh mencium bau parfum menyengat yang disemprotkan secara berlebihan di salah satu kamar tidur serta jendela dibuka lebar pada pukul 22.00 WIB, yang setelah diperiksa ternyata dilakukan untuk menyamarkan bau asap rokok/vape di dalam kamar.",
     solusi: "Menerapkan Investigasi Kamar, Edukasi Bahaya Kebakaran Kasur & Asap Rokok Pasif (Secondhand Smoke), serta Sanksi Restoratif Kamar. Mekanisme yang dilakukan: (1) Pemeriksaan Fisik Kamar & Tempat Sampah: Memeriksa tempat sampah kamar, kolong ranjang, dan kusen jendela hingga ditemukan bukti abu/puntung rokok atau perangkat vape; (2) Konseling Bahaya Kebakaran & Perokok Pasif: Menjelaskan bahaya fatal merokok di dalam kamar tidur (risiko kebakaran kasur busa/sprei serta bahaya asap rokok pasif bagi teman sekamar yang punya asma/alergi); (3) Klarifikasi Tanggung Jawab Kolektif Kamar: Membina pelaku utama serta mengingatkan anggota kamar agar berani menolak dan melapor jika ada teman yang merokok di kamar; (4) Pembersihan & Penjemuran Kasur/Gorden: Mewajibkan pencucian gorden dan pembersihan kamar dari residu asap; (5) Pengawasan Malam Ketat: Memantau kamar tersebut setiap malam.",
     mekanisme: [
       "1. Melakukan pemeriksaan detail di dalam kamar (kusen jendela, tempat sampah, saku pakaian) saat terdeteksi aroma mencurigakan.",
@@ -1767,10 +1767,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_13: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 13: Membawa Rokok dari Rumah Saat Kembali ke Asrama Seusai Libur Akhir Pekan",
+    label: "RHK 3 · Merokok 13: Membawa Rokok dari Rumah Saat Kembali ke Asrama Seusai Libur Akhir Pekan",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 13] Saat pemeriksaan barang bawaan siswa yang baru kembali dari masa izin libur rumah di pintu masuk asrama, ditemukan beberapa batang rokok yang diselipkan di dalam bungkusan makanan kering/lipatan celana di tas ransel siswa.",
+    permasalahan: "Saat pemeriksaan barang bawaan siswa yang baru kembali dari masa izin libur rumah di pintu masuk asrama, ditemukan beberapa batang rokok yang diselipkan di dalam bungkusan makanan kering/lipatan celana di tas ransel siswa.",
     solusi: "Menerapkan SOP Screening Barang Bawaan Pasca-Libur (Entry Gate Baggage Check), Family Casework (Edukasi Orang Tua), dan Konseling KTR. Mekanisme yang dilakukan: (1) Pemeriksaan Tas di Meja Registrasi Masuk: Memeriksa seluruh tas, kardus makanan, dan kantong pakaian siswa secara sopan dan teliti sebelum siswa masuk ke kamar asrama; (2) Penyitaan & Pencatatan Buku Gerbang: Menyita rokok yang ditemukan di pintu masuk sehingga rokok gagal beredar di dalam kamar asrama; (3) Komunikasi Langsung dengan Orang Tua: Menghubungi orang tua siswa untuk menginformasikan temuan tersebut dan meminta orang tua mengawasi anak agar tidak merokok selama berada di rumah (Parenting Alignment); (4) Konseling Penguatan Komitmen: Membimbing siswa agar tidak membawa kebiasaan buruk luar ke lingkungan Sekolah Rakyat; (5) Pemantauan Pasca-Libur: Mengawasi siswa selama sepekan.",
     mekanisme: [
       "1. Melaksanakan SOP pemeriksaan tas dan barang bawaan seluruh siswa di meja penerimaan saat kembali dari libur.",
@@ -1783,10 +1783,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_14: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 14: Merokok Bersama Kelompok di Gudang / Bangunan Kosong Belakang Sekolah",
+    label: "RHK 3 · Merokok 14: Merokok Bersama Kelompok di Gudang / Bangunan Kosong Belakang Sekolah",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 14] Sekelompok siswa (3–5 orang) ditemukan berkumpul di area gudang penyimpanan barang/sudut bangunan belakang yang jarang dilalui orang pada jam istirahat sore untuk merokok secara bergantian (satu batang rokok dihisap bersama).",
+    permasalahan: "Sekelompok siswa (3–5 orang) ditemukan berkumpul di area gudang penyimpanan barang/sudut bangunan belakang yang jarang dilalui orang pada jam istirahat sore untuk merokok secara bergantian (satu batang rokok dihisap bersama).",
     solusi: "Mengintegrasikan pendekatan Social Group Work, Eliminasi Titik Buta Gedung (CPTED - Crime Prevention Through Environmental Design), dan Edukasi Penyakit Menular. Mekanisme yang dilakukan: (1) Penguncian Permanen & Penerangan Gudang: Mengunci rapat seluruh ruang gudang/bangunan kosong, memasang lampu penerangan terang, dan memangkas semak yang menghalangi pandangan; (2) Pembubaran & Pembinaan Kelompok: Mengamankan kelompok siswa tersebut dan melakukan asesmen peran tiap individu; (3) Edukasi Medis Penularan Penyakit Mulut/Paru: Menjelaskan bahwa menghisap rokok/vape bergantian dari mulut ke mulut sangat berbahaya menularkan bakteri TBC, hepatitis, dan infeksi saluran napas; (4) Intervensi Kelompok & Olahraga Terarah: Mengalihkan waktu berkumpul sore kelompok tersebut ke kegiatan olahraga lapangan yang diawasi; (5) Kontrak Perilaku Kelompok: Mewajibkan deklarasi berhenti merokok bersama.",
     mekanisme: [
       "1. Mengunci rapat dan menerangi area gudang/sudut bangunan belakang asrama agar tidak menjadi titik buta (blind spot).",
@@ -1799,10 +1799,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_15: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Merokok 15: Mencoba Merokok karena Rasa Ingin Tahu Remaja (Curiosity) & Meniru Tokoh/Konten Media",
+    label: "RHK 4 · Merokok 15: Mencoba Merokok karena Rasa Ingin Tahu Remaja (Curiosity) & Meniru Tokoh/Konten Media",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH MEROKOK 15] Siswa kelas awal kedapatan mencoba menghisap rokok hingga batuk-batuk karena didorong rasa penasaran remaja (adolescent curiosity) dan ingin meniru gaya tokoh dewasa/konten media sosial yang dianggapnya tampak gagah.",
+    permasalahan: "Siswa kelas awal kedapatan mencoba menghisap rokok hingga batuk-batuk karena didorong rasa penasaran remaja (adolescent curiosity) dan ingin meniru gaya tokoh dewasa/konten media sosial yang dianggapnya tampak gagah.",
     solusi: "Menerapkan intervensi Media Literacy & Psychoeducation, Identity Development Counseling (Erikson), dan Penguatan Role Model Positif. Mekanisme yang dilakukan: (1) Konseling Perkembangan Identitas Diri: Membimbing siswa memahami bahwa ketangguhan dan kedewasaan sejati seorang pelajar diukur dari prestasi, kemandirian, dan kebugaran fisik, bukan dari menghisap asap rokok; (2) Literasi Kritis Iklan/Konten: Mengajak siswa membedah ilusi konten media dan menunjukkan fakta medis kerusakan organ akibat merokok sejak usia remaja; (3) Refleksi Pengalaman Fisik: Mengajak siswa menyadari reaksi batuk, pusing, dan sesak yang baru dialaminya sebagai sinyal penolakan alami tubuh terhadap racun; (4) Penyaluran Bakat Kepemimpinan/Olahraga: Melibatkan siswa dalam tim Paskibra, Pramuka, atau atlet sekolah sebagai identitas kebanggaan baru; (5) Evaluasi Berkala: Memantau pergaulan siswa agar tidak mencoba lagi.",
     mekanisme: [
       "1. Melakukan konseling psikologi perkembangan (Erikson) untuk mengarahkan pencarian jati diri remaja ke hal positif.",
@@ -1815,10 +1815,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_16: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 16: Mengisi Daya (Charging) Baterai Vape / Pod Elektrik di Stopkontak Kamar hingga Membahayakan Listrik",
+    label: "RHK 3 · Merokok 16: Mengisi Daya (Charging) Baterai Vape / Pod Elektrik di Stopkontak Kamar hingga Membahayakan Listrik",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 16] Siswa kedapatan sedang mengisi daya (charging) perangkat rokok elektrik (pod/vape) secara sembunyi-sembunyi di balik bantal dekat stopkontak dinding kamar asrama, yang selain melanggar aturan KTR juga sangat berisiko memicu korsleting listrik dan ledakan baterai di atas kasur.",
+    permasalahan: "Siswa kedapatan sedang mengisi daya (charging) perangkat rokok elektrik (pod/vape) secara sembunyi-sembunyi di balik bantal dekat stopkontak dinding kamar asrama, yang selain melanggar aturan KTR juga sangat berisiko memicu korsleting listrik dan ledakan baterai di atas kasur.",
     solusi: "MenerapkanElectrical & Fire Safety Enforcement, Penyitaan Perangkat Vape, dan Edukasi Bahaya Baterai Lithium & Nikotin Cair. Mekanisme yang dilakukan: (1) Pengamanan Perangkat & Pemeriksaan Stopkontak: Mencabut dan menyita perangkat vape beserta kabel pengisi dayanya serta memeriksa keamanan instalasi stopkontak kamar; (2) Edukasi Keselamatan Kebakaran (Fire Hazard): Menjelaskan kasus nyata ledakan baterai vape dan bahaya mengecas perangkat elektronik di atas kasur/bantal yang mudah terbakar; (3) Edukasi Bahaya Nikotin Sintetis Pod: Menjelaskan bahwa kadar nikotin dalam pod elektrik sering kali jauh lebih tinggi dan memicu adiksi cepat pada otak remaja; (4) Berita Acara & Panggilan Orang Tua: Membuat berita acara penyitaan perangkat vape dan menyerahkan penanganannya bersama orang tua/Kepala Asrama; (5) Inspeksi Instalasi Listrik Kamar: Memeriksa seluruh stopkontak kamar setiap malam.",
     mekanisme: [
       "1. Menyita perangkat rokok elektrik (vape/pod) beserta charger dari stopkontak kamar tidur siswa.",
@@ -1831,10 +1831,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_17: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 17: Merokok di Kamar Mandi Umum / Masjid Luar Saat Mengikuti Kegiatan di Luar Asrama",
+    label: "RHK 3 · Merokok 17: Merokok di Kamar Mandi Umum / Masjid Luar Saat Mengikuti Kegiatan di Luar Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 17] Saat mengikuti kegiatan di luar kompleks asrama (seperti sholat Jumat di masjid luar atau kegiatan edutrip/olahraga luar), siswa memanfaatkan kelengahan pengawasan dengan memisahkan diri ke toilet umum untuk merokok.",
+    permasalahan: "Saat mengikuti kegiatan di luar kompleks asrama (seperti sholat Jumat di masjid luar atau kegiatan edutrip/olahraga luar), siswa memanfaatkan kelengahan pengawasan dengan memisahkan diri ke toilet umum untuk merokok.",
     solusi: "Menerapkan Protokol Pengawasan Kegiatan Luar (Buddy & Supervisor Escort), Pembinaan Integritas Tanpa Pengawasan (Self-Integrity), dan Evaluasi Pasca-Kegiatan. Mekanisme yang dilakukan: (1) Pengawasan Toilet & Titik Kumpul Luar: Wali asuh mendampingi dan mengawasi area sekitar toilet umum saat rombongan siswa berkegiatan di luar asrama; (2) Konseling Integritas Internal (Kohlberg): Membina siswa bahwa disiplin tidak merokok harus lahir dari kesadaran menjaga kesehatan dan kehormatan diri di mana pun berada, bukan hanya saat dilihat pengasuh di asrama; (3) Sistem Pasangan Kawal (Buddy Accountability): Mewajibkan siswa selalu bergerak berpasangan dengan ketua kamar/teman tertib saat izin ke toilet di lokasi luar; (4) Pemeriksaan Saat Kembali ke Bus/Asrama: Memeriksa kelengkapan dan ketertiban siswa sebelum kembali masuk asrama; (5) Kontrak Disiplin Kegiatan Luar: Menetapkan syarat kepatuhan penuh untuk ikut kegiatan luar berikutnya.",
     mekanisme: [
       "1. Memperketat pengawasan titik kumpul dan area toilet saat peserta didik mengikuti kegiatan di luar asrama.",
@@ -1847,10 +1847,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_18: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 18: Menyimpan Korek Api Gas & Membakar Kertas/Plastik di Dalam Kamar Asrama",
+    label: "RHK 3 · Merokok 18: Menyimpan Korek Api Gas & Membakar Kertas/Plastik di Dalam Kamar Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 18] Siswa kedapatan menyimpan korek api gas (pemantik) di sakunya dan memainkannya dengan membakar kertas/ujung tali di dalam kamar asrama, yang merupakan indikasi kepemilikan atribut merokok sekaligus ancaman serius bahaya kebakaran gedung asrama.",
+    permasalahan: "Siswa kedapatan menyimpan korek api gas (pemantik) di sakunya dan memainkannya dengan membakar kertas/ujung tali di dalam kamar asrama, yang merupakan indikasi kepemilikan atribut merokok sekaligus ancaman serius bahaya kebakaran gedung asrama.",
     solusi: "Menerapkan Zero-Lighter & Fire Hazard Policy, Sidak Benda Pemicu Api, dan Konseling Keselamatan Gedung Komunal. Mekanisme yang dilakukan: (1) Penyitaan Korek Api & Pemeriksaan Kamar: Menyita korek api gas saat itu juga dan memeriksa seluruh laci/lemari siswa untuk memastikan tidak ada rokok atau korek api cadangan; (2) Simulasi & Edukasi Bahaya Kebakaran Asrama: Menjelaskan betapa cepatnya api dari selembar kertas dapat menyambar kasur busa dan membahayakan ratusan nyawa teman satu gedung asrama; (3) Penegasan Larangan Benda Pemicu Api: Menegaskan aturan mutlak dilarang membawa korek api, lilin, obat nyamuk bakar, atau petasan ke dalam asrama; (4) Konsekuensi Edukatif Keselamatan: Menugaskan siswa mengecek posisi APAR (Alat Pemadam Api Ringan) bersama petugas keamanan dan membuat poster bahaya kebakaran; (5) Monitoring Ketat: Memeriksa kepemilikan barang siswa secara berkala.",
     mekanisme: [
       "1. Menyita korek api gas dan melakukan pemeriksaan menyeluruh terhadap potensi adanya rokok di lemari siswa.",
@@ -1863,10 +1863,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_19: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 19: Mengajak / Memaksa Teman Sekamar Patungan Uang Saku untuk Membeli Rokok",
+    label: "RHK 3 · Merokok 19: Mengajak / Memaksa Teman Sekamar Patungan Uang Saku untuk Membeli Rokok",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 19] Siswa mengorganisir atau membujuk beberapa teman sekamarnya untuk mengumpulkan uang patungan (iuran Rp 2.000–Rp 5.000 per orang) guna membeli satu bungkus rokok secara sembunyi-sembunyi.",
+    permasalahan: "Siswa mengorganisir atau membujuk beberapa teman sekamarnya untuk mengumpulkan uang patungan (iuran Rp 2.000–Rp 5.000 per orang) guna membeli satu bungkus rokok secara sembunyi-sembunyi.",
     solusi: "Melaksanakan intervensi Social Group Work (Pemutusan Koalisi Negatif), Perlindungan Finansial Siswa, dan Restorative Counseling. Mekanisme yang dilakukan: (1) Pengungkapan & Pengembalian Uang Patungan: Menghentikan rencana/praktik patungan rokok, menyita rokok bila sudah terbeli, dan mewajibkan inisiator mengembalikan uang teman-teman yang dipungut; (2) Konseling Inisiator & Kelompok Kamar: Membina siswa pengajak secara khusus mengenai kesalahan menyeret teman dalam pelanggaran, serta melatih anggota kamar lainnya berani menolak iuran negatif (Assertive Refusal); (3) Edukasi Literasi Keuangan Positif: Mengarahkan siswa menyisihkan uang saku untuk tabungan pribadi atau kebutuhan bermanfaat; (4) Kontrak Perilaku & Pengawasan Uang Saku: Menitipkan pengelolaan uang saku siswa inisiator kepada wali asuh; (5) Evaluasi Dinamika Kamar: Memantau interaksi kamar agar bebas dari pungutan liar/patungan terlarang.",
     mekanisme: [
       "1. Mengidentifikasi praktik patungan pembelian rokok, menyita barang bukti, dan mengembalikan uang siswa yang dipungut.",
@@ -1879,10 +1879,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_20: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 20: Residivisme / Mengulangi Pelanggaran Merokok Setelah Menandatangani Surat Perjanjian",
+    label: "RHK 3 · Merokok 20: Residivisme / Mengulangi Pelanggaran Merokok Setelah Menandatangani Surat Perjanjian",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 20] Siswa kembali kedapatan merokok untuk kedua kalinya di lingkungan asrama meskipun sebelumnya telah diberikan bimbingan dan menandatangani Surat Perjanjian/Kontrak Perilaku Tahap I.",
+    permasalahan: "Siswa kembali kedapatan merokok untuk kedua kalinya di lingkungan asrama meskipun sebelumnya telah diberikan bimbingan dan menandatangani Surat Perjanjian/Kontrak Perilaku Tahap I.",
     solusi: "Melaksanakan intervensi Multidisciplinary Case Conference (Wali Asuh, Peksos, Guru BK, Kepala Asrama, Petugas Medis & Orang Tua) serta Program Rehabilitasi Perilaku Intensif. Mekanisme yang dilakukan: (1) Sidang Kasus Terpadu (Case Conference): Mengadakan pertemuan resmi lintas profesi dengan menghadirkan orang tua/wali siswa untuk mengevaluasi faktor kambuhnya perilaku merokok (relapse); (2) Pemeriksaan & Konseling Adiksi Medis-Psikologis: Melibatkan tenaga kesehatan Puskesmas/Klinik Berhenti Merokok dan Psikolog untuk menangani ketergantungan nikotin siswa secara klinis; (3) Pemindahan Kamar & Pengawasan Melekat: Memindahkan siswa ke kamar yang paling dekat dengan ruang wali asuh bersama ketua kamar teladan; (4) Kontrak Perilaku Tahap Akhir & Pembinaan Khusus: Menyusun program pembinaan disiplin terstruktur selama 30 hari penuh dengan buku wajib lapor 3 kali sehari; (5) Evaluasi Mingguan Bersama Orang Tua: Melaporkan perkembangan kepatuhan siswa setiap akhir pekan.",
     mekanisme: [
       "1. Menyelenggarakan Case Conference bersama Kepala Asrama, Pekerja Sosial, Guru BK, dan Orang Tua/Wali siswa.",
@@ -1895,10 +1895,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_21: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 21: Merokok di Area Jemuran Pakaian / Tangga Darurat Saat Jam Istirahat Malam",
+    label: "RHK 3 · Merokok 21: Merokok di Area Jemuran Pakaian / Tangga Darurat Saat Jam Istirahat Malam",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 21] Siswa memanfaatkan waktu jeda seusai belajar malam pukul 21.05 WIB untuk naik ke area jemuran pakaian lantai atas atau bawah tangga darurat guna menghisap rokok secara cepat sebelum apel tidur malam.",
+    permasalahan: "Siswa memanfaatkan waktu jeda seusai belajar malam pukul 21.05 WIB untuk naik ke area jemuran pakaian lantai atas atau bawah tangga darurat guna menghisap rokok secara cepat sebelum apel tidur malam.",
     solusi: "Menerapkan Pengaturan Alur Transisi Belajar-ke-Tidur, Penutupan Akses Jemuran Malam, dan Patroli Tangga Darurat. Mekanisme yang dilakukan: (1) Penguncian Pintu Akses Jemuran Pukul 18.00 WIB: Memastikan pintu menuju balkon/lantai jemuran sudah dikunci sejak petang hari; (2) Pemasangan Lampu Sensor Gerak di Tangga Darurat: Memasang penerangan terang di seluruh sudut bawah tangga darurat agar tidak ada ruang gelap untuk bersembunyi; (3) Penindakan & Konseling Siswa: Mengamankan siswa yang merokok di tangga darurat, menyita sisa rokok, dan memberikan konseling bahaya abu rokok yang dapat membakar pakaian kering di jemuran; (4) Langsung Masuk Kamar Seusai Belajar Malam: Mengawal siswa langsung masuk ke kamar masing-masing tepat pukul 21.00 WIB untuk persiapan tidur; (5) Evaluasi Malam: Memastikan seluruh lorong dan tangga steril pukul 21.15 WIB.",
     mekanisme: [
       "1. Mengunci akses menuju area jemuran pakaian setelah pukul 18.00 WIB demi keamanan pakaian dan pencegahan merokok.",
@@ -1911,10 +1911,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_merokok_22: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Merokok 22: Menemukan Bungkus Rokok / Vape dan Tidak Melaporkannya kepada Wali Asuh",
+    label: "RHK 3 · Merokok 22: Menemukan Bungkus Rokok / Vape dan Tidak Melaporkannya kepada Wali Asuh",
     isTemplateRhk: true,
     kategoriTemplate: "merokok",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH MEROKOK 22] Siswa mengaku hanya menemukan atau dititipi bungkus rokok/vape di sekitar taman/kamar asrama, namun bukannya menyerahkan temuan tersebut kepada wali asuh, siswa justru menyimpannya di dalam saku/tasnya untuk dicoba.",
+    permasalahan: "Siswa mengaku hanya menemukan atau dititipi bungkus rokok/vape di sekitar taman/kamar asrama, namun bukannya menyerahkan temuan tersebut kepada wali asuh, siswa justru menyimpannya di dalam saku/tasnya untuk dicoba.",
     solusi: "Menerapkan Edukasi SOP Barang Temuan Terlarang (Contraband Reporting Protocol), Konseling Kontrol Diri (Self-Control), dan Penguatan Integritas. Mekanisme yang dilakukan: (1) Pengamanan Barang & Klarifikasi Kronologi: Mengamankan bungkus rokok/vape tersebut dan menelusuri kebenaran lokasi penemuan maupun pemilik aslinya; (2) Penegasan SOP Barang Terlarang: Menjelaskan aturan bahwa siapa pun yang menyimpan rokok/vape di saku atau lemarinya tanpa segera melapor ke wali asuh tetap dianggap melakukan pelanggaran kepemilikan barang terlarang; (3) Konseling Pengendalian Godaan (Impulse Control): Melatih siswa mengambil keputusan yang tepat saat melihat barang terlarang (segera lapor dan serahkan ke pengasuh); (4) Kampanye Duta KTR Kamar: Melibatkan siswa dalam gerakan 'Lapor Cepat Asrama Bebas Rokok'; (5) Evaluasi Kejujuran: Memantau sikap jujur dan kepatuhan siswa.",
     mekanisme: [
       "1. Mengamankan barang bukti rokok/vape dan menginvestigasi asal-usul kepemilikan barang tersebut.",
@@ -1929,10 +1929,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_1: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Asrama 1: Menumpuk Pakaian Kotor Basah di Bawah Ranjang hingga Kamar Berbau Apek",
+    label: "RHK 2 · Asrama 1: Menumpuk Pakaian Kotor Basah di Bawah Ranjang hingga Kamar Berbau Apek",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH ASRAMA 1] Siswa menyembunyikan tumpukan pakaian kotor dan kaos olahraga yang basah keringat di dalam ember/kolong tempat tidur selama berhari-hari karena malas mencuci, sehingga menimbulkan bau apek menyengat dan jamur di kamar.",
+    permasalahan: "Siswa menyembunyikan tumpukan pakaian kotor dan kaos olahraga yang basah keringat di dalam ember/kolong tempat tidur selama berhari-hari karena malas mencuci, sehingga menimbulkan bau apek menyengat dan jamur di kamar.",
     solusi: "Menerapkan intervensi Task-Centered ADL Training, Jadwal Cuci Harian Sore, dan Sanitasi Kamar (PHBS). Mekanisme yang dilakukan: (1) Inspeksi Kolong Ranjang: Memeriksa kerapian bawah tempat tidur saat inspeksi kamar; (2) Pendampingan Mencuci Langsung: Membimbing siswa mengeluarkan seluruh pakaian kotor, merendam dengan deterjen, menyikat bersih, dan menjemurnya di area jemuran; (3) Aturan 'Sehari Pakai Sehari Cuci': Membiasakan siswa mencuci pakaian dalam dan kaos harian setiap sore seusai mandi; (4) Penyediaan Keranjang Laundry Terbuka Berlabel: Melarang penyimpanan pakaian basah di kolong kasur; (5) Evaluasi Sanitasi Kamar: Memeriksa kesegaran udara kamar setiap hari.",
     mekanisme: [
       "1. Melakukan inspeksi kebersihan kolong ranjang dan sudut kamar asrama.",
@@ -1945,10 +1945,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_2: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Asrama 2: Pakaian Seragam Tertukar / Hilang di Jemuran Akibat Tidak Diberi Label Nama",
+    label: "RHK 2 · Asrama 2: Pakaian Seragam Tertukar / Hilang di Jemuran Akibat Tidak Diberi Label Nama",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH ASRAMA 2] Siswa kebingungan menjelang apel pagi karena kemeja seragam sekolahnya hilang atau tertukar dengan ukuran milik siswa kamar lain di area jemuran komunal akibat belum diberi identitas nama.",
+    permasalahan: "Siswa kebingungan menjelang apel pagi karena kemeja seragam sekolahnya hilang atau tertukar dengan ukuran milik siswa kamar lain di area jemuran komunal akibat belum diberi identitas nama.",
     solusi: "Menerapkan Permanent Name-Tagging System, Penataan Kapling Jemuran per Kamar, dan Disiplin Angkat Jemuran Sore. Mekanisme yang dilakukan: (1) Penelusuran & Pencocokan Ukuran: Membantu siswa menelusuri keranjang pakaian temuan dan mencocokkan ukuran seragam yang tertukar antar-kamar; (2) Pelabelan Nama Permanen: Membagikan spidol khusus tekstil tahan air untuk menuliskan nama dan nomor kamar di bagian dalam kerah seluruh seragam siswa; (3) Pembagian Jalur Tiang Jemuran: Memberi plang nomor kamar pada setiap baris jemuran agar pakaian tidak bercampur antar-kamar; (4) Lonceng Angkat Jemuran Pukul 16.15 WIB: Mewajibkan seluruh pakaian kering diangkat dan dilipat sore hari; (5) Audit Kartu Inventaris Lemari: Memeriksa kelengkapan jumlah seragam siswa setiap akhir pekan.",
     mekanisme: [
       "1. Menelusuri pakaian seragam yang tertukar melalui pengecekan keranjang temuan dan ukuran baju antar-kamar.",
@@ -1961,10 +1961,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_3: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Asrama 3: Pertengkaran Mulut & Ejekan Nama Orang Tua / Daerah Asal Antar-Siswa",
+    label: "RHK 3 · Asrama 3: Pertengkaran Mulut & Ejekan Nama Orang Tua / Daerah Asal Antar-Siswa",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH ASRAMA 3] Terjadi pertengkaran sengit yang hampir berujung perkelahian fisik antara dua siswa di lorong asrama akibat kebiasaan saling mengejek nama orang tua dan logat bahasa daerah asal.",
+    permasalahan: "Terjadi pertengkaran sengit yang hampir berujung perkelahian fisik antara dua siswa di lorong asrama akibat kebiasaan saling mengejek nama orang tua dan logat bahasa daerah asal.",
     solusi: "Melaksanakan intervensi Restorative Justice Mediation, Social Group Work (Komunikasi Asertif Nir-Kekerasan), dan Pendidikan Multikultural. Mekanisme yang dilakukan: (1) Pemisahan & Pendinginan Emosi (Cooling Down): Memisahkan kedua siswa ke ruangan tenang untuk meredakan amarah; (2) Mediasi Restoratif Tatap Muka: Memfasilitasi kedua siswa menyampaikan perasaan masing-masing menggunakan 'I-Message' dan menyadari betapa menyakitkannya ejekan nama orang tua; (3) Permintaan Maaf & Ikrar Persaudaraan: Membimbing kedua siswa saling bersalaman, berpelukan maaf, dan berjanji menjaga kehormatan keluarga teman; (4) Deklarasi Anti-Verbal Bullying Kamar: Menetapkan larangan keras memanggil teman dengan julukan buruk atau nama orang tua di seluruh asrama; (5) Kolaborasi Tugas Bersama: Menugaskan kedua siswa bekerja sama dalam satu tim piket agar tumbuh keakraban.",
     mekanisme: [
       "1. Memisahkan siswa yang berselisih dan melakukan stabilisasi emosi (cooling down) di ruang bimbingan.",
@@ -1977,10 +1977,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_4: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Asrama 4: Menangis Malam Hari & Mengalami Homesickness Berat pada Minggu Pertama di Asrama",
+    label: "RHK 4 · Asrama 4: Menangis Malam Hari & Mengalami Homesickness Berat pada Minggu Pertama di Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH ASRAMA 4] Siswa tampak menyendiri di sudut kamar dan menangis terisak setiap malam menjelang tidur karena sangat merindukan ibunya di rumah (homesickness akut), sehingga sulit tidur dan kehilangan keceriaan.",
+    permasalahan: "Siswa tampak menyendiri di sudut kamar dan menangis terisak setiap malam menjelang tidur karena sangat merindukan ibunya di rumah (homesickness akut), sehingga sulit tidur dan kehilangan keceriaan.",
     solusi: "Mengintegrasikan pendekatan Attachment-Informed Care (Bowlby), Psychological First Aid (PFA), dan Dukungan Kelompok Sebaya. Mekanisme yang dilakukan: (1) Pendampingan Empatik Malam Hari: Wali asuh menghampiri siswa dengan hangat, mendengarkan kerinduannya tanpa meremehkan perasaannya (validasi emosi OARS); (2) Penyaluran Ekspresi Melalui Surat/Jurnal Rindu: Mengajak siswa menulis surat kebanggaan untuk orang tua atau menggambar cita-cita yang ingin dipersembahkan bagi keluarga; (3) Penunjukan Sahabat Pendamping (Room Buddy): Meminta teman sekamar yang ceria dan empatik untuk selalu mengajak siswa makan, belajar, dan bermain bersama; (4) Jadwal Telepon Keluarga Akhir Pekan: Memfasilitasi panggilan suara/video terencana dengan orang tua pada hari Minggu; (5) Pelibatan Kegiatan Sore Menyenangkan: Melibatkan siswa dalam permainan kelompok sore agar teralihkan dari rasa sepi.",
     mekanisme: [
       "1. Memberikan pendampingan psikologis malam hari melalui komunikasi empatik OARS yang menenangkan.",
@@ -1993,10 +1993,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_5: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Asrama 5: Penularan Gatal Kulit (Scabies/Jamur) Akibat Kebiasaan Pinjam-Meminjam Handuk & Baju",
+    label: "RHK 2 · Asrama 5: Penularan Gatal Kulit (Scabies/Jamur) Akibat Kebiasaan Pinjam-Meminjam Handuk & Baju",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH ASRAMA 5] Beberapa siswa dalam satu kamar mengalami keluhan gatal-gatal bintik merah di sela jari tangan dan badan pada malam hari (indikasi scabies/infeksi jamur kulit) akibat kebiasaan saling meminjam handuk basah, pakaian, dan tidur berimpitan di satu kasur.",
+    permasalahan: "Beberapa siswa dalam satu kamar mengalami keluhan gatal-gatal bintik merah di sela jari tangan dan badan pada malam hari (indikasi scabies/infeksi jamur kulit) akibat kebiasaan saling meminjam handuk basah, pakaian, dan tidur berimpitan di satu kasur.",
     solusi: "Melaksanakan intervensi Epidemiologi Komunal & PHBS (Kesehatan Masyarakat), Pengobatan Serentak UKS/Puskesmas, dan Sterilisasi Kasur/Linen. Mekanisme yang dilakukan: (1) Pemeriksaan & Pengobatan Serentak Satu Kamar: Mengantar seluruh penghuni kamar yang bergejala ke UKS/Puskesmas untuk mendapatkan salep permetrin/antijamur yang dioleskan serentak agar rantai penularan putus; (2) Perebusan/Perendaman Air Panas & Penjemuran Kasur: Merendam seluruh sprei, sarung bantal, dan handuk dengan air panas/disinfektan laundry serta menjemur kasur di bawah terik matahari langsung; (3) Aturan Mutlak '1 Siswa 1 Handuk & 1 Kasur': Melarang keras pinjam-meminjam handuk, baju dalam, maupun tidur berdua di satu kasur; (4) Pemasangan Gantungan Handuk Terpisah: Mengatur jarak gantungan jemuran handuk agar tidak saling bersentuhan; (5) Evaluasi Kesembuhan: Memantau kebersihan kulit siswa hingga sembuh tuntas.",
     mekanisme: [
       "1. Melakukan pemeriksaan medis dan pengobatan salep kulit secara serentak bagi seluruh penghuni kamar di UKS/Puskesmas.",
@@ -2009,10 +2009,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_6: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Asrama 6: Menggunakan Barang Pribadi / Sabun / Sepatu Teman Sekamar Tanpa Izin",
+    label: "RHK 2 · Asrama 6: Menggunakan Barang Pribadi / Sabun / Sepatu Teman Sekamar Tanpa Izin",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH ASRAMA 6] Siswa sering memakai sabun mandi, pasta gigi, sandal, atau sepatu milik teman sekamarnya tanpa meminta izin terlebih dahulu, sehingga memicu kemarahan pemilik barang dan suasana saling curiga di dalam kamar.",
+    permasalahan: "Siswa sering memakai sabun mandi, pasta gigi, sandal, atau sepatu milik teman sekamarnya tanpa meminta izin terlebih dahulu, sehingga memicu kemarahan pemilik barang dan suasana saling curiga di dalam kamar.",
     solusi: "Menerapkan Pembinaan Batasan Kepemilikan Pribadi (Personal Boundaries), Manajemen Logistik Alat Mandi, dan Restorative Circle Kamar. Mekanisme yang dilakukan: (1) Klarifikasi & Pengembalian Barang: Memfasilitasi penyelesaian keluhan di kamar dan memastikan barang dikembalikan serta siswa meminta maaf; (2) Pemeriksaan Ketersediaan Alat Mandi Siswa: Memeriksa apakah siswa memakai punya teman karena stok sabun/pasta giginya habis, lalu segera memenuhinya dari stok logistik asrama; (3) Pelabelan Keranjang Mandi & Rak Sepatu: Memberikan label nama jelas pada setiap keranjang alat mandi dan pasang sandal/sepatu siswa; (4) Edukasi Adab Meminta Izin: Menanamkan norma etika bahwa menyentuh barang milik orang lain wajib dengan izin eksplisit pemiliknya; (5) Evaluasi Kerukunan Kamar: Memantau ketertiban kepemilikan barang di kamar.",
     mekanisme: [
       "1. Memediasi keluhan antar-penghuni kamar dan membimbing siswa meminta maaf atas pemakaian barang tanpa izin.",
@@ -2025,10 +2025,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_7: {
     targetRhk: "1",
     judul: OFFICIAL_RHK_TITLES["1"],
-    label: "[TEMPLATE RHK 1] Asrama 7: Bermain / Bercanda Gaduh Saat Jam Belajar Mandiri Malam di Asrama",
+    label: "RHK 1 · Asrama 7: Bermain / Bercanda Gaduh Saat Jam Belajar Mandiri Malam di Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 1 — VARIASI MASALAH ASRAMA 7] Saat sesi belajar mandiri malam pukul 19.30–21.00 WIB, beberapa siswa justru bermain lempar kertas, mengobrol keras, dan berpindah-pindah tempat duduk sehingga mengganggu konsentrasi teman lainnya yang sedang mengerjakan PR.",
+    permasalahan: "Saat sesi belajar mandiri malam pukul 19.30–21.00 WIB, beberapa siswa justru bermain lempar kertas, mengobrol keras, dan berpindah-pindah tempat duduk sehingga mengganggu konsentrasi teman lainnya yang sedang mengerjakan PR.",
     solusi: "Menerapkan Ecological Classroom/Dorm Management, Penataan Tempat Duduk (Seating Arrangement), dan Token Economy Belajar Malam. Mekanisme yang dilakukan: (1) Penataan Ulang Posisi Duduk: Memisahkan duduk siswa yang suka mengobrol dan menempatkannya di dekat meja pengawasan wali asuh; (2) Penetapan Kontrak 60 Menit Fokus Penuh: Membagi jam belajar malam menjadi 60 menit pertama fokus hening mengerjakan tugas individu dan 30 menit berikutnya diskusi/tanya jawab bersama wali asuh; (3) Pendampingan Scaffolding pada Siswa yang Bosan: Mengidentifikasi bahwa siswa gaduh karena tidak paham soal PR, lalu membimbingnya menyelesaikan soal pertama hingga paham; (4) Sistem Poin Bintang Ketenangan Belajar: Memberikan poin reward bagi kelompok belajar yang paling tenang dan produktif; (5) Evaluasi Hasil Belajar: Memeriksa buku tugas yang selesai dikerjakan sebelum pukul 21.00 WIB.",
     mekanisme: [
       "1. Mengatur ulang posisi tempat duduk belajar malam (seating arrangement) untuk meminimalkan distraksi mengobrol.",
@@ -2041,10 +2041,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_8: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Asrama 8: Kamar Mandi Asrama Kotor, Lantai Licin Berlumut & Keran Air Dibiarkan Mengalir",
+    label: "RHK 2 · Asrama 8: Kamar Mandi Asrama Kotor, Lantai Licin Berlumut & Keran Air Dibiarkan Mengalir",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH ASRAMA 8] Kondisi kamar mandi komunal di salah satu lorong asrama tampak kotor, terdapat bungkus saset sampo tertinggal di pojok lantai, dinding keramik mulai licin, serta keran pengisian bak mandi sering lupa dimatikan hingga air meluber.",
+    permasalahan: "Kondisi kamar mandi komunal di salah satu lorong asrama tampak kotor, terdapat bungkus saset sampo tertinggal di pojok lantai, dinding keramik mulai licin, serta keran pengisian bak mandi sering lupa dimatikan hingga air meluber.",
     solusi: "Menerapkan Gerakan Sanitasi Kamar Mandi Komunal (PHBS), Pemasangan Keran Pelampung/Stiker Hemat Air, dan Rotasi Piket Kamar Mandi. Mekanisme yang dilakukan: (1) Kerja Bakti Sikat Kamar Mandi: Memimpin penghuni lorong menyikat lantai dan dinding kamar mandi menggunakan karbol pembersih hingga kesat, bersih, dan harum; (2) Penyediaan Tempat Sampah Saset di Pintu Kamar Mandi: Memasang keranjang sampah kecil di depan setiap bilik kamar mandi agar tidak ada bungkus sabun/sampo dibuang di lantai; (3) Penunjukan Petugas Kontrol Air & Listrik: Menugaskan piket harian memeriksa seluruh keran air dan lampu kamar mandi sebelum berangkat sekolah pukul 06.25 WIB; (4) Edukasi Konservasi Air Bersih: Menanamkan kesadaran hemat air dan pencegahan bahaya terpeleset di lantai licin; (5) Inspeksi Mingguan: Menilai kebersihan kamar mandi setiap hari Jumat.",
     mekanisme: [
       "1. Mengorganisir kerja bakti penyikatan lantai dan bak kamar mandi menggunakan disinfektan/karbol.",
@@ -2057,10 +2057,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_9: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Asrama 9: Membentuk Geng / Kelompok Eksklusif & Mengucilkan Teman Sekamar yang Berbeda Karakter",
+    label: "RHK 3 · Asrama 9: Membentuk Geng / Kelompok Eksklusif & Mengucilkan Teman Sekamar yang Berbeda Karakter",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH ASRAMA 9] Beberapa siswa di dalam kamar membentuk kelompok klik (clique/geng kecil) yang eksklusif dan sengaja mendiamkan atau tidak mengajak bicara satu teman sekamarnya yang dianggap pendiam dan lambat bergaul.",
+    permasalahan: "Beberapa siswa di dalam kamar membentuk kelompok klik (clique/geng kecil) yang eksklusif dan sengaja mendiamkan atau tidak mengajak bicara satu teman sekamarnya yang dianggap pendiam dan lambat bergaul.",
     solusi: "Melaksanakan intervensi Social Group Work (Inklusi & Kohesivitas Kelompok Toseland & Rivas), Permainan Dinamika Kelompok, dan Restrukturisasi Peran Kamar. Mekanisme yang dilakukan: (1) Observasi Sosiometri Kamar: Memetakan pola interaksi dan mengidentifikasi siswa yang terisolasi di dalam kamar; (2) Konseling Empati kepada Kelompok Dominan: Membimbing siswa yang dominan untuk memahami dampak psikologis pengucilan (social exclusion) dan mengajak mereka menjadi pelopor persahabatan inklusif; (3) Kegiatan Team-Building Kamar: Mengadakan permainan kerja sama kelompok yang membutuhkan kontribusi seluruh anggota kamar tanpa terkecuali; (4) Pemberian Peran Positif bagi Siswa Pendiam: Memberikan kepercayaan tugas yang dikuasai siswa pendiam agar dihargai oleh teman sekamarnya; (5) Evaluasi Lingkaran Malam: Memastikan seluruh anggota kamar saling menyapa dan mendukung setiap hari.",
     mekanisme: [
       "1. Melakukan pemetaan relasi sosial (sosiometri kamar) untuk mendeteksi adanya pengucilan teman sebaya.",
@@ -2073,10 +2073,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_10: {
     targetRhk: "2",
     judul: OFFICIAL_RHK_TITLES["2"],
-    label: "[TEMPLATE RHK 2] Asrama 10: Menyembunyikan Kondisi Sakit Demam / Batuk di Kamar karena Takut Dibawa ke UKS/Puskesmas",
+    label: "RHK 2 · Asrama 10: Menyembunyikan Kondisi Sakit Demam / Batuk di Kamar karena Takut Dibawa ke UKS/Puskesmas",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 2 — VARIASI MASALAH ASRAMA 10] Siswa yang mengalami demam tinggi, batuk, dan menggigil memilih bersembunyi di balik selimut kamar dan menolak melapor ke wali asuh karena takut disuntik atau takut diberi obat pahit di ruang UKS/Puskesmas.",
+    permasalahan: "Siswa yang mengalami demam tinggi, batuk, dan menggigil memilih bersembunyi di balik selimut kamar dan menolak melapor ke wali asuh karena takut disuntik atau takut diberi obat pahit di ruang UKS/Puskesmas.",
     solusi: "Mengintegrasikan pendekatan Child-Friendly Medical Social Work (Biopsikososial Engel), Desensitisasi Ketakutan Medis, dan Deteksi Dini Kamar. Mekanisme yang dilakukan: (1) Deteksi Aktif Suhu Tubuh: Wali asuh memeriksa suhu dahi/tubuh siswa dengan thermo-gun secara lembut dan menenangkan bahwa pemeriksaan UKS tidak menyakitkan; (2) Pemindahan Nyaman ke Ruang UKS: Membawa siswa ke ruang istirahat UKS, memberikan selimut hangat, air/teh hangat, dan kompres demam; (3) Komunikasi Terapeutik Pereda Cemas Medis: Menjelaskan bahwa pengobatan dilakukan dengan obat tablet/sirup yang mudah diminum tanpa suntikan, didampingi penuh oleh wali asuh; (4) Edukasi Pentingnya Lapor Cepat Saat Sakit: Mengedukasi seluruh siswa agar segera melapor bila diri sendiri atau teman sekamarnya merasa demam; (5) Pemantauan & Informasi Keluarga: Memantau penurunan suhu tubuh hingga pulih dan memberi kabar menenangkan kepada orang tua.",
     mekanisme: [
       "1. Melakukan deteksi dini kesehatan di kamar dan memeriksa suhu tubuh siswa menggunakan termometer secara humanis.",
@@ -2089,10 +2089,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_11: {
     targetRhk: "1",
     judul: OFFICIAL_RHK_TITLES["1"],
-    label: "[TEMPLATE RHK 1] Asrama 11: Berangkat Sekolah Tanpa Mengenakan Atribut Lengkap (Topi, Dasi, Sabuk, Kaos Kaki, Papan Nama)",
+    label: "RHK 1 · Asrama 11: Berangkat Sekolah Tanpa Mengenakan Atribut Lengkap (Topi, Dasi, Sabuk, Kaos Kaki, Papan Nama)",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 1 — VARIASI MASALAH ASRAMA 11] Saat inspeksi barisan apel pagi keberangkatan sekolah di halaman asrama pukul 06.25 WIB, ditemukan beberapa siswa tidak memakai dasi, topi upacara, ikat pinggang hitam, atau mengenakan kaos kaki pendek warna-warni yang tidak sesuai ketentuan seragam.",
+    permasalahan: "Saat inspeksi barisan apel pagi keberangkatan sekolah di halaman asrama pukul 06.25 WIB, ditemukan beberapa siswa tidak memakai dasi, topi upacara, ikat pinggang hitam, atau mengenakan kaos kaki pendek warna-warni yang tidak sesuai ketentuan seragam.",
     solusi: "Menerapkan metode Morning Uniform Inspection Protocol, Self-Management Checklist Malam Hari, dan Behavioral Modification. Mekanisme yang dilakukan: (1) Pemeriksaan Barisan Apel Pagi: Memeriksa kelengkapan atribut seragam dari ujung rambut/topi hingga sepatu hitam setiap pagi sebelum gerbang asrama dibuka menuju sekolah; (2) Pengambilan & Pemakaian Atribut Saat Itu Juga: Mengarahkan siswa yang atributnya tertinggal di kamar untuk segera mengambil dan mengenakannya dengan rapi; (3) Gerakan 'Gantung Seragam Lengkap Malam Hari': Mewajibkan seluruh siswa menyiapkan seragam beserta dasi, topi, sabuk, dan kaos kaki bersih di gantungan lemari setiap pukul 21.00 WIB; (4) Penyediaan Stok Atribut Cadangan Koperasi: Membantu mengganti atribut siswa yang rusak/hilang; (5) Penghargaan Kamar Ter-Rapi: Memberikan apresiasi mingguan bagi kamar dengan kerapian seragam 100%.",
     mekanisme: [
       "1. Melaksanakan inspeksi kerapian dan kelengkapan atribut seragam sekolah pada apel pagi pukul 06.25 WIB.",
@@ -2105,10 +2105,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_12: {
     targetRhk: "4",
     judul: OFFICIAL_RHK_TITLES["4"],
-    label: "[TEMPLATE RHK 4] Asrama 12: Ledakan Amarah (Tantrum/Agresif) & Membanting Pintu Kamar Saat Ditegur",
+    label: "RHK 4 · Asrama 12: Ledakan Amarah (Tantrum/Agresif) & Membanting Pintu Kamar Saat Ditegur",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 4 — VARIASI MASALAH ASRAMA 12] Siswa mengalami disregulasi emosi mendadak berupa ledakan amarah (membanting pintu lemari/kamar, berteriak, dan menendang ember) ketika diingatkan oleh ketua kamar atau pengasuh untuk merapikan barangnya.",
+    permasalahan: "Siswa mengalami disregulasi emosi mendadak berupa ledakan amarah (membanting pintu lemari/kamar, berteriak, dan menendang ember) ketika diingatkan oleh ketua kamar atau pengasuh untuk merapikan barangnya.",
     solusi: "Melaksanakan intervensi Anger Management (CBT Beck), Neurosains Regulasi Amigdala (Grounding & Deep Breathing), dan Trauma-Informed De-escalation. Mekanisme yang dilakukan: (1) De-eskalasi Tenang Tanpa Konfrontasi Balik: Wali asuh tetap tenang dengan intonasi suara rendah dan mengajak siswa ke ruang tenang (calming corner) agar respons fight-or-flight amigdala siswa mereda; (2) Latihan Grounding 5-4-3-2-1 & Napas Diafragma: Membimbing siswa menarik napas dalam dan minum air putih dingin hingga detak jantungnya stabil; (3) Konseling Restrukturisasi Kognitif (CBT): Mengajak siswa mengenali pemicu kemarahan (kelelahan atau merasa dipermalukan) serta mempelajari cara menyampaikan ketidaksetujuan secara sopan tanpa membanting barang; (4) Pemulihan Restoratif: Membimbing siswa memeriksa pintu/lemari yang dibanting dan meminta maaf kepada rekan kamar; (5) Kartu Pantau Regulasi Emosi: Memantau kemampuan kontrol emosi siswa.",
     mekanisme: [
       "1. Melakukan de-eskalasi emosi secara tenang dan membawa siswa ke ruang konseling yang aman (calming space).",
@@ -2121,10 +2121,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_13: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Asrama 13: Menyembunyikan Gawai / HP di Kamar Melewati Batas Waktu Penitipan Malam",
+    label: "RHK 3 · Asrama 13: Menyembunyikan Gawai / HP di Kamar Melewati Batas Waktu Penitipan Malam",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH ASRAMA 13] Siswa tidak menyerahkan telepon genggam (HP/gawai) ke loker penitipan wali asuh pada batas waktu yang ditentukan, melainkan menyembunyikannya di bawah bantal untuk bermain media sosial/game saat lampu kamar sudah dimatikan.",
+    permasalahan: "Siswa tidak menyerahkan telepon genggam (HP/gawai) ke loker penitipan wali asuh pada batas waktu yang ditentukan, melainkan menyembunyikannya di bawah bantal untuk bermain media sosial/game saat lampu kamar sudah dimatikan.",
     solusi: "Menerapkan Digital Detox & Custody System, Behavioral Contracting, dan Edukasi Kesehatan Tidur & Fokus Belajar. Mekanisme yang dilakukan: (1) Pemeriksaan & Penertiban Loker Gawai: Mencocokkan daftar inventaris kepemilikan HP siswa dengan jumlah HP yang terkumpul di kotak penyimpanan wali asuh pukul 21.00 WIB; (2) Penjemputan Gawai di Kamar: Mengambil gawai yang belum diserahkan secara tertib dan mencatatnya pada buku pelanggaran disiplin digital; (3) Konseling Dampak Blue-Light & Adiksi Layar: Menjelaskan bahwa radiasi cahaya biru layar HP di tempat gelap merusak kualitas tidur, menurunkan memori belajar, dan memicu keterlambatan bangun subuh; (4) Konsekuensi Penangguhan Jam Pinjam Gawai: Menangguhkan hak peminjaman gawai akhir pekan siswa selama 1 minggu sebagai konsekuensi edukatif; (5) Evaluasi Kepatuhan Digital: Memastikan 100% gawai tersimpan di loker wali asuh tepat waktu.",
     mekanisme: [
       "1. Melakukan audit daftar penitipan gawai di loker penyimpanan wali asuh setiap pukul 21.00 WIB.",
@@ -2137,10 +2137,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_14: {
     targetRhk: "3",
     judul: OFFICIAL_RHK_TITLES["3"],
-    label: "[TEMPLATE RHK 3] Asrama 14: Berbicara Kasar / Mengumpat (Kata Kotor) Saat Bermain atau Bercanda di Asrama",
+    label: "RHK 3 · Asrama 14: Berbicara Kasar / Mengumpat (Kata Kotor) Saat Bermain atau Bercanda di Asrama",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 3 — VARIASI MASALAH ASRAMA 14] Siswa sering melontarkan kata-kata kasar, umpatan daerah, atau panggilan tidak sopan secara refleks saat sedang bermain olahraga sore maupun saat mengobrol santai di teras kamar asrama.",
+    permasalahan: "Siswa sering melontarkan kata-kata kasar, umpatan daerah, atau panggilan tidak sopan secara refleks saat sedang bermain olahraga sore maupun saat mengobrol santai di teras kamar asrama.",
     solusi: "Menerapkan metode Positive Language Shaping, Social Group Work (Budaya Tutur Kata Santun), dan Self-Monitoring Verbal. Mekanisme yang dilakukan: (1) Koreksi Langsung & Substitusi Kalimat Positif: Setiap kali terdengar umpatan, wali asuh langsung meminta siswa berhenti dan mengganti ucapannya dengan kalimat positif/istighfar; (2) Konseling Kesadaran Bahasa & Karakter: Membimbing siswa memahami bahwa kebiasaan mengumpat menurunkan martabat diri dan mudah memicu pertengkaran; (3) Gerakan 'Kamar Santun Tanpa Umpatan': Menunjuk Duta Bahasa Santun di setiap kamar untuk saling mengingatkan dengan isyarat tangan jika ada teman yang hampir berkata kasar; (4) Tantangan 7 Hari Tutur Kata Mulia: Memberikan penghargaan bagi siswa yang berhasil menghilangkan kebiasaan mengumpat; (5) Evaluasi Etika Komunikasi: Memantau kesantunan bahasa siswa dalam interaksi harian.",
     mekanisme: [
       "1. Melakukan intervensi koreksi langsung (direct prompting) untuk mengganti kata umpatan dengan kalimat baik/istighfar.",
@@ -2153,10 +2153,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_asrama_15: {
     targetRhk: "5",
     judul: OFFICIAL_RHK_TITLES["5"],
-    label: "[TEMPLATE RHK 5] Asrama 15: Siswa Berkebutuhan Khusus / Lambat Belajar Kesulitan Mengikuti Transisi Jadwal Asrama yang Cepat",
+    label: "RHK 5 · Asrama 15: Siswa Berkebutuhan Khusus / Lambat Belajar Kesulitan Mengikuti Transisi Jadwal Asrama yang Cepat",
     isTemplateRhk: true,
     kategoriTemplate: "asrama_lainnya",
-    permasalahan: "[TEMPLATE RHK 5 — VARIASI MASALAH ASRAMA 15] Siswa dengan hambatan perkembangan/lambat belajar (slow learner/neurodivergen ringan) tampak kebingungan, tertinggal dari barisan kamar, dan cemas ketika terjadi pergantian jadwal kegiatan asrama yang cepat (dari mandi ke makan, lalu apel keberangkatan).",
+    permasalahan: "Siswa dengan hambatan perkembangan/lambat belajar (slow learner/neurodivergen ringan) tampak kebingungan, tertinggal dari barisan kamar, dan cemas ketika terjadi pergantian jadwal kegiatan asrama yang cepat (dari mandi ke makan, lalu apel keberangkatan).",
     solusi: "Mengintegrasikan pendekatan Individualized Visual Schedule, Inclusive Peer Buddy Support, dan Strengths-Based Social Work (Saleebey). Mekanisme yang dilakukan: (1) Pembuatan Jadwal Bergambar Visual (Visual Routine Card): Menempelkan kartu urutan kegiatan pagi dan sore bergambar jelas di pintu lemari siswa agar mudah dipahami secara konkret; (2) Peringatan Transisi Lebih Awal (5-Minute Advance Warning): Wali asuh memberi tahu siswa secara personal 5 menit sebelum bel pergantian kegiatan berbunyi agar siswa tidak kaget; (3) Pendampingan Sahabat Inklusi (Peer Buddy): Menunjuk satu teman sekamar yang sabar dan empatik untuk menemani transisi kegiatan siswa tersebut; (4) Instruksi Sederhana & Penguatan Positif: Memberikan arahan pendek satu per satu disertai pujian tulus saat siswa berhasil tepat waktu; (5) Koordinasi Guru Pembimbing Khusus: Menyelaraskan metode pendampingan antara asrama dan sekolah.",
     mekanisme: [
       "1. Menyediakan panduan jadwal harian visual bergambar (Visual Schedule) di lemari pribadi siswa.",
@@ -2171,10 +2171,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_rhk6_drone_sentra_lengkap: {
     targetRhk: "6",
     judul: OFFICIAL_RHK_TITLES["6"],
-    label: "[TEMPLATE RHK 6] Surat Tugas Kepala Sekolah: Penerbangan Drone, Penyiapan Pesawat & Pengawasan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)",
+    label: "RHK 6 · Surat Tugas Kepala Sekolah: Penerbangan Drone, Penyiapan Pesawat & Pengawasan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)",
     isTemplateRhk: true,
     kategoriTemplate: "surat_tugas_drone",
-    permasalahan: "[TEMPLATE RHK 6 — SURAT TUGAS KEPALA SEKOLAH] Pelaksanaan penugasan resmi Kepala Sekolah berdasarkan Surat Tugas kedinasan untuk melakukan penerbangan drone, pengawasan penyiapan pesawat drone (pre-flight inspection & keselamatan ruang udara), serta pengawasan visual lingkungan Sentra Budi Perkasa yang dimulai dari manuver Shoot Orbit hingga rangkaian tahapan cinematik secara aman, stabil, dan terdokumentasi.",
+    permasalahan: "Pelaksanaan penugasan resmi Kepala Sekolah berdasarkan Surat Tugas kedinasan untuk melakukan penerbangan drone, pengawasan penyiapan pesawat drone (pre-flight inspection & keselamatan ruang udara), serta pengawasan visual lingkungan Sentra Budi Perkasa yang dimulai dari manuver Shoot Orbit hingga rangkaian tahapan cinematik secara aman, stabil, dan terdokumentasi.",
     solusi: "Melaksanakan mandat Surat Tugas Kepala Sekolah melalui protokol keselamatan penerbangan sipil tanpa awak (CASR Part 107 / PM Perhubungan No. 37 Tahun 2020) dan tata kelola dokumentasi udara Sentra Budi Perkasa. Tahapan lengkap meliputi: (1) Pengawasan Penyiapan Pesawat Drone (Pre-Flight): Inspeksi fisik rangka & baling-baling (propeller), cek daya dan suhu baterai LiPo, kalibrasi kompas & IMU, verifikasi GPS lock/Home Point, pengamanan SD card/gimbal, serta pemetaan zona aman lepas landas; (2) Tahap Cinematik 1 — Takeoff & Establishing Reveal: Lepas landas vertikal mulus ke ketinggian 25–40 m sambil tilt-down halus membuka panorama kawasan Sentra Budi Perkasa; (3) Tahap Cinematik 2 — Shoot Orbit (Point of Interest 360°): Mengunci gedung utama/area inti Sentra Budi Perkasa pada titik tengah frame dan menerbangkan drone melingkar konstan 180°–360° untuk pengawasan keliling lingkungan; (4) Tahap Cinematik 3 — Dolly Out / Pull-Away (Dronie Cinematik): Bergerak mundur diagonal ke atas memperlihatkan skala luas kawasan dan akses lingkungan Sentra Budi Perkasa; (5) Tahap Cinematik 4 — Low-Altitude Tracking & Parallax Fly-By: Melintas sejajar koridor fasilitas Sentra Budi Perkasa pada ketinggian 10–15 m; (6) Tahap Cinematik 5 — High-Angle Top-Down (Bird's-Eye 90°): Mengarahkan gimbal 90° tegak lurus ke bawah di ketinggian 50–80 m untuk pemetaan tata ruang & titik keamanan kawasan; serta (7) Tahap Cinematik 6 — Closing, Return-to-Home (RTH) & Pelaporan: Pendaratan aman, audit pasca-terbang, pencadangan footage sinematik, dan penyerahan laporan pengawasan kepada Kepala Sekolah.",
     mekanisme: [
       "1. Verifikasi Naskah Surat Tugas Kepala Sekolah & Pengawasan Penyiapan Pesawat Drone (Pre-Flight): Pemeriksaan propeller, baterai LiPo, gimbal, kartu memori, kalibrasi kompas/IMU, GPS lock, dan steril area take-off pad.",
@@ -2189,10 +2189,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_rhk6_drone_preflight: {
     targetRhk: "6",
     judul: OFFICIAL_RHK_TITLES["6"],
-    label: "[TEMPLATE RHK 6] Pengawasan Penyiapan Pesawat Drone (Pre-Flight Safety, Kalibrasi & Izin Terbang) Surat Tugas Kepala Sekolah",
+    label: "RHK 6 · Pengawasan Penyiapan Pesawat Drone (Pre-Flight Safety, Kalibrasi & Izin Terbang) Surat Tugas Kepala Sekolah",
     isTemplateRhk: true,
     kategoriTemplate: "surat_tugas_drone",
-    permasalahan: "[TEMPLATE RHK 6 — PENYIAPAN PESAWAT DRONE] Adanya penugasan melalui Surat Tugas Kepala Sekolah untuk melaksanakan pengawasan ketat terhadap penyiapan pesawat drone sebelum penerbangan di kawasan Sentra Budi Perkasa guna mencegah malfungsi teknis, kehilangan sinyal GPS, atau risiko keselamatan di area publik.",
+    permasalahan: "Adanya penugasan melalui Surat Tugas Kepala Sekolah untuk melaksanakan pengawasan ketat terhadap penyiapan pesawat drone sebelum penerbangan di kawasan Sentra Budi Perkasa guna mencegah malfungsi teknis, kehilangan sinyal GPS, atau risiko keselamatan di area publik.",
     solusi: "Melaksanakan SOP Pengawasan Penyiapan Pesawat Drone (Pre-Flight Safety Protocol) secara berlapis sebelum eksekusi penerbangan dan shoot orbit di lingkungan Sentra Budi Perkasa. Langkah pengawasan meliputi pemeriksaan integritas airframe dan kunci baling-baling (propeller lock), pengukuran tegangan dan persentase baterai LiPo (100% penuh dan tidak menggelembung), pelepasan pelindung gimbal dan pembersihan lensa ND filter, kalibrasi kompas dan IMU jauh dari gangguan medan magnet besi, verifikasi jumlah satelit GPS lock (minimal 12 satelit) serta pengaturan ketinggian Return-to-Home (RTH), pengecekan kecepatan angin dan zona larangan terbang (No-Fly Zone), hingga briefing keselamatan pengamat lapangan (visual observer).",
     mekanisme: [
       "1. Memverifikasi Surat Tugas resmi Kepala Sekolah, jadwal penerbangan, serta briefing tim pilot dan visual observer.",
@@ -2205,10 +2205,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_rhk6_drone_orbit_sentra: {
     targetRhk: "6",
     judul: OFFICIAL_RHK_TITLES["6"],
-    label: "[TEMPLATE RHK 6] Shoot Orbit (POI 360°) & Pengawasan Lingkungan Sentra Budi Perkasa dari Udara",
+    label: "RHK 6 · Shoot Orbit (POI 360°) & Pengawasan Lingkungan Sentra Budi Perkasa dari Udara",
     isTemplateRhk: true,
     kategoriTemplate: "surat_tugas_drone",
-    permasalahan: "[TEMPLATE RHK 6 — SHOOT ORBIT SENTRA BUDI PERKASA] Penugasan Surat Tugas Kepala Sekolah untuk melakukan pengawasan menyeluruh terhadap kondisi tata ruang, kebersihan, keamanan perimeter, dan fasilitas layanan di lingkungan Sentra Budi Perkasa melalui manuver penerbangan drone Shoot Orbit dari berbagai sudut pandang udara.",
+    permasalahan: "Penugasan Surat Tugas Kepala Sekolah untuk melakukan pengawasan menyeluruh terhadap kondisi tata ruang, kebersihan, keamanan perimeter, dan fasilitas layanan di lingkungan Sentra Budi Perkasa melalui manuver penerbangan drone Shoot Orbit dari berbagai sudut pandang udara.",
     solusi: "Menerapkan teknik penerbangan Shoot Orbit (Point of Interest 360°) yang dipadukan dengan pemantauan visual kawasan Sentra Budi Perkasa. Pelaksanaan dimulai dengan mengunci titik pusat objek gedung utama/lingkungan Sentra Budi Perkasa pada layar monitor kendali, mengatur radius putaran aman dari pepohonan dan tiang listrik, menjaga kecepatan gerak melingkar yang stabil (3–5 m/s) dengan komposisi frame konsisten, serta melakukan penyisiran pengawasan pada area gerbang masuk, asrama, taman, dan fasilitas pendukung agar laporan pengawasan kepada Kepala Sekolah tersaji akurat dan komprehensif.",
     mekanisme: [
       "1. Menyelesaikan pengawasan pra-terbang pesawat drone dan menetapkan titik Point of Interest (POI) di pusat kawasan Sentra Budi Perkasa.",
@@ -2221,10 +2221,10 @@ export const DAILY_PRESETS: Record<string, DailyPreset> = {
   tpl_rhk6_drone_cinematic_stages: {
     targetRhk: "6",
     judul: OFFICIAL_RHK_TITLES["6"],
-    label: "[TEMPLATE RHK 6] Tahapan Cinematik Lengkap Penerbangan Drone (Orbit, Dronie, Tracking & Bird's-Eye) Sentra Budi Perkasa",
+    label: "RHK 6 · Tahapan Cinematik Lengkap Penerbangan Drone (Orbit, Dronie, Tracking & Bird's-Eye) Sentra Budi Perkasa",
     isTemplateRhk: true,
     kategoriTemplate: "surat_tugas_drone",
-    permasalahan: "[TEMPLATE RHK 6 — TAHAPAN CINEMATIK DRONE] Kebutuhan penyusunan dan eksekusi naskah Surat Tugas Kepala Sekolah untuk produksi dokumentasi udara berstandar sinematik di lingkungan Sentra Budi Perkasa agar rekaman video memiliki alur bercerita yang runtut, bebas gerakan patah-patah, dan memvisualisasikan keseluruhan kawasan secara estetis.",
+    permasalahan: "Kebutuhan penyusunan dan eksekusi naskah Surat Tugas Kepala Sekolah untuk produksi dokumentasi udara berstandar sinematik di lingkungan Sentra Budi Perkasa agar rekaman video memiliki alur bercerita yang runtut, bebas gerakan patah-patah, dan memvisualisasikan keseluruhan kawasan secara estetis.",
     solusi: "Merancang dan menjalankan 6 Tahapan Cinematik Penerbangan Drone secara berurutan di lingkungan Sentra Budi Perkasa dengan setelan kamera manual (frame rate 24/30/60 fps, shutter speed 2x frame rate, profil warna netral, dan mode terbang CineSmooth). Rangkaian dimulai dari Tahap 1: Penyiapan & Pre-Flight Drone; Tahap 2: Establishing Ascending Reveal; Tahap 3: Shoot Orbit (POI 360°) sebagai inti pengenalan objek utama; Tahap 4: Pull-Away / Dronie untuk menampakkan luas bentang kawasan; Tahap 5: Low-Altitude Tracking & Parallax Fly-By sepanjang koridor fasilitas; serta Tahap 6: High-Angle Top-Down (Bird's-Eye 90°) dan Closing RTH Landing sebelum evaluasi footage bersama Kepala Sekolah.",
     mekanisme: [
       "1. Pra-Produksi & Pre-Flight: Pengaturan mode CineSmooth, kalibrasi gimbal/ND filter, cek baterai, serta verifikasi Surat Tugas Kepala Sekolah.",
@@ -2415,7 +2415,7 @@ const RAW_RHK_DATA: Record<string, RhkCategory> = {
       { label: "Opsi 7: Kecemburuan & rasa iri antar sesama siswa", p: "Siswa menunjukkan rasa cemburu berlebihan terhadap perhatian pengasuh kepada teman lain yang diekspresikan lewat sindiran atau perilaku pasif-agresif.", s: "Memberikan pemahaman akan kesetaraan kasih sayang pengasuh melalui konseling individu dan memfasilitasi penguatan ikatan persaudaraan asrama." },
       { label: "Opsi 8: Ketakutan/Fobia lingkungan (Gelap/Sepi)", p: "Siswa mengalami fobia atau ketakutan berlebihan terhadap suasana gelap, ruang tertutup, atau kondisi sepi di lingkungan asrama.", s: "Menerapkan teknik desensitisasi sistematis secara bertahap yang didampingi dengan latihan pengelolaan rasa aman dan kontrol napas." },
       { label: "Opsi 9: Rendahnya empati terhadap kemalangan teman", p: "Siswa cenderung bersikap acuh tak acuh, menertawakan, atau kurang memiliki rasa empati saat melihat kawan asrama sedang tertimpa musibah.", s: "Melakukan pembinaan empati melalui permainan peran (Role Playing) dan mengajak siswa terlibat langsung dalam aksi kepedulian sosial asrama." },
-      { label: "Opsi 10: Perubahan suasana hati ekstrem (Mood Swing)", p: "Siswa mengalami fluktuasi suasana hati yang drastis dari sangat gembira menjadi sangat murung tanpa alasan jelas yang mengganggu aktivitasnya.", s: "Mendampingi pembuatan jurnal suasana hati (Mood Tracker), melatih stabilitas emosi, serta mengkonsultasikan ke layanan psikologi jika diperlukan." },
+      { label: "Opsi 10: Perubahan suasana hati ekstrem (Mood Swing)", p: "Siswa mengalami perubahan suasana hati yang drastis dari sangat gembira menjadi sangat murung tanpa alasan jelas yang mengganggu aktivitasnya.", s: "Mendampingi pembuatan jurnal suasana hati (Mood Tracker), melatih stabilitas emosi, serta mengkonsultasikan ke layanan psikologi jika diperlukan." },
       { label: "Opsi 11: Kecemasan berpisah saat keluarga berkunjung", p: "Siswa mengalami guncangan emosional dan menangis histeris setiap kali jam besuk orang tua/keluarga berakhir.", s: "Memberikan penguatan regulasi emosi perpisahan (Separation Anxiety Support), pemahaman tujuan pendidikan, serta hiburan kebersamaan teman." },
       { label: "Opsi 12: Perasaan kesepian di tengah keramaian", p: "Siswa merasa tidak ada yang memahami perasaannya meskipun dikelilingi oleh puluhan kawan asrama.", s: "Melakukan konseling relasional mendalam serta menghubungkan siswa dengan kegiatan minat berbakat yang mempertemukannya dengan kawan sefrekuensi." },
       { label: "Opsi 13: Perilaku perfeksionisme ekstrem", p: "Siswa merasa sangat tertekan jika ada sedikit cela dalam tugasnya dan marah besar pada diri sendiri jika tidak sempurna.", s: "Menggunakan pendekatan CBT untuk meredakan pola pikir dikotomi (All-or-Nothing Thinking) serta belajar menerima ketidaksempurnaan sebagai proses." },
@@ -2564,7 +2564,7 @@ const RAW_RHK_DATA: Record<string, RhkCategory> = {
       { label: "Opsi 46: Pelatihan Komunikasi Krisis & Mediasi Konflik Orang Tua/Wali", p: "Penugasan pimpinan mengikuti pelatihan teknis penanganan komplain dan mediasi komunikasi efektif bersama keluarga peserta didik.", s: "Mempraktikkan protokol penerimaan tamu dan penanganan keluhan orang tua secara profesional, empatik, dan berbasis data catatan perkembangan anak." },
       { label: "Opsi 47: Penugasan Pengelolaan Gudang Logistik & Cadangan Kebutuhan Siswa", p: "Penugasan Direktur untuk menata stok logistik perlengkapan mandi, deterjen cuci, dan cadangan perlengkapan tidur peserta didik di gudang asrama.", s: "Menerapkan kartu stok barang keluar-masuk (FIFO) secara akuntabel dan memastikan distribusi perlengkapan mandi bulanan siswa tepat waktu." },
       { label: "Opsi 48: Penugasan Pendampingan Lomba Cerdas Cermat & Olimpiade Sains Siswa", p: "Penugasan pimpinan untuk membimbing karantina belajar malam dan mendampingi tim olimpiade akademik Sekolah Rakyat.", s: "Menyediakan ruang belajar khusus dan suplemen nutrisi bagi tim lomba serta mendampingi siswa di lokasi kompetisi hingga selesai." },
-      { label: "Opsi 49: Bimbingan Teknis Penulisan Karya Tulis Ilmiah & Best Practice Pengasuhan", p: "Penugasan Direktur mengikuti workshop penulisan Best Practice dan Kajian Ilmiah Pekerjaan Sosial di lingkungan Sekolah Rakyat Kemensos RI.", s: "Menyusun laporan kajian intervensi berbasis bukti (Evidence-Based Practice) lengkap dengan tinjauan literatur jurnal ilmiah dan daftar pustaka APA Style." },
+      { label: "Opsi 49: Bimbingan Teknis Penulisan Karya Tulis Ilmiah & Best Practice Pengasuhan", p: "Penugasan Direktur mengikuti workshop penulisan Best Practice dan Kajian Ilmiah Pekerjaan Sosial di lingkungan Sekolah Rakyat Kemensos RI.", s: "Menyusun laporan kajian intervensi berbasis fakta lapangan lengkap dengan tinjauan literatur jurnal ilmiah dan daftar pustaka APA Style." },
       { label: "Opsi 50: Penugasan Tim Audit Internal Mutu Layanan Pengasuhan Akhir Tahun", p: "Penugasan Direktur dalam Tim Evaluasi Komprehensif Mutu Layanan Pengasuhan dan Penyusunan Laporan Tahunan Asrama Sekolah Rakyat.", s: "Mengolah data capaian RHK 1 sampai RHK 6 seluruh siswa asuh, menyusun matriks keberhasilan intervensi, dan menyerahkan laporan tahunan kepada pimpinan." },
       { label: "Opsi 51: Surat Tugas Kepala Sekolah — Penerbangan Drone, Pengawasan Penyiapan Pesawat & Lingkungan Sentra Budi Perkasa (Shoot Orbit & Tahapan Cinematik)", p: "Penugasan resmi Kepala Sekolah melalui Naskah Surat Tugas untuk melaksanakan penerbangan drone, pengawasan penyiapan pesawat drone (pre-flight inspection & safety check), serta pengawasan visual lingkungan Sentra Budi Perkasa yang dimulai dari Shoot Orbit hingga rangkaian tahapan cinematik.", s: "Memverifikasi Surat Tugas Kepala Sekolah dan melakukan pengawasan penyiapan pesawat drone (cek baling-baling, baterai LiPo, kalibrasi IMU/kompas, GPS lock, dan steril area landing pad), dilanjutkan eksekusi tahapan cinematik secara berurutan: (1) Establishing Takeoff Reveal; (2) Shoot Orbit (Point of Interest 360°) mengelilingi kawasan Sentra Budi Perkasa; (3) Pull-Away/Dronie Cinematik; (4) Low-Altitude Tracking & Parallax Fly-By; (5) High-Angle Top-Down Bird's-Eye 90°; serta (6) Return-to-Home (RTH), audit pasca-terbang, dan penyerahan laporan pengawasan ke Kepala Sekolah." },
       { label: "Opsi 52: Pengawasan Penyiapan Pesawat Drone (Pre-Flight Check, Kalibrasi & Keselamatan Ruang Udara) Surat Tugas Kepala Sekolah", p: "Penugasan Kepala Sekolah untuk melakukan pengawasan teknis penyiapan pesawat drone sebelum penerbangan dokumentasi dan pemantauan lingkungan di Sentra Budi Perkasa guna menjamin kelaikan terbang serta nihil insiden keselamatan.", s: "Menerapkan checklist pra-terbang pesawat drone (inspeksi fisik rangka & propeller, kapasitas dan suhu baterai, kalibrasi kompas dan IMU, GPS lock minimal 12 satelit, pengaturan ketinggian RTH, cek kecepatan angin, dan briefing visual observer) sebelum memulai manuver Shoot Orbit." },

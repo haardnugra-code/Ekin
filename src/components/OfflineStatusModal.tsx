@@ -135,8 +135,8 @@ export const OfflineStatusModal: React.FC<OfflineStatusModalProps> = ({
               <div className="flex items-start gap-2 bg-emerald-50/60 border border-emerald-100 p-2.5 rounded-xl">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-emerald-900">Pustaka Template & Backup JSON</span>
-                  <p className="text-[11px] text-emerald-700">Lebih dari 100 template RHK dan fitur ekspor/impor file backup JSON bekerja 100% offline.</p>
+                  <span className="font-bold text-emerald-900">Pustaka RHK &amp; Cadangan JSON</span>
+                  <p className="text-[11px] text-emerald-700">Koleksi contoh kasus RHK 1–6 dan fitur ekspor/impor cadangan JSON bekerja tanpa internet.</p>
                 </div>
               </div>
 

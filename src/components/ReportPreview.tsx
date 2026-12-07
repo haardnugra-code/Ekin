@@ -599,16 +599,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       style={{ borderBottomStyle: 'double', fontFamily: activeFontIsi }}
     >
       {inputs.logoSrc ? (
-        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pr-1 sm:pr-2 flex justify-center">
+        <div className="w-10 sm:w-20 md:w-24 flex-shrink-0 pr-1 sm:pr-2 flex justify-center">
           <img
             src={inputs.logoSrc}
             alt="Logo Kop Instansi 1"
             referrerPolicy="no-referrer"
-            className="max-w-full h-auto max-h-12 sm:max-h-16 md:max-h-20 object-contain"
+            className="max-w-full h-auto max-h-10 sm:max-h-16 md:max-h-20 object-contain"
           />
         </div>
       ) : inputs.showLogo2 !== false && inputs.logo2Src ? (
-        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pr-1 sm:pr-2" />
+        <div className="w-10 sm:w-20 md:w-24 flex-shrink-0 pr-1 sm:pr-2" />
       ) : null}
 
       <div className="flex-1 text-center px-1 min-w-0">
@@ -657,26 +657,26 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       </div>
 
       {inputs.showLogo2 !== false && inputs.logo2Src ? (
-        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pl-1 sm:pl-2 flex justify-center">
+        <div className="w-10 sm:w-20 md:w-24 flex-shrink-0 pl-1 sm:pl-2 flex justify-center">
           <img
             src={inputs.logo2Src}
             alt="Logo Kop Instansi 2"
             referrerPolicy="no-referrer"
-            className="max-w-full h-auto max-h-12 sm:max-h-16 md:max-h-20 object-contain"
+            className="max-w-full h-auto max-h-10 sm:max-h-16 md:max-h-20 object-contain"
           />
         </div>
       ) : inputs.logoSrc ? (
-        <div className="w-12 sm:w-20 md:w-24 flex-shrink-0 pl-1 sm:pl-2" />
+        <div className="w-10 sm:w-20 md:w-24 flex-shrink-0 pl-1 sm:pl-2" />
       ) : null}
     </div>
   );
 
   const renderSignatureSection = () => (
     <div
-      className="signature-section avoid-break mt-4 flex justify-end pr-2 shrink-0 font-normal"
+      className="signature-section avoid-break mt-4 flex justify-start sm:justify-end sm:pr-2 shrink-0 font-normal"
       style={{ fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
     >
-      <div className="flex flex-col items-start min-w-[14rem]">
+      <div className="flex flex-col items-start w-full sm:w-auto sm:min-w-[14rem]">
         <table className="font-normal mb-0.5" style={{ fontSize: activeSizeIsi }}>
           <tbody>
             <tr>
@@ -704,7 +704,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           </tbody>
         </table>
 
-        <div className="min-h-16 my-2 flex items-center gap-3 overflow-hidden">
+        <div className="min-h-14 my-2 flex flex-wrap items-center gap-2.5 overflow-visible">
           {inputs.qrCodeSrc && (
             <div className="flex items-center gap-2 p-1 bg-blue-50/40 rounded-lg border border-blue-100 shrink-0">
               <img
@@ -716,7 +716,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               <div className="flex flex-col text-left font-sans pr-1">
                 <span className="text-[7.5pt] font-bold text-blue-950 uppercase tracking-tight">Ditandatangani Digital</span>
                 <span className="text-[6.5pt] text-blue-800 font-bold">{inputs.nama || 'M Ardian Nugraha'}</span>
-                <span className="text-[6.5pt] text-gray-500 italic">Terverifikasi Sistem</span>
+                <span className="text-[6.5pt] text-gray-500 italic">Sah Secara Elektronik</span>
               </div>
             </div>
           )}
@@ -772,7 +772,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       `}</style>
 
       {/* TOP RICH TEXT & MODE SWITCH TOOLBAR */}
-      <div className="print:hidden mb-3 bg-white border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2.5 w-full max-w-[210mm]">
+      <div className="print:hidden mb-3 bg-white border border-slate-200 rounded-xl px-2.5 sm:px-3 py-2 flex flex-wrap items-center justify-between gap-2 w-full max-w-[210mm]">
         {!focusActive ? (
           <>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -802,7 +802,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       title="Aktifkan Format Laporan Khusus (Bab A s.d. G + Tabel Matriks Kegiatan)"
                     >
                       <BookOpenCheck className="w-3.5 h-3.5" />
-                      <span>Laporan Khusus</span>
+                      <span>Format Bab A–G</span>
                     </button>
                   </div>
 
@@ -904,7 +904,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   }
                 }}
                 title="Standar Tata Naskah Dinas (Permensos RI Nomor 8 Tahun 2022)"
-                className="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-semibold cursor-pointer focus:outline-none focus:border-blue-600"
+                className="max-w-full sm:w-auto truncate px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-semibold cursor-pointer focus:outline-none focus:border-blue-600"
               >
                 <option value="permensos_8_2022">Permensos 8/2022 (Arial 12pt · 2/2,5/3/2 cm)</option>
                 <option value="produk_hukum">Produk Hukum (Bookman 12pt · 2/2,5/3/2 cm)</option>
@@ -1108,12 +1108,12 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           style={paperStyle}
         >
           <div
-            className={`flex-1 min-h-[242mm] flex flex-col justify-between items-center text-center avoid-break ${
+            className={`flex-1 min-h-[460px] md:min-h-[242mm] flex flex-col justify-between items-center text-center avoid-break ${
               coverStyle === 'kedinasan_klasik'
-                ? 'border-[4px] border-double border-black p-7'
+                ? 'border-[3px] sm:border-[4px] border-double border-black p-3.5 sm:p-7'
                 : coverStyle === 'akademis_modern'
-                ? 'border-y-[3px] border-black py-7 px-5'
-                : 'border-[2px] border-black p-7 relative'
+                ? 'border-y-[3px] border-black py-4 px-3 sm:py-7 sm:px-5'
+                : 'border-[2px] border-black p-3.5 sm:p-7 relative'
             }`}
           >
             {/* BAGIAN ATAS COVER PENELITIAN: KATEGORI KAJIAN, RHK & JUDUL PENELITIAN */}
@@ -1133,7 +1133,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               )}
 
               <p
-                className="text-[13pt] font-bold uppercase tracking-wider leading-snug"
+                className="text-[11pt] sm:text-[13pt] font-bold uppercase tracking-wider leading-snug"
                 style={{ fontFamily: activeFontJudul }}
               >
                 <Editable
@@ -1145,7 +1145,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 />
               </p>
 
-              <p className="text-[11pt] font-bold uppercase text-slate-900">
+              <p className="text-[9.5pt] sm:text-[11pt] font-bold uppercase text-slate-900">
                 SASARAN KINERJA PEGAWAI (RHK {inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk}) —{' '}
                 {RHK_DATA[inputs.rhk]?.judul ||
                   inputs.customTitle ||
@@ -1153,9 +1153,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </p>
 
               {/* KOTAK JUDUL UTAMA PENELITIAN / LAPORAN */}
-              <div className="mt-3 px-5 py-3.5 border-y-2 border-black w-full max-w-xl bg-slate-50/30">
+              <div className="mt-3 px-3 sm:px-5 py-2.5 sm:py-3.5 border-y-2 border-black w-full max-w-xl bg-slate-50/30">
                 <p
-                  className="text-[13.5pt] font-bold uppercase leading-snug"
+                  className="text-[11pt] sm:text-[13.5pt] font-bold uppercase leading-snug"
                   style={{ fontFamily: activeFontJudul }}
                 >
                   <Editable
@@ -1163,7 +1163,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     onChange={(v) => handleContentEdit('judul', v)}
                   />
                 </p>
-                <p className="text-[10pt] font-semibold italic mt-1 text-slate-800 normal-case leading-snug">
+                <p className="text-[9pt] sm:text-[10pt] font-semibold italic mt-1 text-slate-800 normal-case leading-snug">
                   Permasalahan:{' '}
                   <Editable
                     html={outputs.subJudulPermasalahan || getSelectedProblemSubtitle(inputs)}
@@ -1174,7 +1174,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   />
                 </p>
                 {inputs.nomorSurat && (
-                  <p className="text-[10.5pt] font-semibold mt-1.5 tracking-wide">
+                  <p className="text-[9.5pt] sm:text-[10.5pt] font-semibold mt-1.5 tracking-wide">
                     NOMOR:{' '}
                     <Editable
                       html={inputs.nomorSurat}
@@ -1185,49 +1185,62 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </div>
 
               {/* KETERANGAN PENGAJUAN PENELITIAN / AKADEMIS */}
-              <p className="text-[10.5pt] italic max-w-lg leading-relaxed pt-1 text-slate-800">
+              <p className="text-[9.5pt] sm:text-[10.5pt] italic max-w-lg leading-relaxed pt-1 text-slate-800">
                 <Editable
                   html={
                     inputs.keteranganCoverPenelitian ||
-                    'Disusun sebagai Dokumen Pertanggungjawaban Kinerja dan Kajian Praktik Pekerjaan Sosial Berbasis Bukti (Evidence-Based Social Work Practice)'
+                    'Disusun sebagai Dokumen Pertanggungjawaban Kinerja dan Laporan Praktik Pekerjaan Sosial'
                   }
                   onChange={(v) => setInputs((prev) => ({ ...prev, keteranganCoverPenelitian: v }))}
                 />
               </p>
             </div>
 
-            {/* BAGIAN TENGAH COVER PENELITIAN: LAMBANG / LOGO INSTANSI RESMI */}
-            <div className="my-6 flex flex-col items-center justify-center">
-              <div className="flex items-center justify-center gap-8">
-                {inputs.logoSrc && (
-                  <img
-                    src={inputs.logoSrc}
-                    alt="Logo Kementerian Sosial RI"
-                    referrerPolicy="no-referrer"
-                    className="w-28 h-28 object-contain"
-                  />
-                )}
-                {inputs.showLogo2 && inputs.logo2Src && (
-                  <img
-                    src={inputs.logo2Src}
-                    alt="Logo Instansi Kedua"
-                    referrerPolicy="no-referrer"
-                    className="w-28 h-28 object-contain"
-                  />
-                )}
-              </div>
+            {/* BAGIAN TENGAH COVER PENELITIAN: LAMBANG / LOGO INSTANSI RESMI (PRESISI TENGAH) */}
+            <div className="flex-1 w-full flex flex-col items-center justify-center py-5 sm:py-[6mm]">
+              {inputs.showLogo2 && inputs.logo2Src && inputs.logoSrc ? (
+                <div className="flex items-center justify-center gap-4 sm:gap-[12mm] mx-auto">
+                  <div className="w-20 h-20 sm:w-[34mm] sm:h-[34mm] flex items-center justify-center shrink-0">
+                    <img
+                      src={inputs.logoSrc}
+                      alt="Logo Kementerian Sosial RI"
+                      referrerPolicy="no-referrer"
+                      className="max-w-full max-h-full w-auto h-auto object-contain block mx-auto"
+                    />
+                  </div>
+                  <div className="w-20 h-20 sm:w-[34mm] sm:h-[34mm] flex items-center justify-center shrink-0">
+                    <img
+                      src={inputs.logo2Src}
+                      alt="Logo Instansi Kedua"
+                      referrerPolicy="no-referrer"
+                      className="max-w-full max-h-full w-auto h-auto object-contain block mx-auto"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="w-24 h-24 sm:w-[42mm] sm:h-[42mm] flex items-center justify-center mx-auto">
+                  {(inputs.logoSrc || inputs.logo2Src) && (
+                    <img
+                      src={inputs.logoSrc || inputs.logo2Src}
+                      alt="Logo Instansi Resmi"
+                      referrerPolicy="no-referrer"
+                      className="max-w-full max-h-full w-auto h-auto object-contain block mx-auto"
+                    />
+                  )}
+                </div>
+              )}
             </div>
 
             {/* BAGIAN TENGAH-BAWAH: IDENTITAS PENELITI / PENYUSUN LAPORAN */}
             <div className="w-full max-w-md flex flex-col items-center">
-              <p className="text-[10.5pt] font-bold uppercase tracking-widest mb-1.5">
+              <p className="text-[9.5pt] sm:text-[10.5pt] font-bold uppercase tracking-widest mb-1.5">
                 DISUSUN OLEH:
               </p>
-              <div className="w-full border border-black p-3.5 text-left text-[11pt]">
+              <div className="w-full border border-black p-2.5 sm:p-3.5 text-left text-[9.5pt] sm:text-[11pt]">
                 <table className="w-full">
                   <tbody>
                     <tr>
-                      <td className="font-bold py-0.5 w-36">Nama Penyusun</td>
+                      <td className="font-bold py-0.5 w-28 sm:w-36">Nama Penyusun</td>
                       <td className="w-3">:</td>
                       <td className="font-bold uppercase underline">
                         <Editable
@@ -1264,21 +1277,21 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             </div>
 
             {/* BAGIAN BAWAH COVER PENELITIAN: NAMA KEMENTERIAN, PUSDIKLATBANGPROF, UNIT KERJA & TAHUN */}
-            <div className="w-full pt-4 border-t-2 border-black flex flex-col items-center space-y-0.5">
-              <p className="text-[12pt] font-bold uppercase tracking-wide">
+            <div className="w-full pt-3 sm:pt-4 border-t-2 border-black flex flex-col items-center space-y-0.5">
+              <p className="text-[10.5pt] sm:text-[12pt] font-bold uppercase tracking-wide">
                 {inputs.kopInstansiUtama || 'KEMENTERIAN SOSIAL REPUBLIK INDONESIA'}
               </p>
-              <p className="text-[11pt] font-bold uppercase">
+              <p className="text-[9.5pt] sm:text-[11pt] font-bold uppercase">
                 {inputs.kopEselon1 &&
                 inputs.kopEselon1.trim().toUpperCase() !== 'SEKRETARIAT JENDERAL' &&
                 !inputs.kopEselon1.toUpperCase().includes('PUSAT PENDIDIKAN')
                   ? inputs.kopEselon1
                   : 'PUSAT PENDIDIKAN, PELATIHAN, DAN PENGEMBANGAN PROFESI'}
               </p>
-              <p className="text-[12.5pt] font-bold uppercase mt-0.5">
+              <p className="text-[10.5pt] sm:text-[12.5pt] font-bold uppercase mt-0.5">
                 {inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG'}
               </p>
-              <p className="text-[11pt] font-bold uppercase pt-1 tracking-widest">
+              <p className="text-[9.5pt] sm:text-[11pt] font-bold uppercase pt-1 tracking-widest">
                 {(outputs.tempat || inputs.tempat || 'PALEMBANG').toUpperCase()} — TAHUN{' '}
                 {(inputs.tanggal || '2026').match(/\d{4}/)?.[0] || '2026'}
               </p>
@@ -1303,27 +1316,27 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         >
           <div>
             {/* JUDUL HALAMAN 2: DAFTAR ISI (Tanpa Duplikasi Kop Surat — Kop Surat Hanya Satu di Halaman Isi Laporan) */}
-            <div className="text-center mb-4 avoid-break">
+            <div className="text-center mb-3 sm:mb-4 avoid-break">
               <h2
-                className="font-bold text-[13pt] uppercase tracking-wider underline underline-offset-4"
+                className="font-bold text-[11.5pt] sm:text-[13pt] uppercase tracking-wider underline underline-offset-4"
                 style={{ fontFamily: activeFontJudul }}
               >
                 DAFTAR ISI
               </h2>
-              <p className="text-[10pt] text-slate-700 mt-0.5">
+              <p className="text-[9pt] sm:text-[10pt] text-slate-700 mt-0.5">
                 Dokumen Laporan Pelaksanaan Tugas & Kajian Intervensi Pekerjaan Sosial (RHK{' '}
                 {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk})
               </p>
             </div>
 
-            {/* ISI DAFTAR ISI OTOMATIS (JUSTIFY RATA KANAN KIRI OTOMATIS) */}
-            <div className="w-full border border-black p-4 avoid-break text-justify">
-              <div className="w-full flex items-center justify-between font-bold text-[10.5pt] border-b border-black pb-1.5 mb-2.5 uppercase">
-                <span className="text-left">Bagian / Struktur Bab Laporan & Kajian Ilmiah</span>
+            {/* ISI DAFTAR ISI OTOMATIS */}
+            <div className="w-full border border-black p-3 sm:p-4 avoid-break">
+              <div className="w-full flex items-center justify-between font-bold text-[9.5pt] sm:text-[10.5pt] border-b border-black pb-1.5 mb-2.5 uppercase gap-2">
+                <span className="text-left">Bagian / Struktur Bab Laporan</span>
                 <span className="text-right shrink-0">Halaman</span>
               </div>
 
-              <div className="w-full space-y-2 text-[11pt] text-justify">
+              <div className="w-full space-y-1.5 sm:space-y-2 text-[9.5pt] sm:text-[11pt]">
                 {(isSpecialMode
                   ? [
                       { label: 'HALAMAN SAMPUL (COVER PENELITIAN & IDENTITAS PELAKSANA)', page: '1' },
@@ -1341,7 +1354,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                           ]
                         : []),
                       { label: 'D. PELAKSANAAN KEGIATAN INTERVENSI PEKERJAAN SOSIAL', page: '3' },
-                      { label: 'E. HASIL KEGIATAN & PEMBAHASAN ILMIAH (EVIDENCE-BASED DISCUSSION)', page: '3' },
+                      { label: 'E. HASIL KEGIATAN DAN PEMBAHASAN', page: '3' },
                       { label: 'F. KENDALA LAPANGAN DAN RENCANA TINDAK LANJUT (RTL)', page: '3' },
                       { label: 'G. SIMPULAN DAN SARAN REKOMENDASI', page: '3' },
                       ...(isJournalActive
@@ -1372,19 +1385,19 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 ).map((item, idx) => (
                   <div
                     key={idx}
-                    className="w-full flex items-baseline justify-between gap-2 text-justify leading-snug"
+                    className="w-full flex items-start sm:items-baseline justify-between gap-2 leading-snug"
                   >
                     <span
                       className={
                         item.label.startsWith('   •')
-                          ? 'font-normal pl-4 text-justify'
-                          : 'font-semibold text-justify'
+                          ? 'font-normal pl-3 sm:pl-4 text-left'
+                          : 'font-semibold text-left'
                       }
                     >
                       {item.label}
                     </span>
                     <span
-                      className="flex-1 min-w-[1.5rem] border-b-[1.5px] border-dotted border-black/80 mx-1.5"
+                      className="hidden sm:inline-block flex-1 min-w-[1.5rem] border-b-[1.5px] border-dotted border-black/80 mx-1.5"
                       aria-hidden="true"
                     />
                     <span className="font-bold shrink-0 text-right tabular-nums min-w-[3.2rem]">
@@ -1394,27 +1407,27 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 ))}
               </div>
 
-              {/* DAFTAR TABEL & DAFTAR LAMPIRAN (JUSTIFY RATA KANAN KIRI OTOMATIS) */}
-              <div className="w-full mt-3.5 pt-2.5 border-t border-black/60 text-[10.5pt] space-y-1.5 text-justify">
+              {/* DAFTAR TABEL & DAFTAR LAMPIRAN */}
+              <div className="w-full mt-3 sm:mt-3.5 pt-2.5 border-t border-black/60 text-[9pt] sm:text-[10.5pt] space-y-1.5">
                 <p className="font-bold uppercase text-left">Daftar Tabel & Lampiran:</p>
-                <div className="w-full flex items-baseline justify-between gap-2 text-justify leading-snug">
-                  <span className="text-justify">
+                <div className="w-full flex items-start sm:items-baseline justify-between gap-2 leading-snug">
+                  <span className="text-left">
                     Tabel 1.1 Matriks Rekapitulasi Pelaksanaan Kegiatan, Hasil, Kendala, dan Saran
                   </span>
                   <span
-                    className="flex-1 min-w-[1.5rem] border-b-[1.5px] border-dotted border-black/80 mx-1.5"
+                    className="hidden sm:inline-block flex-1 min-w-[1.5rem] border-b-[1.5px] border-dotted border-black/80 mx-1.5"
                     aria-hidden="true"
                   />
                   <span className="font-bold shrink-0 text-right tabular-nums min-w-[3.2rem]">
                     Hal. 3
                   </span>
                 </div>
-                <div className="w-full flex items-baseline justify-between gap-2 text-justify leading-snug">
-                  <span className="text-justify">
+                <div className="w-full flex items-start sm:items-baseline justify-between gap-2 leading-snug">
+                  <span className="text-left">
                     Lampiran 1. Dokumentasi Visual Pelaksanaan Intervensi & Bimbingan Peserta Didik
                   </span>
                   <span
-                    className="flex-1 min-w-[1.5rem] border-b-[1.5px] border-dotted border-black/80 mx-1.5"
+                    className="hidden sm:inline-block flex-1 min-w-[1.5rem] border-b-[1.5px] border-dotted border-black/80 mx-1.5"
                     aria-hidden="true"
                   />
                   <span className="font-bold shrink-0 text-right tabular-nums min-w-[3.2rem]">
@@ -1426,18 +1439,18 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
             {/* BAGIAN BAWAH HALAMAN 2: ABSTRAK KAJIAN ILMIAH & KATA KUNCI (JIKA JURNAL ILMIAH AKTIF) */}
             {isJournalActive && (
-              <div className="mt-5 border-2 border-black p-4 bg-slate-50/30 avoid-break">
+              <div className="mt-4 sm:mt-5 border-2 border-black p-3 sm:p-4 bg-slate-50/30 avoid-break">
                 <div className="text-center border-b border-black pb-2 mb-2.5">
-                  <h3 className="font-bold text-[11.5pt] uppercase tracking-wider">
+                  <h3 className="font-bold text-[10pt] sm:text-[11.5pt] uppercase tracking-wider">
                     ABSTRAK KAJIAN ILMIAH & RINGKASAN EKSEKUTIF (ABSTRACT)
                   </h3>
-                  <p className="text-[9.5pt] font-semibold text-slate-800 mt-0.5">
+                  <p className="text-[8.5pt] sm:text-[9.5pt] font-semibold text-slate-800 mt-0.5">
                     {outputs.nama || inputs.nama} (NIP. {outputs.nip || inputs.nip}) —{' '}
                     {inputs.kopUnitKerja || 'Sekolah Rakyat Terintegrasi 31 Palembang'}
                   </p>
                 </div>
 
-                <div className="text-[10.5pt] text-justify leading-relaxed italic">
+                <div className="text-[9.5pt] sm:text-[10.5pt] text-justify leading-relaxed italic">
                   <Editable
                     html={outputs.khususAbstrak || fallbackSpecial.khususAbstrak}
                     onChange={(v) => handleContentEdit('khususAbstrak', v)}
@@ -1445,7 +1458,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   />
                 </div>
 
-                <div className="mt-2.5 pt-2 border-t border-black/40 text-[10pt]">
+                <div className="mt-2.5 pt-2 border-t border-black/40 text-[9pt] sm:text-[10pt]">
                   <strong>Kata Kunci (Keywords): </strong>
                   <Editable
                     html={outputs.khususKataKunci || fallbackSpecial.khususKataKunci}
@@ -1518,7 +1531,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
             {/* BAB A s.d. G/H */}
             <div className="laporan-content space-y-3">
-              <ol className="list-alpha font-bold pl-6 space-y-3">
+              <ol className="list-alpha font-bold pl-4 sm:pl-6 space-y-3">
                 {/* A. Latar Belakang */}
                 <li style={{ marginBottom: inputs.paragraphSpacing }}>
                   <span>Latar Belakang</span>
@@ -1539,7 +1552,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       className="block mb-1"
                     />
                     <div className="font-bold mt-1">1. Dasar Hukum:</div>
-                    <ol className="list-num pl-5 mt-0.5 mb-1.5 space-y-0.5 font-normal leading-snug">
+                    <ol className="list-num pl-3.5 sm:pl-5 mt-0.5 mb-1.5 space-y-0.5 font-normal leading-snug">
                       {DASAR_HUKUM_LIST.map((item, idx) => (
                         <li key={idx}>
                           <Editable
@@ -1550,7 +1563,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       ))}
                     </ol>
                     <div className="font-bold mt-1">2. Dasar Pelaksanaan Operasional:</div>
-                    <ol className="list-num pl-5 mt-0.5 space-y-0.5 font-normal leading-snug">
+                    <ol className="list-num pl-3.5 sm:pl-5 mt-0.5 space-y-0.5 font-normal leading-snug">
                       {Boolean(inputs.sertakanDetailSuratTugas) && (
                         <li>
                           Surat Tugas {inputs.pemberiTugas || 'Direktur / Pimpinan'} Nomor:{' '}
@@ -1672,7 +1685,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                   <span>
                     {isJournalActive
-                      ? 'Hasil Kegiatan & Pembahasan Ilmiah (Evidence-Based Discussion)'
+                      ? 'Hasil Kegiatan dan Pembahasan'
                       : 'Hasil Kegiatan'}
                   </span>
                   <Editable
@@ -1698,7 +1711,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 {/* F. Kendala dan Tindak Lanjut */}
                 <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                   <span>Kendala dan Tindak Lanjut</span>
-                  <ol className="list-num font-normal pl-5 mt-1 space-y-1.5 text-justify">
+                  <ol className="list-num font-normal pl-3.5 sm:pl-5 mt-1 space-y-1.5 text-justify">
                     <li>
                       <strong>Kendala yang Dihadapi:</strong>
                       <br />
@@ -1723,7 +1736,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 {/* G. Simpulan dan Saran */}
                 <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                   <span>Simpulan dan Saran</span>
-                  <ol className="list-num font-normal pl-5 mt-1 space-y-1.5 text-justify">
+                  <ol className="list-num font-normal pl-3.5 sm:pl-5 mt-1 space-y-1.5 text-justify">
                     <li>
                       <strong>Simpulan:</strong>
                       <br />
@@ -1763,7 +1776,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       {referencesList.map((refItem, refIdx) => (
                         <div
                           key={refIdx}
-                          className="pl-6 -indent-6 flex items-start justify-between gap-2 group"
+                          className="pl-4 -indent-4 sm:pl-6 sm:-indent-6 flex items-start justify-between gap-2 group"
                         >
                           <div className="flex-1">
                             <Editable
@@ -1789,8 +1802,8 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
               {/* TABEL MATRIKS PELAKSANAAN KEGIATAN */}
               <div className="mt-5 pt-2 avoid-break">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-[11.5pt] uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <h3 className="font-bold text-[10pt] sm:text-[11.5pt] uppercase">
                     TABEL REKAPITULASI PELAKSANAAN KEGIATAN (RHK {inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk})
                   </h3>
                   <button
@@ -1803,8 +1816,8 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   </button>
                 </div>
 
-                <div className="w-full overflow-x-auto print:overflow-visible">
-                  <table className="w-full min-w-[540px] border-collapse border border-black text-[10pt]">
+                <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible">
+                  <table className="w-full min-w-[540px] border-collapse border border-black text-[9pt] sm:text-[10pt]">
                     <thead>
                       <tr className="bg-slate-100 text-center font-bold">
                         <th className="border border-black p-1.5 w-8">No</th>
@@ -1961,14 +1974,14 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               lineHeight: inputs.lineHeight || '1.5',
             }}
           >
-            <ol className="list-roman font-bold pl-6 space-y-2.5">
+            <ol className="list-roman font-bold pl-4 sm:pl-6 space-y-2.5">
               {/* I. Pendahuluan */}
               <li style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
                   html={outputs.headerPendahuluan || 'Pendahuluan'}
                   onChange={(v) => handleContentEdit('headerPendahuluan', v)}
                 />
-                <ol className="list-num font-normal pl-6 mt-1.5 space-y-1.5">
+                <ol className="list-num font-normal pl-4 sm:pl-6 mt-1.5 space-y-1.5">
                   <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
                     <strong>
                       <Editable
@@ -1991,7 +2004,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                         onChange={(v) => handleContentEdit('headerMaksudTujuan', v)}
                       />
                     </strong>
-                    <ol className="list-num-lower pl-6 mt-0.5 space-y-0.5">
+                    <ol className="list-num-lower pl-4 sm:pl-6 mt-0.5 space-y-0.5">
                       <li style={{ marginBottom: inputs.paragraphSpacing }}>
                         <strong>
                           <Editable
@@ -2059,7 +2072,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                           onChange={(v) => handleContentEdit('headerDasarHukum', v)}
                         />
                       </div>
-                      <ol className="list-num pl-5 mt-0.5 mb-1 space-y-0.5 font-normal leading-snug">
+                      <ol className="list-num pl-3.5 sm:pl-5 mt-0.5 mb-1 space-y-0.5 font-normal leading-snug">
                         {DASAR_HUKUM_LIST.map((item, idx) => (
                           <li key={idx}>
                             <Editable
@@ -2077,7 +2090,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                         />
                       </div>
                       <div className="font-normal">Pelaksanaan kegiatan mengacu pada:</div>
-                      <ol className="list-num pl-5 mt-0.5 space-y-0.5 font-normal leading-snug">
+                      <ol className="list-num pl-3.5 sm:pl-5 mt-0.5 space-y-0.5 font-normal leading-snug">
                         {Boolean(inputs.sertakanDetailSuratTugas) && (
                           <li>
                             <Editable
@@ -2171,7 +2184,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   html={outputs.headerSimpulanSaran || 'Simpulan dan Saran'}
                   onChange={(v) => handleContentEdit('headerSimpulanSaran', v)}
                 />
-                <ol className="list-num font-normal pl-6 mt-1 space-y-1">
+                <ol className="list-num font-normal pl-4 sm:pl-6 mt-1 space-y-1">
                   <li style={{ marginBottom: inputs.paragraphSpacing }}>
                     <strong>
                       <Editable
@@ -2280,7 +2293,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     </div>
                     <div className="font-normal space-y-1 text-[10pt] text-justify">
                       {referencesList.map((refItem, refIdx) => (
-                        <div key={refIdx} className="pl-6 -indent-6">
+                        <div key={refIdx} className="pl-4 -indent-4 sm:pl-6 sm:-indent-6">
                           <Editable
                             html={refItem}
                             onChange={(v) => handleUpdateReference(refIdx, v)}
@@ -2344,7 +2357,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Pengaturan Skala Foto di Laporan */}
-                  <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-emerald-300 text-[10.5px]">
+                  <div className="flex flex-wrap items-center gap-1.5 bg-white px-2 sm:px-2.5 py-1 rounded-lg border border-emerald-300 text-[10.5px]">
                     <span className="font-bold text-slate-700">Skala Foto Laporan:</span>
                     <button
                       type="button"
@@ -2371,7 +2384,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                           skalaFotoLaporan: parseInt(e.target.value, 10) || 100
                         }))
                       }
-                      className="w-20 accent-emerald-600 cursor-pointer"
+                      className="w-16 sm:w-20 accent-emerald-600 cursor-pointer"
                     />
                     <span className="font-mono font-bold text-emerald-800 tabular-nums min-w-[2.4rem] text-center">
                       {reportPhotoScale}%
@@ -2425,8 +2438,8 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           )}
 
           {/* Tabel Laporan Kegiatan: No | Nama Kegiatan | Foto (Unlimited) | Keterangan Kegiatan */}
-          <div className="w-full overflow-x-auto print:overflow-visible flex-grow">
-            <table className="w-full min-w-[520px] border-collapse border border-black text-[10.5pt]">
+          <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible flex-grow">
+            <table className="w-full min-w-[520px] border-collapse border border-black text-[9.5pt] sm:text-[10.5pt]">
               <thead>
                 <tr className="bg-slate-100 text-center font-bold">
                   <th className="border border-black p-2 w-10">No</th>
@@ -2628,7 +2641,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       }))
                     }));
                   }}
-                  className="w-24 accent-blue-600 cursor-pointer"
+                  className="w-20 sm:w-24 accent-blue-600 cursor-pointer"
                 />
                 <span className="font-mono font-bold text-blue-700 tabular-nums min-w-[2.5rem] text-center">
                   {docPhotoScale}%
@@ -2713,7 +2726,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       maxHeight: `${maxH1}px`,
                       width: `${widthPct1}%`,
                     }}
-                    className="object-contain border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
+                    className="object-contain max-w-full border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
                   />
                   {!focusActive && (
                     <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
@@ -2788,7 +2801,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       maxHeight: `${maxH2}px`,
                       width: `${widthPct2}%`,
                     }}
-                    className="object-contain border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
+                    className="object-contain max-w-full border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
                   />
                   {!focusActive && (
                     <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
@@ -2868,7 +2881,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       maxHeight: `${maxH}px`,
                       width: `${widthPct}%`,
                     }}
-                    className="object-contain border border-gray-400 p-1 shadow-xs bg-white"
+                    className="object-contain max-w-full border border-gray-400 p-1 shadow-xs bg-white"
                   />
                   {!focusActive && (
                     <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">

@@ -77,7 +77,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
       localStorage.setItem('peksos_custom_rhk_templates', JSON.stringify(customTemplates));
       window.dispatchEvent(new CustomEvent('peksos_custom_rhk_updated'));
     } catch (e) {
-      console.error('Gagal menyimpan template RHK kustom:', e);
+      console.error('Gagal menyimpan catatan RHK:', e);
     }
   }, [customTemplates]);
 
@@ -123,7 +123,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
   const handleSaveCustomForm = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formJudul.trim() || !formPermasalahan.trim() || !formSolusi.trim()) {
-      alert('Mohon lengkapi Nama Template, Permasalahan, dan Solusi.');
+      alert('Mohon lengkapi Judul Kasus, Permasalahan, dan Solusi.');
       return;
     }
 
@@ -166,7 +166,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
     const newCustom: CustomRhkTemplate = {
       id: Date.now().toString(),
       targetRhk: currentInputs.rhk || '1',
-      judul: quickSaveLabel.trim() || currentInputs.judul || 'Template RHK Kustom Saya',
+      judul: quickSaveLabel.trim() || currentInputs.judul || 'Catatan RHK Saya',
       permasalahan: currentInputs.permasalahan,
       solusi: currentInputs.solusi,
       createdAt: new Date().toISOString()
@@ -180,21 +180,21 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
 
   // Delete Custom Template
   const handleDeleteCustom = (rawId: string) => {
-    if (confirm('Apakah Anda yakin ingin menghapus template kustom ini dari penyimpanan lokal?')) {
+    if (confirm('Apakah Anda yakin ingin menghapus catatan kasus ini dari penyimpanan?')) {
       setCustomTemplates((prev) => prev.filter((t) => t.id !== rawId));
     }
   };
 
-  // Export Custom Templates as JSON File
+  // Export Custom Notes as JSON File
   const handleExportJSON = () => {
     if (customTemplates.length === 0) {
-      alert('Belum ada template kustom yang tersimpan untuk diexport.');
+      alert('Belum ada catatan RHK yang tersimpan untuk diekspor.');
       return;
     }
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(customTemplates, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `template-rhk-kustom-peksos-${new Date().toISOString().slice(0, 10)}.json`);
+    downloadAnchor.setAttribute('download', `catatan-rhk-peksos-${new Date().toISOString().slice(0, 10)}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -234,12 +234,12 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
 
           setCustomTemplates(newTemplates);
           setSelectedCategory('custom');
-          alert(`Berhasil mengimpor ${addedCount} template RHK kustom!`);
+          alert(`Berhasil mengimpor ${addedCount} catatan RHK!`);
         } else {
-          alert('Format file JSON tidak valid. Harus berisi array template.');
+          alert('Format file JSON tidak valid.');
         }
       } catch (err) {
-        alert('Gagal membaca file JSON template. Pastikan file valid.');
+        alert('Gagal membaca file JSON. Pastikan file valid.');
       }
     };
     reader.readAsText(file);
@@ -270,17 +270,17 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
     Object.entries(DAILY_PRESETS).forEach(([key, preset]) => {
       if (preset.isTemplateRhk) {
         const topicMap: Record<string, string> = {
-          bangun_tidur: '⏰ Template RHK — Permasalahan Bangun Tidur',
-          sholat: '🕌 Template RHK — Permasalahan Sholat & Ibadah',
-          makan: '🍽️ Template RHK — Permasalahan Makan',
-          minggat_bolos: '🏃 Template RHK — Permasalahan Minggat / Bolos Keluar Asrama',
-          merokok: '🚭 Template RHK — Permasalahan Merokok',
-          asrama_lainnya: '🏠 Template RHK — Permasalahan Asrama Lainnya'
+          bangun_tidur: 'Bangun Tidur & Disiplin Pagi',
+          sholat: 'Sholat Berjamaah & Ibadah',
+          makan: 'Makan & Gizi Asrama',
+          minggat_bolos: 'Minggat / Bolos Keluar Asrama',
+          merokok: 'Merokok & Vape',
+          asrama_lainnya: 'Persoalan Asrama Lainnya'
         };
         list.push({
           id: `tpl-rhk-${key}`,
           categoryKey: 'template_rhk',
-          categoryLabel: topicMap[preset.kategoriTemplate || ''] || '⭐ Template RHK Khusus',
+          categoryLabel: topicMap[preset.kategoriTemplate || ''] || 'Kasus Utama RHK',
           rhkTarget: preset.targetRhk,
           title: preset.label || preset.judul,
           permasalahan: preset.permasalahan,
@@ -301,7 +301,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
         list.push({
           id: `preset-${key}`,
           categoryKey: 'daily',
-          categoryLabel: '⚡ Presets Harian',
+          categoryLabel: 'Kasus Harian',
           rhkTarget: preset.targetRhk,
           title: `${preset.judul} (${key.replace(/_/g, ' ').toUpperCase()})`,
           permasalahan: preset.permasalahan,
@@ -335,7 +335,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
         id: `custom-${item.id}`,
         rawCustomId: item.id,
         categoryKey: 'custom',
-        categoryLabel: '⭐ Template Kustom Saya',
+        categoryLabel: 'Catatan Saya',
         rhkTarget: item.targetRhk || '1',
         title: item.judul,
         permasalahan: item.permasalahan,
@@ -396,13 +396,13 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-                Pustaka RHK & Template Kegiatan
+                Pustaka RHK &amp; Daftar Kasus Kegiatan
                 <span className="text-[10px] bg-blue-500/30 border border-blue-400/40 text-blue-200 px-2 py-0.5 rounded-full font-medium">
-                  100+ Template Standar
+                  Koleksi Kasus RHK 1–6
                 </span>
               </h2>
               <p className="text-xs text-blue-200/80">
-                Pilih skenario atau preset kegiatan e-Kinerja untuk otomatis mengisi data laporan
+                Pilih contoh kasus kegiatan kerja untuk langsung mengisi formulir laporan
               </p>
             </div>
           </div>
@@ -443,10 +443,10 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               <button
                 onClick={handleOpenCreateNew}
                 className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-2xs shrink-0 cursor-pointer"
-                title="Buat template RHK kustom baru"
+                title="Buat catatan kasus RHK baru"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>+ Buat Template</span>
+                <span>+ Buat Catatan</span>
               </button>
 
               {currentInputs && currentInputs.permasalahan.trim() && (
@@ -456,7 +456,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                     setShowAddCustom(false);
                   }}
                   className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-2xs shrink-0 cursor-pointer"
-                  title="Simpan input laporan saat ini sebagai template kustom"
+                  title="Simpan isi laporan saat ini sebagai catatan RHK"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5" />
                   <span>Simpan Teks Ini</span>
@@ -466,15 +466,15 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               <button
                 onClick={handleExportJSON}
                 className="px-2.5 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 rounded-xl text-xs font-medium transition-all flex items-center justify-center gap-1 shadow-2xs shrink-0 cursor-pointer"
-                title="Export template kustom ke file JSON"
+                title="Ekspor catatan RHK ke file JSON"
               >
                 <Download className="w-3.5 h-3.5 text-gray-600" />
-                <span className="hidden sm:inline">Export</span>
+                <span className="hidden sm:inline">Ekspor</span>
               </button>
 
               <label
                 className="px-2.5 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 rounded-xl text-xs font-medium transition-all flex items-center justify-center gap-1 shadow-2xs shrink-0 cursor-pointer"
-                title="Import template kustom dari file JSON"
+                title="Impor catatan RHK dari file JSON"
               >
                 <Upload className="w-3.5 h-3.5 text-gray-600" />
                 <span className="hidden sm:inline">Import</span>
@@ -489,7 +489,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               <div className="flex items-center justify-between border-b border-emerald-200/80 pb-2">
                 <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-emerald-600" />
-                  {editingTemplateId ? 'Edit Template RHK Kustom' : 'Buat Template RHK Kustom Baru'}
+                  {editingTemplateId ? 'Edit Catatan RHK' : 'Buat Catatan RHK Baru'}
                 </span>
                 <button
                   type="button"
@@ -517,7 +517,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-emerald-900 mb-1">Nama / Judul Template:</label>
+                  <label className="block text-[11px] font-bold text-emerald-900 mb-1">Nama / Judul Kasus:</label>
                   <input
                     type="text"
                     placeholder="misal: Pendampingan Kebersihan Diri & Kamar Asrama"
@@ -568,7 +568,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl cursor-pointer shadow-2xs flex items-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>{editingTemplateId ? 'Simpan Perubahan' : 'Simpan Template Kustom'}</span>
+                  <span>{editingTemplateId ? 'Simpan Perubahan' : 'Simpan Catatan'}</span>
                 </button>
               </div>
             </form>
@@ -579,7 +579,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
             <div className="p-3.5 bg-blue-50/90 border border-blue-200 rounded-2xl space-y-2.5 animate-fade-in shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-blue-950 flex items-center gap-1.5">
-                  <BookmarkPlus className="w-3.5 h-3.5 text-blue-600" /> Simpan Input Laporan Saat Ini Sebagai Template
+                  <BookmarkPlus className="w-3.5 h-3.5 text-blue-600" /> Simpan Isi Laporan Ini sebagai Catatan RHK
                 </span>
                 <button
                   onClick={() => setShowQuickSaveCurrent(false)}
@@ -591,7 +591,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Nama / Label Template (misal: Bimbingan Sholat Maghrib Asrama)"
+                  placeholder="Nama / Judul Kasus (misal: Bimbingan Sholat Maghrib Asrama)"
                   value={quickSaveLabel}
                   onChange={(e) => setQuickSaveLabel(e.target.value)}
                   className="flex-1 text-xs p-2 bg-white border border-blue-300 rounded-xl text-gray-900 focus:ring-2 focus:ring-blue-500 font-medium"
@@ -620,7 +620,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   : 'bg-rose-50 text-rose-900 hover:bg-rose-100 border border-rose-300'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300" /> ⭐ Template RHK Utama (125 Variasi + Mekanisme)
+              <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300" /> Kasus Utama RHK (Disertai Tahapan)
             </button>
             <button
               onClick={() => setSelectedCategory('all')}
@@ -640,7 +640,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   : 'bg-white text-amber-800 hover:bg-amber-50 border border-amber-200'
               }`}
             >
-              <Zap className="w-3 h-3 text-amber-300 fill-amber-300" /> Presets Harian (19)
+              <Zap className="w-3 h-3 text-amber-300 fill-amber-300" /> Kasus Harian (19)
             </button>
             <button
               onClick={() => setSelectedCategory('1')}
@@ -710,7 +710,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   : 'bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200'
               }`}
             >
-              ⭐ Kustom Saya ({customTemplates.length})
+              Catatan Saya ({customTemplates.length})
             </button>
           </div>
         </div>
@@ -720,10 +720,10 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
           {filteredItems.length === 0 ? (
             <div className="text-center py-12 space-y-3 bg-white rounded-2xl border border-gray-200 p-6">
               <AlertCircle className="w-10 h-10 text-gray-300 mx-auto" />
-              <p className="text-sm font-bold text-gray-700">Tidak ada template RHK yang cocok</p>
+              <p className="text-sm font-bold text-gray-700">Tidak ada kasus RHK yang cocok</p>
               <p className="text-xs text-gray-500 max-w-sm mx-auto">
                 {selectedCategory === 'custom'
-                  ? 'Anda belum memiliki template kustom tersimpan. Klik "+ Buat Template" di atas untuk menambahkan pustaka personal Anda.'
+                  ? 'Anda belum memiliki catatan tersimpan. Klik "+ Buat Catatan" di atas untuk menambahkan daftar kasus pribadi Anda.'
                   : 'Coba gunakan kata kunci lain seperti "bangun tidur", "sholat", "makan", "minggat", "merokok", atau bersihkan kolom pencarian.'}
               </p>
               {selectedCategory === 'custom' && (
@@ -731,7 +731,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                   onClick={handleOpenCreateNew}
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  <Plus className="w-4 h-4" /> Buat Template Kustom Pertama Anda
+                  <Plus className="w-4 h-4" /> Buat Catatan RHK Pertama Anda
                 </button>
               )}
             </div>
@@ -760,11 +760,11 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                       }`}
                     >
                       {item.isTemplateRhk
-                        ? `⭐ TEMPLATE RHK ${item.rhkTarget}`
+                        ? `Kasus RHK ${item.rhkTarget}`
                         : item.isDailyPreset
-                        ? '⚡ Preset Harian'
+                        ? 'Kasus Harian'
                         : item.isCustom
-                        ? '⭐ Template Kustom'
+                        ? 'Catatan Saya'
                         : `RHK ${item.rhkTarget}`}
                     </span>
                     <span className="text-[11px] font-semibold text-gray-600 truncate max-w-md">
@@ -820,7 +820,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                     className="w-full md:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer group-hover:scale-102"
                   >
                     <Check className="w-4 h-4" />
-                    <span>Gunakan Template</span>
+                    <span>Gunakan Kasus Ini</span>
                   </button>
 
                   {item.isCustom && item.rawCustomId && (
@@ -836,14 +836,14 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
                           })
                         }
                         className="px-2.5 py-1.5 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 border border-blue-200"
-                        title="Edit template kustom ini"
+                        title="Edit catatan RHK ini"
                       >
                         <Edit3 className="w-3.5 h-3.5" /> Edit
                       </button>
                       <button
                         onClick={() => handleDeleteCustom(item.rawCustomId!)}
                         className="px-2.5 py-1.5 text-xs text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 border border-red-200"
-                        title="Hapus template kustom ini"
+                        title="Hapus catatan RHK ini"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Hapus
                       </button>
@@ -859,7 +859,7 @@ export const PustakaRhkModal: React.FC<PustakaRhkModalProps> = ({
         <div className="p-3 sm:p-4 bg-white border-t border-gray-200 text-[11px] text-gray-500 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Memilih template akan otomatis mengisi <b>RHK Target</b>, <b>Permasalahan</b>, dan <b>Solusi</b> di form laporan.</span>
+            <span>Memilih kasus akan otomatis mengisi <b>RHK Target</b>, <b>Permasalahan</b>, dan <b>Solusi</b> di formulir laporan.</span>
           </div>
           <button
             onClick={onClose}

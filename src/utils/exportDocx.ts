@@ -87,6 +87,32 @@ function getImageType(dataUrl?: string): 'png' | 'jpg' | 'gif' | 'bmp' {
   return 'png';
 }
 
+async function getScaledImageDimensions(
+  url: string | undefined,
+  maxBox: number
+): Promise<{ width: number; height: number }> {
+  if (!url) return { width: maxBox, height: maxBox };
+  try {
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const nw = img.naturalWidth || maxBox;
+        const nh = img.naturalHeight || maxBox;
+        const ratio = Math.min(maxBox / nw, maxBox / nh);
+        resolve({
+          width: Math.max(24, Math.round(nw * ratio)),
+          height: Math.max(24, Math.round(nh * ratio)),
+        });
+      };
+      img.onerror = () => resolve({ width: maxBox, height: maxBox });
+      img.src = url;
+    });
+  } catch {
+    return { width: maxBox, height: maxBox };
+  }
+}
+
 function parseHtmlToTextRuns(htmlString: string, baseOptions: { size?: number; font?: string } = {}): TextRun[] {
   if (!htmlString) return [];
   const size = baseOptions.size || 24;
@@ -426,7 +452,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
           new TextRun({
             text:
               inputs.keteranganCoverPenelitian ||
-              'Disusun sebagai Dokumen Pertanggungjawaban Kinerja Aparatur Sipil Negara (SKP) dan Kajian Praktik Pekerjaan Sosial Berbasis Bukti (Evidence-Based Social Work Practice)',
+              'Disusun sebagai Dokumen Pertanggungjawaban Kinerja Aparatur Sipil Negara (SKP) dan Catatan Pendampingan Peserta Didik',
             italics: true,
             size: 20
           })
@@ -434,17 +460,42 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       })
     );
 
-    // Logo Tengah Cover Penelitian
-    if (hasLogo1 && logoBuffer) {
+    // Logo Tengah Cover Penelitian (Presisi Tengah & Proporsional)
+    if (hasLogo1 && logoBuffer && inputs.showLogo2 && hasLogo2 && logo2Buffer) {
+      const dim1 = await getScaledImageDimensions(inputs.logoSrc, 118);
+      const dim2 = await getScaledImageDimensions(inputs.logo2Src, 118);
       bodyElements.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 180, after: 200 },
+          spacing: { before: 260, after: 260 },
           children: [
             new ImageRun({
               data: logoBuffer,
-              transformation: { width: 105, height: 105 },
+              transformation: dim1,
               type: getImageType(inputs.logoSrc)
+            }),
+            new TextRun({ text: '        ' }),
+            new ImageRun({
+              data: logo2Buffer,
+              transformation: dim2,
+              type: getImageType(inputs.logo2Src)
+            })
+          ]
+        })
+      );
+    } else if ((hasLogo1 && logoBuffer) || (inputs.showLogo2 && hasLogo2 && logo2Buffer)) {
+      const activeSrc = hasLogo1 && logoBuffer ? inputs.logoSrc : inputs.logo2Src;
+      const activeBuf = hasLogo1 && logoBuffer ? logoBuffer : logo2Buffer!;
+      const dim = await getScaledImageDimensions(activeSrc, 144);
+      bodyElements.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 280, after: 280 },
+          children: [
+            new ImageRun({
+              data: activeBuf,
+              transformation: dim,
+              type: getImageType(activeSrc)
             })
           ]
         })
@@ -696,7 +747,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
             new TextRun({
               text:
                 inputs.metodologiPenelitian ||
-                'Penelitian Tindakan Praktik Pekerjaan Sosial (Social Work Action Research) & Single-Subject Design (A-B)',
+                'Studi Kasus Pendampingan Peserta Didik di Asrama Sekolah Rakyat',
               size: 22
             })
           ]
@@ -847,7 +898,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
             }),
             ...parseHtmlToTextRuns(
               outputs.khususMetodologiIlmiah ||
-                `Kajian ini menggunakan pendekatan ${inputs.metodologiPenelitian || 'Penelitian Tindakan Praktik Pekerjaan Sosial (Action Research) & Single-Subject Design (A-B)'}.`
+                `Kajian ini menggunakan pendekatan ${inputs.metodologiPenelitian || 'Studi Kasus Pendampingan Peserta Didik di Asrama Sekolah Rakyat'}.`
             )
           ]
         })
@@ -890,7 +941,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
           alignment: AlignmentType.JUSTIFIED,
           children: [
             new TextRun({
-              text: 'Pembahasan Ilmiah (Evidence-Based Discussion):\n',
+              text: 'Pembahasan Hasil Pembinaan:\n',
               bold: true,
               size: 24
             }),

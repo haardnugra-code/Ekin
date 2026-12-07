@@ -36,33 +36,33 @@ export interface SampleProblemPrompt {
 export const SAMPLE_PROBLEM_PROMPTS: SampleProblemPrompt[] = [
   {
     id: 'tpl_bangun_tidur',
-    tag: '⏰ [TEMPLATE RHK 2] Bangun Tidur',
+    tag: '⏰ RHK 2 · Bangun Tidur Pagi',
     kategori: 'RHK 2',
-    masalah: '[TEMPLATE RHK 2] Siswa sulit dibangunkan pagi hari pukul 04.30 WIB, sering menarik selimut dan tidur kembali setelah dibangunkan akibat begadang mengobrol larut malam di kamar asrama.'
+    masalah: 'Siswa sulit dibangunkan pagi hari pukul 04.30 WIB, sering menarik selimut dan tidur kembali setelah dibangunkan akibat begadang mengobrol larut malam di kamar asrama.'
   },
   {
     id: 'tpl_sholat',
-    tag: '🕌 [TEMPLATE RHK 3] Sholat & Ibadah',
+    tag: '🕌 RHK 3 · Sholat & Ibadah',
     kategori: 'RHK 3',
-    masalah: '[TEMPLATE RHK 3] Siswa sering terlambat mengikuti sholat fardhu berjamaah di musala, menunda panggilan azan, atau bersembunyi di kamar mandi saat waktu sholat Subuh dan Maghrib.'
+    masalah: 'Siswa sering terlambat mengikuti sholat fardhu berjamaah di musala, menunda panggilan azan, atau bersembunyi di kamar mandi saat waktu sholat Subuh dan Maghrib.'
   },
   {
     id: 'tpl_makan',
-    tag: '🍽️ [TEMPLATE RHK 2] Permasalahan Makan',
+    tag: '🍽️ RHK 2 · Pola Makan & Gizi',
     kategori: 'RHK 2',
-    masalah: '[TEMPLATE RHK 2] Siswa menolak makan (mogok makan) atau pilih-pilih makanan (picky eater) menolak sayur dan lauk bergizi di ruang makan asrama serta lebih memilih jajanan instan.'
+    masalah: 'Siswa menolak makan (mogok makan) atau pilih-pilih makanan menolak sayur dan lauk bergizi di ruang makan asrama serta lebih memilih jajanan instan.'
   },
   {
     id: 'tpl_minggat',
-    tag: '🏃 [TEMPLATE RHK 3] Minggat / Bolos Asrama',
+    tag: '🏃 RHK 3 · Minggat / Bolos Asrama',
     kategori: 'RHK 3',
-    masalah: '[TEMPLATE RHK 3] Siswa kedapatan minggat atau bolos keluar area asrama tanpa izin wali asuh (memanjat pagar belakang / menyelinap keluar saat jam malam atau jam istirahat).'
+    masalah: 'Siswa kedapatan minggat atau bolos keluar area asrama tanpa izin wali asuh (memanjat pagar belakang / menyelinap keluar saat jam malam atau jam istirahat).'
   },
   {
     id: 'tpl_merokok',
-    tag: '🚭 [TEMPLATE RHK 3] Merokok di Asrama',
+    tag: '🚭 RHK 3 · Merokok di Asrama',
     kategori: 'RHK 3',
-    masalah: '[TEMPLATE RHK 3] Siswa kedapatan merokok sembunyi-sembunyi di kamar mandi belakang asrama dan menyimpan bungkusan rokok/vape serta korek api di dalam lemari kamar.'
+    masalah: 'Siswa kedapatan merokok sembunyi-sembunyi di kamar mandi belakang asrama dan menyimpan bungkusan rokok/vape serta korek api di dalam lemari kamar.'
   },
   {
     id: 'tidak_mau_sekolah',
@@ -152,15 +152,15 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   ) {
     return {
       recommendedRhk: '3',
-      rhkBadge: 'TEMPLATE RHK 3 - Bimbingan Aspek Kehidupan',
+      rhkBadge: 'RHK 3 - Bimbingan Aspek Kehidupan',
       rhkTitle: OFFICIAL_RHK_TITLES['3'],
-      kategoriTupoksi: '[TEMPLATE RHK 3] Penanganan Kasus Merokok / Vape & Penegakan Kawasan Tanpa Rokok (KTR)',
+      kategoriTupoksi: 'RHK 3 · Penanganan Kasus Merokok / Vape & Penegakan Kawasan Tanpa Rokok (KTR)',
       confidenceScore: 99,
       alasanKesesuaian:
-        'Penanganan perilaku merokok, penyimpanan rokok/vape/korek api di kamar, serta pembinaan kepatuhan tata tertib Kawasan Tanpa Rokok (KTR) merupakan tupoksi pembinaan disiplin dan aspek kehidupan sosial-kesehatan peserta didik pada RHK 3.',
+        'Penanganan perilaku merokok, penyimpanan rokok/vape/korek api di kamar, serta pembinaan kepatuhan tata tertib Kawasan Tanpa Rokok (KTR) merupakan tugas pokok pembinaan disiplin dan aspek kehidupan sosial-kesehatan peserta didik pada RHK 3.',
       judulRekomendasi: OFFICIAL_RHK_TITLES['3'],
       gambaranKasus:
-        '[TEMPLATE RHK 3 — PERMASALAHAN MEROKOK] Siswa kedapatan merokok secara sembunyi-sembunyi di kamar mandi/belakang asrama atau menyimpan rokok, vape, dan korek api di lemari kamar akibat pengaruh konformitas teman sebaya dan pelampiasan stres.',
+        'Siswa kedapatan merokok secara sembunyi-sembunyi di kamar mandi/belakang asrama atau menyimpan rokok, vape, dan korek api di lemari kamar akibat pengaruh pergaulan teman sebaya dan pelampiasan stres.',
       metodeIntervensiPeksos: 'Motivational Interviewing (Miller & Rollnick), CBT Smoking Cessation, Refusal Skills Training & KTR Enforcement',
       landasanTeori:
         'Integrasi Teori Pekerjaan Sosial Klinis (Motivational Interviewing & Social Group Work), Cognitive Behavioral Therapy (CBT Cessation & Assertiveness Refusal Training), serta Ilmu Kesehatan Masyarakat (Kawasan Tanpa Rokok & Bahaya Adiksi Nikotin Remaja).',
@@ -195,15 +195,15 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   ) {
     return {
       recommendedRhk: '3',
-      rhkBadge: 'TEMPLATE RHK 3 - Bimbingan Aspek Kehidupan',
+      rhkBadge: 'RHK 3 - Bimbingan Aspek Kehidupan',
       rhkTitle: OFFICIAL_RHK_TITLES['3'],
-      kategoriTupoksi: '[TEMPLATE RHK 3] Penanganan Kasus Minggat / Bolos Keluar Asrama Tanpa Izin & Mitigasi Keamanan',
+      kategoriTupoksi: 'RHK 3 · Penanganan Kasus Minggat / Bolos Keluar Asrama Tanpa Izin & Mitigasi Keamanan',
       confidenceScore: 99,
       alasanKesesuaian:
         'Penanganan siswa yang minggat, kabur, atau membolos keluar area asrama tanpa prosedur izin resmi menyangkut pembinaan disiplin kehidupan berasrama, perlindungan keselamatan anak, dan mediasi psikososial pada RHK 3.',
       judulRekomendasi: OFFICIAL_RHK_TITLES['3'],
       gambaranKasus:
-        '[TEMPLATE RHK 3 — PERMASALAHAN MINGGAT / BOLOS KELUAR ASRAMA] Siswa kedapatan minggat atau keluar meninggalkan area asrama tanpa izin wali asuh (menyelinap keluar gerbang/memanjat pagar saat jam malam atau jam istirahat) akibat dorongan teman sebaya, kejenuhan, atau homesickness.',
+        'Siswa kedapatan minggat atau keluar meninggalkan area asrama tanpa izin wali asuh (menyelinap keluar gerbang/memanjat pagar saat jam malam atau jam istirahat) akibat dorongan teman sebaya, kejenuhan, atau kerinduan pada keluarga.',
       metodeIntervensiPeksos: 'Crisis Intervention, Reality Therapy (Glasser), Restorative Discipline & Family-Dormitory Alignment',
       landasanTeori:
         'Integrasi Intervensi Krisis Pekerjaan Sosial (Roberts), Reality Therapy (WDEP Glasser), Perspektif Ekologis Keamanan Asrama (PIE), serta Family Casework untuk menangani akar dorongan minggat dan menegakkan prosedur perizinan (Gate Pass System).',
@@ -238,15 +238,15 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   ) {
     return {
       recommendedRhk: '2',
-      rhkBadge: 'TEMPLATE RHK 2 - Kemandirian Peserta Didik',
+      rhkBadge: 'RHK 2 - Kemandirian Peserta Didik',
       rhkTitle: OFFICIAL_RHK_TITLES['2'],
-      kategoriTupoksi: '[TEMPLATE RHK 2] Pembiasaan Disiplin Bangun Tidur Pagi, Sleep Hygiene & Kemandirian Rutinitas Pagi (ADL)',
+      kategoriTupoksi: 'RHK 2 · Pembiasaan Disiplin Bangun Tidur Pagi & Kemandirian Rutinitas Pagi',
       confidenceScore: 99,
       alasanKesesuaian:
-        'Kedisiplinan bangun tidur tepat waktu pukul 04.30 WIB, manajemen higienitas tidur malam (sleep hygiene), serta kemandirian merapikan tempat tidur dan persiapan pagi merupakan indikator inti Kemandirian Peserta Didik (ADL) pada RHK 2.',
+        'Kedisiplinan bangun tidur tepat waktu pukul 04.30 WIB, ketertiban jam tidur malam, serta kemandirian merapikan tempat tidur dan persiapan pagi merupakan bagian penting Kemandirian Peserta Didik pada RHK 2.',
       judulRekomendasi: OFFICIAL_RHK_TITLES['2'],
       gambaranKasus:
-        '[TEMPLATE RHK 2 — PERMASALAHAN BANGUN TIDUR] Siswa sulit dibangunkan pada pukul 04.30 WIB, sering menarik selimut dan tidur kembali setelah dibangunkan, atau bangun kesiangan akibat begadang mengobrol larut malam di kamar asrama sehingga menghambat persiapan pagi.',
+        'Siswa sulit dibangunkan pada pukul 04.30 WIB, sering menarik selimut dan tidur kembali setelah dibangunkan, atau bangun kesiangan akibat begadang mengobrol larut malam di kamar asrama sehingga menghambat persiapan pagi.',
       metodeIntervensiPeksos: 'Task-Centered ADL Model (Reid & Epstein), Sleep Hygiene Regulation, Behavioral Chaining & Wake-Up Buddy System',
       landasanTeori:
         'Integrasi Task-Centered Casework Pekerjaan Sosial (Reid & Epstein), Modifikasi Perilaku Rantai Kebiasaan (Behavioral Chaining Skinner), serta Neurosains Ritme Sirkadian & Higienitas Tidur Remaja (Sleep Hygiene).',
@@ -281,15 +281,15 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   ) {
     return {
       recommendedRhk: '3',
-      rhkBadge: 'TEMPLATE RHK 3 - Bimbingan Aspek Kehidupan',
+      rhkBadge: 'RHK 3 - Bimbingan Aspek Kehidupan',
       rhkTitle: OFFICIAL_RHK_TITLES['3'],
-      kategoriTupoksi: '[TEMPLATE RHK 3] Pembinaan Kedisiplinan Sholat Fardhu Berjamaah, Kekhusyukan Ibadah & Bimbingan Rohani',
+      kategoriTupoksi: 'RHK 3 · Pembinaan Kedisiplinan Sholat Fardhu Berjamaah & Bimbingan Rohani',
       confidenceScore: 99,
       alasanKesesuaian:
         'Pembiasaan sholat fardhu lima waktu secara berjamaah, penanganan siswa yang menunda waktu sholat atau bersembunyi di kamar, serta pembinaan adab ibadah dan mengaji merupakan inti pembinaan aspek kehidupan spiritual-sosial pada RHK 3.',
       judulRekomendasi: OFFICIAL_RHK_TITLES['3'],
       gambaranKasus:
-        '[TEMPLATE RHK 3 — PERMASALAHAN SHOLAT & IBADAH] Siswa kerap terlambat (masbuq) atau menunda panggilan azan, sengaja bersembunyi di kamar/kamar mandi saat waktu sholat berjamaah, atau bercanda dan kurang tertib gerakan/bacaan sholat di shaf belakang.',
+        'Siswa kerap terlambat atau menunda panggilan azan, bersembunyi di kamar/kamar mandi saat waktu sholat berjamaah, atau bercanda dan kurang tertib gerakan serta bacaan sholat di barisan belakang.',
       metodeIntervensiPeksos: 'Social Group Work (Toseland & Rivas), Spiritual Casework, Scaffolding Praktik Ibadah & Ecological Supervision',
       landasanTeori:
         'Integrasi Metode Pekerjaan Sosial dengan Kelompok (Social Group Work Toseland & Rivas), Teori Perkembangan Moral-Spiritual (Kohlberg & Fowler), serta Pedagogi Keagamaan Inklusif (Scaffolding Vygotsky).',
@@ -339,7 +339,7 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
       tahapanIntervensi: [
         '1. Engagement & Rapport Building empatik menggunakan komunikasi terapeutik OARS di kamar asrama tanpa paksaan kasar',
         '2. Asesmen biopsikososial & diagnostik pedagogis penyebab penolakan sekolah (kesulitan pelajaran, kecemasan sosial, atau kelelahan)',
-        '3. Case Conference singkat bersama Wali Kelas dan Guru BK untuk menciptakan ekosistem sambutan kelas yang ramah',
+        '3. Diskusi singkat bersama Wali Kelas dan Guru BK untuk menciptakan suasana kelas yang ramah menyambut siswa',
         '4. Implementasi Graded Exposure (mengantar siswa secara suportif hingga masuk ke ruang kelas) dan evaluasi buku log'
       ],
       penyelesaianKonkret:
@@ -449,15 +449,15 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
   ) {
     return {
       recommendedRhk: '2',
-      rhkBadge: 'TEMPLATE RHK 2 - Kemandirian Peserta Didik',
+      rhkBadge: 'RHK 2 - Kemandirian Peserta Didik',
       rhkTitle: OFFICIAL_RHK_TITLES['2'],
-      kategoriTupoksi: '[TEMPLATE RHK 2] Pemenuhan Kebutuhan Dasar Gizi, Perawatan Diri & Kemandirian Makan (ADL)',
+      kategoriTupoksi: 'RHK 2 · Pemenuhan Kebutuhan Dasar Gizi, Perawatan Diri & Kemandirian Makan',
       confidenceScore: 99,
       alasanKesesuaian:
-        'Kemandirian makan teratur, pemenuhan asupan nutrisi bergizi, ketertiban adab ruang makan, serta perawatan kesehatan tubuh merupakan bagian pokok dari Activities of Daily Living (ADL) dan kemandirian fisik peserta didik pada RHK 2.',
+        'Kemandirian makan teratur, pemenuhan asupan nutrisi bergizi, ketertiban adab ruang makan, serta perawatan kesehatan tubuh merupakan bagian pokok dari kemandirian fisik peserta didik pada RHK 2.',
       judulRekomendasi: OFFICIAL_RHK_TITLES['2'],
       gambaranKasus:
-        '[TEMPLATE RHK 2 — PERMASALAHAN MAKAN] Siswa menolak makan pada jam makan asrama (mogok makan), pilih-pilih makanan (picky eater) menolak sayur/lauk bergizi, atau menyisakan porsi makanan di nampan karena mengonsumsi jajanan instan sehingga berisiko lemas dan defisiensi nutrisi.',
+        'Siswa menolak makan pada jam makan asrama (mogok makan), pilih-pilih makanan menolak sayur/lauk bergizi, atau menyisakan porsi makanan di nampan karena mengonsumsi jajanan instan sehingga berisiko lemas.',
       metodeIntervensiPeksos: 'Biopsychosocial Nutrition Assessment, Task-Centered Casework, Gradual Exposure & Supportive Mealtime Accompaniment',
       landasanTeori:
         'Integrasi Model Biopsikososial (Engel), Task-Centered Model Pekerjaan Sosial (Reid & Epstein), Ilmu Gizi & Kesehatan Masyarakat (Pedoman Gizi Seimbang), serta Psikologi Perilaku (Gradual Exposure & Behavioral Chaining) untuk mengatasi hambatan makan.',
@@ -939,9 +939,9 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     judulRekomendasi: officialTitle,
     gambaranKasus: bestScenarioMatch?.rhk === '6'
       ? bestScenarioMatch.p
-      : 'Pelaksanaan tugas resmi kedinasan berdasarkan mandat Surat Tugas Direktur/Pimpinan yang membutuhkan akuntabilitas pertanggungjawaban kinerja dan penerapan tata kelola pelayanan sosial berbasis bukti.',
-    metodeIntervensiPeksos: 'Evidence-Based Social Work Management, Continuous Professional Development (CPD) & Interprofessional Collaboration',
-    landasanTeori: 'Integrasi Manajemen Pelayanan Kesejahteraan Sosial (Suharto), Praktik Pekerjaan Sosial Berbasis Bukti (Evidence-Based Practice Hepworth et al.), Kurikulum Pusdiklatbangprof Kemensos RI, dan Tata Kelola Kinerja ASN (PermenPANRB No. 6/2022 & Permensos No. 8/2022).',
+      : 'Pelaksanaan tugas resmi kedinasan berdasarkan mandat Surat Tugas Direktur/Pimpinan yang membutuhkan pertanggungjawaban kinerja dan pencatatan kegiatan secara tertib.',
+    metodeIntervensiPeksos: 'Tata Kelola Penugasan Dinas, Pengembangan Kompetensi & Kolaborasi Lintas Unit',
+    landasanTeori: 'Integrasi Manajemen Pelayanan Kesejahteraan Sosial (Suharto), praktik pekerjaan sosial berbasis fakta lapangan (Hepworth et al.), Kurikulum Pusdiklatbangprof Kemensos RI, dan Tata Kelola Kinerja ASN (PermenPANRB No. 6/2022 & Permensos No. 8/2022).',
     tahapanIntervensi: [
       '1. Verifikasi mandat Surat Tugas, sasaran kinerja, dan koordinasi pendelegasian sif asrama',
       '2. Pelaksanaan penugasan kedinasan/pelatihan dengan standar profesionalisme Pekerja Sosial',
@@ -951,7 +951,7 @@ export function diagnoseSkpProblem(masalahText: string): SkpDiagnosisResult {
     penyelesaianKonkret: 'Menuntaskan seluruh indikator penugasan sesuai target waktu, menyusun ringkasan Rencana Aksi Tindak Lanjut (RATL), dan mendiseminasikan hasil penugasan untuk peningkatan mutu pengasuhan asrama.',
     solusiLaporan: bestScenarioMatch?.rhk === '6'
       ? bestScenarioMatch.s
-      : 'Melaksanakan mandat Surat Tugas Direktur/Pimpinan secara profesional berbasis Evidence-Based Social Work Management dan standar kompetensi Pusdiklatbangprof Kemensos RI, menyusun Rencana Aksi Tindak Lanjut (RATL), serta mendokumentasikan laporan pertanggungjawaban sesuai Permensos RI Nomor 8 Tahun 2022.',
+      : 'Melaksanakan mandat Surat Tugas Direktur/Pimpinan secara profesional sesuai standar kompetensi Pusdiklatbangprof Kemensos RI, menyusun Rencana Aksi Tindak Lanjut (RATL), serta mendokumentasikan laporan pertanggungjawaban sesuai Permensos RI Nomor 8 Tahun 2022.',
     rekomendasiTindakLanjut: [
       'Laksanakan diseminasi ilmu dan hasil penugasan kepada rekan sejawat Wali Asuh melalui forum in-house sharing.',
       'Arsipkan salinan Surat Tugas dan laporan kegiatan ke dalam portofolio e-Kinerja ASN.'

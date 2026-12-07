@@ -126,7 +126,7 @@ export const SkpDiagnosisModal: React.FC<SkpDiagnosisModalProps> = ({
                   Diagnosis Masalah & Rekomendasi Penempatan SKP
                 </h3>
                 <span className="text-[10px] bg-amber-400 text-blue-950 font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                  Asisten Cerdas Peksos
+                  Panduan Kasus
                 </span>
               </div>
               <p className="text-xs text-blue-200/90 mt-0.5">
@@ -287,7 +287,7 @@ export const SkpDiagnosisModal: React.FC<SkpDiagnosisModalProps> = ({
                 <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs space-y-1.5">
                   <h5 className="font-extrabold text-gray-900 flex items-center gap-1.5 text-xs text-indigo-950">
                     <BookOpen className="w-4 h-4 text-indigo-600" />
-                    Gambaran Kasus (Case Assessment)
+                    Gambaran Kasus di Lapangan
                   </h5>
                   <p className="text-gray-700 leading-relaxed text-[11.5px]">
                     {diagnosis.gambaranKasus}
@@ -314,7 +314,7 @@ export const SkpDiagnosisModal: React.FC<SkpDiagnosisModalProps> = ({
                 <div className="pt-1 space-y-1.5">
                   <span className="text-[10.5px] font-bold text-gray-800 block flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 text-teal-600" />
-                    Langkah-Langkah Praktis Penanganan Kasus (SOP Peksos):
+                    Langkah Penanganan di Lapangan:
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {diagnosis.tahapanIntervensi.map((step, idx) => (
@@ -334,7 +334,7 @@ export const SkpDiagnosisModal: React.FC<SkpDiagnosisModalProps> = ({
               <div className="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 shadow-2xs space-y-2">
                 <h5 className="font-extrabold text-amber-950 flex items-center gap-1.5 text-xs">
                   <Sparkles className="w-4 h-4 text-amber-600" />
-                  Penyelesaian Konkret & Narasi Solusi (Siap Masuk ke Formulir Laporan)
+                  Langkah Penyelesaian (Siap Masuk ke Formulir)
                 </h5>
                 <p className="text-gray-800 leading-relaxed text-[11.5px] bg-white p-3 rounded-xl border border-amber-200 font-medium">
                   {diagnosis.solusiLaporan}

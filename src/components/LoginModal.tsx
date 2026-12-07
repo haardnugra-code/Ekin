@@ -52,7 +52,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   showToast,
   exhaustedMessage,
   waliContactPhone = WALI_CONFIRMATION_KEY,
-  priceLabel = 'Rp 25.000 / 25 Generate',
+  priceLabel = 'Rp 25.000 / 25 Laporan',
 }) => {
   const [allTokens, setAllTokens] = useState<AccessToken[]>(() => getStoredTokens());
   const hasAnyPaidActiveToken = allTokens.some(
@@ -234,7 +234,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleAdminCreateCustomToken = (e: React.FormEvent) => {
     e.preventDefault();
     const created = generateToken(
-      newAdminTokenLabel || `Token Khusus (${newAdminTokenQuota} Generate)`,
+      newAdminTokenLabel || `Token Khusus (${newAdminTokenQuota} Laporan)`,
       30,
       newAdminTokenQuota,
       PACKAGE_PRICE_IDR,
@@ -245,7 +245,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setNewAdminTokenLabel('');
     refreshTokensList();
     showToast(
-      `Token Lunas ${created.code} (${newAdminTokenQuota}x Generate) berhasil dibuat oleh Admin!`,
+      `Token Lunas ${created.code} (${newAdminTokenQuota} Laporan) berhasil dibuat oleh Admin!`,
       'success'
     );
   };
@@ -253,7 +253,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleAdminTopUpToken = (id: string, code: string) => {
     topUpTokenQuota(id, 25, 'Top-Up oleh Admin');
     refreshTokensList();
-    showToast(`Kuota token ${code} berhasil ditambah +25 generate!`, 'success');
+    showToast(`Kuota token ${code} berhasil ditambah +25 laporan!`, 'success');
   };
 
   const handleAdminTogglePayment = (id: string) => {
@@ -291,7 +291,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <div className="text-xs font-bold text-amber-900">
-                Kuota 25 Generate Habis — Silakan Top-Up & Konfirmasi Pembayaran
+                Kuota 25 Laporan Habis — Silakan Isi Ulang &amp; Konfirmasi Pembayaran
               </div>
               <p className="text-xs text-amber-800 leading-relaxed">{exhaustedMessage}</p>
             </div>
@@ -311,7 +311,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               Aktivasi & Login Token Laporan
             </h2>
             <p className="text-xs text-[#5C6475] mt-1">
-              Token generate diterbitkan <strong className="text-[#1E2025]">setelah konfirmasi pembayaran manual</strong> ke Key Wali ({waliContactPhone}).
+              Token akses diterbitkan <strong className="text-[#1E2025]">setelah konfirmasi pembayaran manual</strong> ke Key Wali ({waliContactPhone}).
             </p>
           </div>
           <button
@@ -382,7 +382,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     : 'bg-[#F8FAFF] border-[#E2E8F5] text-[#64748B]'
                 }`}
               >
-                3. Token Generate Terbit
+                3. Token Akses Terbit
               </div>
             </div>
 
@@ -392,7 +392,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <div className="bg-[#F8FAFF] border border-[#DCE3F5] rounded-xl p-3.5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold text-[#1E2025]">
-                      Paket 25x Generate Laporan Kerja Formal
+                      Paket 25 Laporan Kerja Formal
                     </div>
                     <div className="text-[11px] text-[#5C6475]">
                       Pembayaran manual · Token diterbitkan setelah konfirmasi pembayaran
@@ -402,7 +402,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <div className="text-base font-extrabold text-[#3B58A6] tabular-nums">
                       Rp {PACKAGE_PRICE_IDR.toLocaleString('id-ID')}
                     </div>
-                    <div className="text-[10px] text-[#64748B]">25 Generate</div>
+                    <div className="text-[10px] text-[#64748B]">25 Laporan</div>
                   </div>
                 </div>
 
@@ -454,7 +454,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
-                  <strong>Penting:</strong> Pembayaran dilakukan secara <strong>manual</strong>. Kode Token Generate <strong>tidak langsung muncul</strong> sebelum Anda menyelesaikan konfirmasi pembayaran di Tahap 2 ke Key Wali (<strong>{waliContactPhone}</strong>).
+                  <strong>Penting:</strong> Pembayaran dilakukan secara <strong>manual</strong>. Kode Token Akses <strong>tidak langsung muncul</strong> sebelum Anda menyelesaikan konfirmasi pembayaran di Tahap 2 ke Key Wali (<strong>{waliContactPhone}</strong>).
                 </div>
 
                 <button
@@ -498,13 +498,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 {/* Status Token Masih Terkunci Sebelum Konfirmasi */}
                 <div className="bg-white border border-[#DCE3F5] rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-[#5C6475]">Status Penerbitan Token Generate:</span>
+                    <span className="text-[11px] text-[#5C6475]">Status Penerbitan Token Akses:</span>
                     <span className="text-[10px] font-bold text-amber-700 flex items-center gap-1">
                       <Lock className="w-3 h-3" /> MENUNGGU KONFIRMASI PEMBAYARAN
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#EEF2FA] border border-[#CBD5EE] text-[11px] text-[#284083] leading-relaxed">
-                    Kode Token Generate (25x Generate) akan <strong>diterbitkan otomatis segera setelah Anda mengirim konfirmasi pembayaran</strong> di bawah ini.
+                    Kode Token Akses (25 Laporan) akan <strong>diterbitkan otomatis segera setelah Anda mengirim konfirmasi pembayaran</strong> di bawah ini.
                   </div>
                 </div>
 
@@ -516,7 +516,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     </div>
                     <p className="text-[#5C6475]">
                       Transfer tepat <strong className="text-[#1E2025]">Rp 25.000</strong> untuk aktivasi kuota{' '}
-                      <strong className="text-[#1E2025]">25x Generate Laporan</strong>.
+                      <strong className="text-[#1E2025]">25 Laporan</strong>.
                     </p>
                   </div>
 
@@ -530,12 +530,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         {waliContactPhone}
                       </div>
                       <div className="text-[10px] text-[#5C6475]">
-                        Kirim bukti bayar ke Key Wali, lalu isi referensi di bawah agar Token Generate terbit
+                        Kirim bukti bayar ke Key Wali, lalu isi referensi di bawah agar Token Akses terbit
                       </div>
                     </div>
                     <a
                       href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                        `Halo Key Wali (${waliContactPhone}), saya ingin konfirmasi pembayaran paket 25x Generate Laporan (Rp 25.000).\nNo. Tagihan: ${pendingOrder.invoiceId}\nNama: ${pendingOrder.buyerName}\nMetode: ${pendingOrder.paymentMethod}`
+                        `Halo Key Wali (${waliContactPhone}), saya ingin konfirmasi pembayaran paket 25 Laporan (Rp 25.000).\nNo. Tagihan: ${pendingOrder.invoiceId}\nNama: ${pendingOrder.buyerName}\nMetode: ${pendingOrder.paymentMethod}`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -594,7 +594,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <span className="text-[11px] text-[#374151] leading-snug">
                     Saya menyatakan telah melakukan pembayaran sebesar{' '}
                     <strong className="text-[#1E2025]">Rp 25.000</strong> dan melakukan konfirmasi pembayaran ke{' '}
-                    <strong className="text-[#3B58A6]">Key Wali ({waliContactPhone})</strong> untuk paket 25x Generate Laporan.
+                    <strong className="text-[#3B58A6]">Key Wali ({waliContactPhone})</strong> untuk paket 25 Laporan.
                   </span>
                 </label>
 
@@ -627,11 +627,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <div className="bg-emerald-50/90 border border-emerald-300 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" /> Pembayaran Terkonfirmasi — Token Generate Terbit!
+                    <CheckCircle2 className="w-4 h-4" /> Pembayaran Terkonfirmasi — Token Akses Terbit!
                   </span>
                   <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-md border border-emerald-300">
                     Sisa {confirmedPaidToken.quotaTotal - confirmedPaidToken.quotaUsed}/
-                    {confirmedPaidToken.quotaTotal} Generate
+                    {confirmedPaidToken.quotaTotal} Laporan
                   </span>
                 </div>
 
@@ -736,7 +736,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <Lock className="w-4 h-4" /> Pembayaran Manual Belum Dikonfirmasi ({unpaidTokenTarget.invoiceId})
                 </div>
                 <p className="text-[11px] text-red-700 leading-relaxed">
-                  Tagihan ini berstatus <strong>BELUM LUNAS</strong> dan Token Generate belum diterbitkan. Silakan konfirmasi pembayaran Rp 25.000 ke Key Wali ({waliContactPhone}) terlebih dahulu.
+                  Tagihan ini berstatus <strong>BELUM LUNAS</strong> dan Token Akses belum diterbitkan. Silakan konfirmasi pembayaran Rp 25.000 ke Key Wali ({waliContactPhone}) terlebih dahulu.
                 </p>
                 <button
                   type="button"
@@ -749,14 +749,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </div>
             )}
 
-            {/* Jika token kehabisan kuota 25 generate */}
+            {/* Jika token kehabisan kuota 25 laporan */}
             {exhaustedTokenCode && (
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
                 <div className="text-xs font-bold text-amber-900">
-                  Kuota 25 Generate pada Token {exhaustedTokenCode} Telah Habis
+                  Kuota 25 Laporan pada Token {exhaustedTokenCode} Telah Habis
                 </div>
                 <p className="text-[11px] text-amber-800">
-                  Untuk menambah +25 generate lagi, silakan lakukan pembayaran ulang Rp 25.000 dan konfirmasi pembayaran.
+                  Untuk menambah +25 laporan lagi, silakan lakukan pembayaran ulang Rp 25.000 dan konfirmasi pembayaran.
                 </p>
                 {pendingOrder && (
                   <button
@@ -765,7 +765,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     className="w-full py-2 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Top-Up +25 Generate & Konfirmasi Pembayaran</span>
+                    <span>Isi Ulang +25 Laporan &amp; Konfirmasi Pembayaran</span>
                   </button>
                 )}
               </div>
@@ -802,7 +802,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           </div>
                           <div className="text-[10px] text-[#5C6475]">
                             {tok.isPaid
-                              ? `${tok.buyerName} · Sisa ${rem}/${tok.quotaTotal} Generate`
+                              ? `${tok.buyerName} · Sisa ${rem}/${tok.quotaTotal} Laporan`
                               : `${tok.buyerName} · Token terbit setelah konfirmasi pembayaran`}
                           </div>
                         </div>
@@ -921,7 +921,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   className="w-full py-2 bg-[#1E2025] hover:bg-[#2F3542] text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Masuk Langsung sebagai Admin (Unlimited Generate)</span>
+                  <span>Masuk Langsung sebagai Admin (Tanpa Batas)</span>
                 </button>
 
                 {/* Form Buat Token Lunas oleh Admin */}
@@ -944,7 +944,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       value={newAdminTokenQuota}
                       onChange={(e) => setNewAdminTokenQuota(Number(e.target.value) || 25)}
                       className="px-2.5 py-1.5 bg-white border border-[#CBD5EE] rounded-lg text-xs text-[#1E2025] tabular-nums"
-                      title="Jumlah Kuota Generate"
+                      title="Jumlah Kuota Laporan"
                     />
                   </div>
                   <button
@@ -952,7 +952,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     className="w-full py-1.5 bg-[#3B58A6] hover:bg-[#2F478A] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Terbitkan Token Lunas ({newAdminTokenQuota}x Generate)</span>
+                    <span>Terbitkan Token Lunas ({newAdminTokenQuota} Laporan)</span>
                   </button>
                 </form>
 
@@ -989,7 +989,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleAdminTopUpToken(t.id, t.code)}
-                            title="Tambah +25 Generate"
+                            title="Tambah +25 Laporan"
                             className="px-1.5 py-0.5 rounded bg-[#EEF2FA] hover:bg-[#DCE3F5] text-[10px] font-semibold text-[#284083] cursor-pointer"
                           >
                             +25

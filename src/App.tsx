@@ -151,7 +151,7 @@ export default function App() {
     judul: "BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK",
     subJudulPermasalahan: "",
     permasalahan: "Siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi).",
-    solusi: "Menerapkan pendekatan modifikasi perilaku (Behavioral) dengan teknik token economy, serta menata lingkungan belajar minim distraksi (Ecological Perspective).",
+    solusi: "Menerapkan pendekatan pembiasaan positif dengan sistem poin penghargaan, serta menata ruang belajar agar nyaman dan tenang.",
     standarTnd: "permensos_8_2022",
     fontJudul: "Arial, sans-serif",
     sizeJudul: "12pt",
@@ -174,10 +174,10 @@ export default function App() {
     tampilkanCoverPenelitian: false,
     gayaCoverPenelitian: "penelitian_resmi",
     subJudulCoverPenelitian: "LAPORAN KAJIAN INTERVENSI & PELAKSANAAN TUGAS PEKERJAAN SOSIAL",
-    keteranganCoverPenelitian: "Disusun sebagai Dokumen Pertanggungjawaban Kinerja dan Kajian Praktik Pekerjaan Sosial Berbasis Bukti (Evidence-Based Social Work Practice)",
+    keteranganCoverPenelitian: "Disusun sebagai Dokumen Pertanggungjawaban Kinerja dan Laporan Praktik Pekerjaan Sosial",
     aktifFiturJurnalIlmiah: false,
     namaJurnalIlmiah: "Jurnal Praktik Pekerjaan Sosial & Pengasuhan Terintegrasi — Vol. 4 No. 2 Tahun 2026",
-    metodologiPenelitian: "Penelitian Tindakan Praktik Pekerjaan Sosial (Action Research in Social Work) & Single-Subject Design (A-B)",
+    metodologiPenelitian: "Pendekatan Kasus Langsung Pekerjaan Sosial dan Evaluasi Perkembangan Peserta Didik",
     aktifFiturUpacara: false,
     aktifFiturKunjungan: false,
     sertakanDetailSuratTugas: false,
@@ -247,17 +247,17 @@ export default function App() {
     umum: "Dalam pelaksanaan tugas sebagai Wali Asuh di Sekolah Rakyat Terintegrasi 31 Palembang, kegiatan bimbingan dan pengasuhan kepada peserta didik dilaksanakan merespon dinamika asrama dimana ditemukan indikasi bahwa siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi). Kegiatan pendampingan ini dilakukan sebagai bentuk pengasuhan anak yang terintegrasi di lingkungan sekolah.",
     maksud: "Memberikan gambaran pelaksanaan intervensi pekerjaan sosial dan kegiatan bimbingan harian terkait permasalahan siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi).",
     tujuan: "Untuk mengontrol, membina, dan memberikan pendampingan yang tepat guna menyelesaikan kendala yang dihadapi peserta didik melalui intervensi yang terukur.",
-    ruang: "Ruang lingkup kegiatan difokuskan pada upaya menerapkan pendekatan modifikasi perilaku (behavioral) dengan teknik token economy, serta menata lingkungan belajar minim distraksi (ecological perspective) dalam kerangka pembinaan karakter dan pengasuhan peserta didik di Sekolah Rakyat.",
+    ruang: "Ruang lingkup kegiatan difokuskan pada upaya menerapkan pendekatan pembiasaan positif dengan sistem poin penghargaan, serta menata ruang belajar agar nyaman dan tenang dalam kerangka pembinaan karakter dan pengasuhan peserta didik di Sekolah Rakyat.",
     dasar: DEFAULT_DASAR_HUKUM,
-    kegiatan: "Kegiatan pendampingan dilaksanakan melalui observasi terarah, pendekatan persuasif, dan implementasi intervensi spesifik, yakni dengan menerapkan pendekatan modifikasi perilaku (behavioral) dengan teknik token economy, serta menata lingkungan belajar minim distraksi (ecological perspective). Proses ini melibatkan partisipasi aktif siswa agar menyadari tanggung jawabnya.",
-    hasil: "Siswa merespon intervensi dengan kooperatif, menunjukkan perubahan sikap yang lebih adaptif, serta kondisi emosional yang relatif stabil pasca diberikannya pendampingan.",
-    simpulan: "Kegiatan intervensi dan pendampingan terkait bimbingan dan pengajaran kepada siswa peserta didik berjalan dengan baik dan berhasil menekan perilaku maladaptif peserta didik.",
-    saran: `Diperlukan monitoring lanjutan secara konsisten serta kolaborasi dengan pihak pendidik/sekolah untuk memastikan keberlanjutan perubahan perilaku peserta didik.`,
+    kegiatan: "Kegiatan pendampingan dilaksanakan melalui observasi langsung, pendekatan persuasif, serta penerapan pembiasaan positif dengan sistem poin penghargaan dan penataan ruang belajar yang nyaman dan tenang. Proses ini melibatkan partisipasi aktif siswa agar menyadari tanggung jawabnya.",
+    hasil: "Siswa merespon pendampingan dengan baik, menunjukkan perubahan sikap yang lebih tertib, serta kondisi emosional yang lebih tenang setelah diberikan bimbingan.",
+    simpulan: "Kegiatan pendampingan terkait bimbingan dan pengajaran kepada siswa peserta didik berjalan dengan baik dan membantu memperbaiki kebiasaan belajar peserta didik.",
+    saran: `Diperlukan pemantauan lanjutan secara konsisten serta kerja sama dengan pihak guru dan sekolah agar perubahan perilaku siswa tetap terjaga.`,
     rekomendasi: generateDynamicRecommendation({
       rhk: "1",
       judul: "BIMBINGAN DAN PENGAJARAN KEPADA SISWA PESERTA DIDIK",
-      permasalahan: "siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri (indikasi inatensi)",
-      solusi: "menerapkan pendekatan modifikasi perilaku (behavioral) dengan teknik token economy, serta menata lingkungan belajar minim distraksi (ecological perspective)"
+      permasalahan: "siswa menunjukkan gejala kurang konsentrasi, mudah terdistraksi, dan kesulitan memusatkan perhatian saat jam belajar mandiri",
+      solusi: "menerapkan pendekatan pembiasaan positif dengan sistem poin penghargaan, serta menata ruang belajar agar nyaman dan tenang"
     }),
     penutup: "Demikian laporan kegiatan harian ini disusun sebagai bentuk pertanggungjawaban pelaksanaan tugas pendampingan dan pengasuhan peserta didik di Sekolah Rakyat Terintegrasi 31 Palembang agar dapat dipergunakan sebagaimana mestinya.",
     tempat: "Palembang",
@@ -652,8 +652,8 @@ export default function App() {
   // Idle edit reminder & browser tab indicator so user doesn't forget to generate
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      const baseTitle = document.title.replace(/^\(Belum Generate\)\s*/i, '');
-      document.title = needsRegenerate ? `(Belum Generate) ${baseTitle}` : baseTitle;
+      const baseTitle = document.title.replace(/^\((Belum Generate|Belum Tersusun)\)\s*/i, '');
+      document.title = needsRegenerate ? `(Belum Tersusun) ${baseTitle}` : baseTitle;
     }
 
     if (!isLoggedIn || !needsRegenerate) return;
@@ -662,7 +662,7 @@ export default function App() {
     const timer = setTimeout(() => {
       remindedFpRef.current = currentFingerprint;
       showToast(
-        '⏰ Pengingat: Data laporan telah diubah — jangan lupa klik Generate Laporan agar dokumen & nomor surat terbarui!',
+        '⏰ Pengingat: Data laporan telah diubah — jangan lupa klik Buat Laporan agar dokumen & nomor surat terbarui!',
         'info'
       );
     }, 18000);
@@ -690,7 +690,7 @@ export default function App() {
     if (!quotaCheck.allowed) {
       const msg =
         quotaCheck.message ||
-        "Kuota 25x Generate Laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 generate laporan lagi.";
+        "Kuota 25 laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
       setExhaustedMessage(msg);
       setIsLoggedIn(false);
       showToast(msg, "error");
@@ -770,15 +770,15 @@ export default function App() {
     markReportGenerated(updatedInputs);
 
     const quotaInfo = quotaCheck.isUnlimited
-      ? "Kuota: Unlimited (Admin)"
-      : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Generate`;
+      ? "Kuota: Tanpa Batas (Admin)"
+      : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
     showToast(
-      `Laporan RHK ${updatedInputs.rhk === 'custom' ? 'Custom' : updatedInputs.rhk} di-generate! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
+      `Laporan RHK ${updatedInputs.rhk === 'custom' ? 'Khusus' : updatedInputs.rhk} berhasil disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
       "success"
     );
   }, [inputs, showToast, commitAutoJsonOnGenerate, markReportGenerated]);
 
-  // AI Generation via Gemini API (/api/generate-ai)
+  // Penyusunan Otomatis via Endpoint Server (/api/generate-ai)
   const generateAI = useCallback(async () => {
     if (!inputs.permasalahan || !inputs.solusi) {
       showToast("Harap isi permasalahan dan solusi terlebih dahulu!", "error");
@@ -786,7 +786,7 @@ export default function App() {
     }
 
     if (isActuallyOffline) {
-      showToast("⚡ Mode Offline Aktif: Menyusun narasi menggunakan Mesin Penyusun Lokal.", "info");
+      showToast("⚡ Mode Offline Aktif: Menyusun narasi menggunakan penyusun lokal.", "info");
       generateReportText();
       return;
     }
@@ -796,7 +796,7 @@ export default function App() {
     if (!quotaCheck.allowed) {
       const msg =
         quotaCheck.message ||
-        "Kuota 25x Generate Laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 generate laporan lagi.";
+        "Kuota 25 laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
       setExhaustedMessage(msg);
       setIsLoggedIn(false);
       showToast(msg, "error");
@@ -884,10 +884,10 @@ export default function App() {
       markReportGenerated(updatedInputs);
 
       const quotaInfo = quotaCheck.isUnlimited
-        ? "Kuota: Unlimited (Admin)"
-        : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Generate`;
+        ? "Kuota: Tanpa Batas (Admin)"
+        : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
       showToast(
-        `✨ AI menyusun laporan! No. Surat: ${nextNomorSurat} · ${quotaInfo} · JSON tersimpan.`,
+        `Bahasa laporan berhasil diperhalus! No. Surat: ${nextNomorSurat} · ${quotaInfo} · Data tersimpan.`,
         "success"
       );
     } catch (err: any) {
@@ -898,7 +898,7 @@ export default function App() {
     }
   }, [inputs, outputs, showToast, generateReportText, isActuallyOffline, commitAutoJsonOnGenerate, markReportGenerated]);
 
-  // Fitur Tulis Masalah -> AI Buat Laporan Sesuai Masalah & Penyelesaian (Seluruh RHK)
+  // Fitur Tulis Masalah -> Susun Laporan Sesuai Masalah & Penyelesaian (Seluruh RHK)
   const generateFromProblem = useCallback(
     async (problemText: string, enableSpecialMode?: boolean) => {
       const rawMasalah = (problemText || inputs.permasalahan || "").trim();
@@ -907,13 +907,13 @@ export default function App() {
         return;
       }
 
-      // 0. Periksa dan potong 1 kuota generate laporan dari token (Rp 25.000 = 25 Generate)
+      // 0. Periksa dan potong 1 kuota laporan dari token (Rp 25.000 = 25 Laporan)
       const quotaCheck = consumeGenerateQuota();
       setTokenSession(checkActiveTokenSession());
       if (!quotaCheck.allowed) {
         const msg =
           quotaCheck.message ||
-          "Kuota 25x Generate Laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 generate laporan lagi.";
+          "Kuota 25 laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
         setExhaustedMessage(msg);
         setIsLoggedIn(false);
         showToast(msg, "error");
@@ -1017,7 +1017,7 @@ export default function App() {
         });
 
         if (!res.ok) {
-          throw new Error("Server AI fallback");
+          throw new Error("Server fallback");
         }
 
         const data = await res.json();
@@ -1080,20 +1080,20 @@ export default function App() {
         markReportGenerated(finalInputs);
 
         const quotaInfo = quotaCheck.isUnlimited
-          ? "Kuota: Unlimited (Admin)"
-          : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Generate`;
+          ? "Kuota: Tanpa Batas (Admin)"
+          : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
         showToast(
-          `✨ AI menyusun RHK ${resolvedRhk}! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
+          `Laporan RHK ${resolvedRhk} berhasil disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
           "success"
         );
       } catch {
         commitAutoJsonOnGenerate(baselineInputs, baselineOutputs);
         markReportGenerated(baselineInputs);
         const quotaInfo = quotaCheck.isUnlimited
-          ? "Kuota: Unlimited (Admin)"
-          : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Generate`;
+          ? "Kuota: Tanpa Batas (Admin)"
+          : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
         showToast(
-          `✨ Laporan RHK ${localSpecial.recommendedRhk} disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
+          `Laporan RHK ${localSpecial.recommendedRhk} berhasil disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
           "success"
         );
       } finally {
@@ -1351,7 +1351,7 @@ export default function App() {
 
   const handlePrint = useCallback(() => {
     if (needsRegenerate) {
-      showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum di-generate. Klik Generate agar isi terbaru ikut tercetak!', 'info');
+      showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum diterapkan. Klik Buat Laporan agar isi terbaru ikut tercetak!', 'info');
     }
     const triggerPrint = () => {
       const originalTitle = document.title;
@@ -1376,7 +1376,7 @@ export default function App() {
 
   const handleExportDocx = useCallback(async () => {
     if (needsRegenerate) {
-      showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum di-generate. Klik Generate agar Word berisi pembaruan terbaru!', 'info');
+      showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum diterapkan. Klik Buat Laporan agar Word berisi pembaruan terbaru!', 'info');
     }
     setIsExportingDocx(true);
     try {
@@ -1516,7 +1516,7 @@ export default function App() {
     setTokenSession({ isValid: false });
     setExhaustedMessage(null);
     setIsLoggedIn(false);
-    showToast('Berhasil keluar. Silakan masukkan token atau beli paket 25 generate.', 'info');
+    showToast('Berhasil keluar. Silakan masukkan token akses atau pesan paket 25 laporan.', 'info');
   }, [showToast]);
 
   return (
@@ -1637,21 +1637,21 @@ export default function App() {
         </div>
       )}
 
-      {/* Soft-Modern Top Navigation Bar (Responsive for Mobile, Tablet & Desktop) */}
+      {/* Clean Architectural Top Navigation Bar */}
       <header
         id="topbar"
-        className={`px-2.5 sm:px-6 pt-2.5 sm:pt-3 pb-2 bg-[#F5F6F8] shrink-0 z-30 print:hidden ${
+        className={`bg-white border-b border-[#E5E7EB] shrink-0 z-30 print:hidden ${
           isFocusMode ? 'hidden' : ''
         }`}
       >
-        <div className="max-w-[1440px] mx-auto bg-white border border-[#ECEEF2] shadow-[0_2px_12px_rgba(17,19,21,0.03)] rounded-2xl sm:rounded-full px-2.5 sm:px-4 min-h-13 sm:h-14 py-1.5 sm:py-0 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Zone 1: Brand Pill + Contextual Panel Toggle in Editor Mode */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+          {/* Zone 1: Brand + Contextual Sidebar Toggle in Editor Mode */}
+          <div className="flex items-center gap-2 shrink-0">
             {activeView === 'editor' && (
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-[#111315] hover:bg-[#F5F6F8] transition-colors cursor-pointer border border-[#ECEEF2] bg-white flex items-center justify-center shrink-0"
+                className="w-8 h-8 rounded-lg text-[#111315] hover:bg-[#F3F4F6] transition-colors cursor-pointer border border-[#E5E7EB] bg-white flex items-center justify-center shrink-0"
                 title={isSidebarOpen ? 'Sembunyikan Panel Input' : 'Tampilkan Panel Input'}
               >
                 <Menu className="w-4 h-4" />
@@ -1660,26 +1660,26 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('dashboard')}
-              className="flex items-center gap-2 pl-1 pr-2.5 sm:pl-1.5 sm:pr-3.5 py-1 sm:py-1.5 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 py-1 pr-2 rounded-lg hover:bg-[#F9FAFB] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#1B1D21] text-white flex items-center justify-center text-[10px] sm:text-[11px] font-bold">
+              <span className="w-7 h-7 rounded-lg bg-[#111315] text-white flex items-center justify-center text-[11px] font-bold">
                 eK
               </span>
-              <span className="text-xs sm:text-sm font-bold tracking-tight text-[#111315]">
+              <span className="text-sm font-bold tracking-tight text-[#111315]">
                 e-Kinerja
               </span>
             </button>
           </div>
 
-          {/* Zone 2: Center Pill Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5">
+          {/* Zone 2: Clean Single-Line Navigation Tabs */}
+          <nav className="hidden md:flex items-center gap-1">
             <button
               type="button"
               onClick={() => setActiveView('dashboard')}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeView === 'dashboard'
-                  ? 'bg-[#1B1D21] text-white shadow-xs'
-                  : 'bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2]'
+                  ? 'bg-[#111315] text-white'
+                  : 'text-[#4B5563] hover:text-[#111315] hover:bg-[#F3F4F6]'
               }`}
             >
               Dashboard
@@ -1692,10 +1692,10 @@ export default function App() {
                   setIsSidebarOpen(true);
                 }
               }}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeView === 'editor'
-                  ? 'bg-[#1B1D21] text-white shadow-xs'
-                  : 'bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2]'
+                  ? 'bg-[#111315] text-white'
+                  : 'text-[#4B5563] hover:text-[#111315] hover:bg-[#F3F4F6]'
               }`}
             >
               Editor Laporan
@@ -1703,21 +1703,21 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsCalendarOpen(true)}
-              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4B5563] hover:text-[#111315] hover:bg-[#F3F4F6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Kalender
             </button>
             <button
               type="button"
               onClick={() => setIsPustakaOpen(true)}
-              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F6F8] text-[#4B5563] hover:text-[#111315] hover:bg-[#ECEEF2] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4B5563] hover:text-[#111315] hover:bg-[#F3F4F6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Pustaka RHK
             </button>
             <button
               type="button"
               onClick={() => setIsTutorialOpen(true)}
-              className="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#EEF2FA] text-[#284083] hover:bg-[#DCE3F5] transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#284083] hover:bg-[#EEF2FA] transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
               title="Buka Tutorial Pengaturan Sekolah & Akun JSON"
             >
               <GraduationCap className="w-3.5 h-3.5" />
@@ -1725,13 +1725,12 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Utility Buttons + Mobile-Accessible Export Actions */}
+          {/* Zone 3: Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Mobile view switch */}
             <button
               type="button"
               onClick={() => setActiveView((prev) => (prev === 'dashboard' ? 'editor' : 'dashboard'))}
-              className="md:hidden px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#1B1D21] text-white cursor-pointer whitespace-nowrap shrink-0"
+              className="md:hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#111315] text-white cursor-pointer whitespace-nowrap shrink-0"
             >
               {activeView === 'dashboard' ? 'Editor' : 'Dashboard'}
             </button>
@@ -1742,7 +1741,7 @@ export default function App() {
                   type="button"
                   onClick={handleExportDocx}
                   disabled={isExportingDocx}
-                  className="flex px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#111315] bg-[#F5F6F8] hover:bg-[#ECEEF2] rounded-full items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="flex px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[#111315] bg-[#F3F4F6] hover:bg-[#E5E7EB] rounded-lg items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                   title="Unduh Dokumen Microsoft Word (.docx)"
                 >
                   {isExportingDocx ? (
@@ -1755,7 +1754,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="flex px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#1B1D21] hover:bg-[#2C2F36] rounded-full items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-[#111315] hover:bg-[#27272A] rounded-lg items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title="Cetak atau Simpan sebagai PDF"
                 >
                   <Printer className="w-3.5 h-3.5" />
@@ -1764,41 +1763,37 @@ export default function App() {
               </>
             )}
 
-            {/* Tutorial Sekolah & Akun JSON Quick Button (Mobile & Desktop) */}
             <button
               type="button"
               onClick={() => setIsTutorialOpen(true)}
-              className="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EEF2FA] hover:bg-[#DCE3F5] text-[#284083] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="md:hidden w-8 h-8 rounded-lg bg-[#EEF2FA] text-[#284083] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title="Tutorial Pengaturan Sekolah & Akun JSON"
             >
               <GraduationCap className="w-4 h-4" />
             </button>
 
-            {/* Settings Gear Button (Opens Settings + Plugin Landing Page) */}
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111315] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111315] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title="Pengaturan Fitur & Plugin Landing Page"
             >
               <Settings className="w-4 h-4" />
             </button>
 
-            {/* Spell Check / KBBI Quick Button */}
             <button
               type="button"
               onClick={() => setIsSpellCheckOpen(true)}
-              className="hidden sm:flex w-9 h-9 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111315] items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="hidden sm:flex w-8 h-8 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111315] items-center justify-center transition-colors cursor-pointer shrink-0"
               title="Cek Ejaan KBBI"
             >
-              <Sparkles className="w-4 h-4 text-[#16B34A]" />
+              <Sparkles className="w-4 h-4 text-[#16A34A]" />
             </button>
 
-            {/* Profile / Token Quota Avatar Button */}
             <button
               type="button"
               onClick={() => setIsTokenManagerOpen(true)}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#1C75FF] to-[#1D4ED8] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-lg bg-[#1C75FF] text-white text-[11px] font-bold flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer shrink-0"
               title={
                 tokenSession.isUnlimited
                   ? `${inputs.nama || 'Admin'} · Kuota Unlimited`
@@ -1815,15 +1810,15 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Secondary Quick Nav Strip (Scrollable on Phones/Tablets) */}
-        <div className="md:hidden mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 px-0.5 no-scrollbar">
+        {/* Mobile Quick Nav Strip */}
+        <div className="md:hidden px-3 py-1.5 border-t border-[#F3F4F6] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveView('dashboard')}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               activeView === 'dashboard'
-                ? 'bg-[#1B1D21] text-white'
-                : 'bg-white border border-[#ECEEF2] text-[#4B5563]'
+                ? 'bg-[#111315] text-white'
+                : 'bg-[#F3F4F6] text-[#4B5563]'
             }`}
           >
             Dashboard
@@ -1834,10 +1829,10 @@ export default function App() {
               setActiveView('editor');
               setIsSidebarOpen(true);
             }}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               activeView === 'editor'
-                ? 'bg-[#1B1D21] text-white'
-                : 'bg-white border border-[#ECEEF2] text-[#4B5563]'
+                ? 'bg-[#111315] text-white'
+                : 'bg-[#F3F4F6] text-[#4B5563]'
             }`}
           >
             Input & RHK
@@ -1845,21 +1840,21 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsCalendarOpen(true)}
-            className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#ECEEF2] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#F3F4F6] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Kalender
           </button>
           <button
             type="button"
             onClick={() => setIsPustakaOpen(true)}
-            className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#ECEEF2] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#F3F4F6] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Pustaka RHK
           </button>
           <button
             type="button"
             onClick={() => setIsSpellCheckOpen(true)}
-            className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#ECEEF2] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#F3F4F6] text-[#4B5563] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Cek KBBI
           </button>
@@ -1995,8 +1990,8 @@ export default function App() {
                     title="Lihat Sisa Kuota Token atau Buka Panel Administrator (License92)"
                   >
                     {tokenSession.isUnlimited
-                      ? 'Kuota: Unlimited (Admin)'
-                      : `Kuota Token: ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25} Generate`}
+                      ? 'Kuota: Tanpa Batas (Admin)'
+                      : `Kuota Token: ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25} Laporan`}
                   </button>
                   <span aria-hidden="true">·</span>
                   <button
@@ -2043,13 +2038,13 @@ export default function App() {
                   <div className="min-w-0">
                     <p className="text-xs font-bold leading-snug">
                       {needsRegenerate
-                        ? 'Pengingat: Data RHK / formulir telah diubah dan belum di-generate!'
-                        : 'Pengingat Harian: Anda belum men-generate laporan hari ini.'}
+                        ? 'Pengingat: Data RHK atau formulir telah diubah dan belum diterapkan!'
+                        : 'Pengingat Harian: Anda belum menyusun laporan hari ini.'}
                     </p>
                     <p className="text-[11px] opacity-85 leading-snug">
                       {needsRegenerate
-                        ? 'Klik Generate Laporan agar isi Naskah Dinas, parafrase terbaru, dan Nomor Surat terbarui ke pratinjau & arsip.'
-                        : 'Memilih kategori RHK otomatis men-generate laporan, atau klik tombol di kanan untuk men-generate draf saat ini.'}
+                        ? 'Klik Buat Laporan agar isi Naskah Dinas dan Nomor Surat terbarui ke pratinjau & arsip.'
+                        : 'Memilih kategori RHK otomatis menyusun laporan, atau klik tombol di kanan untuk menyusun draf saat ini.'}
                     </p>
                   </div>
                 </div>
@@ -2064,7 +2059,7 @@ export default function App() {
                     }`}
                   >
                     <Wand2 className="w-3.5 h-3.5" />
-                    <span>Generate Laporan Sekarang</span>
+                    <span>Buat Laporan Sekarang</span>
                   </button>
                   {!needsRegenerate && (
                     <button

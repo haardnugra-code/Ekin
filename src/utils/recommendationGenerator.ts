@@ -123,7 +123,7 @@ export function generateDynamicRecommendation(
 
   if (style === 'technical') {
     const pt1 = `1. Menerapkan secara konsisten pendekatan intervensi, yakni dengan ${sLower} sebagai langkah terukur penanganan masalah ${mLower}.`;
-    let pt2 = `2. Melakukan penataan lingkungan pengasuhan dan pengkondisian iklim asrama yang kondusif (ecological perspective) untuk mendukung perubahan perilaku peserta didik.`;
+    let pt2 = `2. Melakukan penataan lingkungan pengasuhan dan menciptakan suasana asrama yang kondusif untuk mendukung perubahan perilaku peserta didik.`;
     if (category === 'penugasan_direktur') {
       if (jLower.includes('self-care') || jLower.includes('burnout')) {
         pt2 = `2. Menjadwalkan evaluasi berkala implementasi Agenda Self-Care 30-60-90 Hari serta pembiasaan Jurnal Syukur untuk menjaga stabilitas kesehatan mental dan mencegah risiko vicarious trauma pada Wali Asuh.`;

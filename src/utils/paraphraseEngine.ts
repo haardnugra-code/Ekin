@@ -135,7 +135,7 @@ export const KEMENSOS_KNOWLEDGE_BASE: Record<KnowledgeDomain, KnowledgeDomainEnt
       'Cognitive Behavioral Therapy (CBT) Dasar (Beck, 2011), Motivational Interviewing, dan Peer-Resistance Skill Training guna memutus ketergantungan nikotin dan tekanan konformitas sebaya',
     rujukanRegulasi:
       'Peraturan Kawasan Tanpa Rokok (KTR) Lingkungan Pendidikan Kemensos RI dan UU Nomor 35 Tahun 2014 tentang Perlindungan Anak',
-    pendekatanPeksos: 'CBT Dasar, Motivational Interviewing, dan Penataan Ekosistem Bebas Rokok',
+    pendekatanPeksos: 'CBT Dasar, Motivational Interviewing, dan Penataan Lingkungan Asrama Bebas Rokok',
     indikatorCapaian: [
       'peserta didik memahami risiko medis serta konsekuensi tata tertib terkait rokok konvensional maupun rokok elektrik (vape)',
       'tidak ditemukannya kepemilikan maupun aktivitas merokok di area kamar mandi, sudut asrama, maupun lingkungan sekolah',
@@ -224,7 +224,7 @@ export const KEMENSOS_KNOWLEDGE_BASE: Record<KnowledgeDomain, KnowledgeDomainEnt
     domain: 'pelatihan',
     labelResmi: 'Pengembangan Kompetensi Kedinasan dan Diklat Pusdiklatbangprof Kemensos RI',
     landasanKonsep:
-      'Continuous Professional Development (CPD) dan Evidence-Based Social Work Practice (Suharto, 2014; Pusdiklatbangprof Kemensos RI, 2026) untuk meningkatkan mutu pencatatan kasus dan layanan pengasuhan',
+      'pengembangan kompetensi berkelanjutan dan praktik pekerjaan sosial berbasis catatan lapangan (Suharto, 2014; Pusdiklatbangprof Kemensos RI, 2026) untuk meningkatkan mutu pencatatan kasus dan layanan pengasuhan',
     rujukanRegulasi:
       'Surat Tugas Pimpinan, Kurikulum Diklat Pusdiklatbangprof Kemensos RI, dan PermenPANRB Nomor 6 Tahun 2022',
     pendekatanPeksos: 'Andragogi Terapan, Focus Group Discussion (FGD), dan Rencana Aksi Tindak Lanjut (RATL)',
@@ -309,7 +309,7 @@ export const KEMENSOS_KNOWLEDGE_BASE: Record<KnowledgeDomain, KnowledgeDomainEnt
       'pemberian umpan balik apresiatif atas peningkatan kedisiplinan serta ketelitian pengerjaan tugas'
     ],
     kendalaLazim: [
-      'kelelahan kognitif pada malam hari serta distraksi suara dari aktivitas kelompok di ruang bersama',
+      'rasa lelah setelah belajar di sekolah pada malam hari serta gangguan suara dari aktivitas kelompok di ruang bersama',
       'kesulitan memahami sebagian materi pelajaran tertentu yang memerlukan pendampingan tutor sebaya'
     ]
   },
@@ -356,7 +356,7 @@ export const KEMENSOS_KNOWLEDGE_BASE: Record<KnowledgeDomain, KnowledgeDomainEnt
     ],
     kendalaLazim: [
       'perbedaan latar belakang temperamen remaja yang memicu kesalahpahaman dalam kehidupan komunal asrama',
-      'fluktuasi emosi rindu rumah atau tekanan adaptasi pada fase awal tinggal di lingkungan berasrama'
+      'naik-turunnya rasa rindu rumah atau tekanan penyesuaian pada awal masa tinggal di asrama'
     ]
   },
   umum: {
@@ -516,12 +516,12 @@ const LEXICAL_PARAPHRASE_PAIRS: Array<[RegExp, string[]]> = [
   [/\bSiswa\b/g, ['Peserta didik', 'Anak asuh', 'Warga belajar asrama', 'Siswa binaan']],
   [/\bsiswa\b/g, ['peserta didik', 'anak asuh', 'warga belajar asrama', 'siswa binaan']],
   [/\bmenunjukkan\b/g, ['memperlihatkan', 'mengindikasikan', 'menampakkan', 'mencerminkan']],
-  [/\bmelakukan\b/g, ['menjalankan', 'melaksanakan', 'menerapkan', 'mengimplementasikan']],
-  [/\bmemberikan\b/g, ['menghadirkan', 'menyampaikan', 'memfasilitasi', 'menyalurkan']],
+  [/\bmelakukan\b/g, ['menjalankan', 'melaksanakan', 'menerapkan', 'mengupayakan']],
+  [/\bmemberikan\b/g, ['menghadirkan', 'menyampaikan', 'memfasilitasi', 'memberi']],
   [/\bmembantu\b/g, ['mendampingi', 'memfasilitasi', 'menunjang', 'membimbing']],
-  [/\bmemastikan\b/g, ['menjamin', 'mengawal', 'mengupayakan', 'memverifikasi']],
+  [/\bmemastikan\b/g, ['menjamin', 'mengawal', 'mengupayakan', 'memeriksa']],
   [/\bmengatasi\b/g, ['menangani', 'menuntaskan', 'mengurai', 'menanggulangi']],
-  [/\blingkungan asrama\b/gi, ['ekosistem hunian asrama', 'lingkungan tempat tinggal asrama', 'tata kehidupan asrama', 'lingkungan pembinaan berasrama']],
+  [/\blingkungan asrama\b/gi, ['suasana kehidupan asrama', 'lingkungan tempat tinggal asrama', 'tata kehidupan asrama', 'lingkungan pembinaan asrama']],
   [/\bsecara konsisten\b/gi, ['secara berkesinambungan', 'secara teratur dan disiplin', 'secara berkelanjutan', 'dengan ketekunan terukur']],
   [/\bsecara bertahap\b/gi, ['melalui tahapan progresif', 'secara berjenjang', 'secara sistematis langkah demi langkah']],
   [/\bpendekatan persuasif\b/gi, ['komunikasi persuasif yang humanis', 'pendekatan dialogis yang empatik', 'pembinaan persuasif ramah anak']],
@@ -646,7 +646,7 @@ export function generateParaphrasedFormalReport(
       `Sejalan dengan mandat peningkatan kualitas pelayanan peserta didik berasrama pada ${rhkLabel} di ${unitKerja}`,
       `Berdasarkan hasil pemantauan lapangan dan tanggung jawab profesional Wali Asuh pada ${rhkLabel} di ${unitKerja}`,
       `Mengacu pada tata kelola pengasuhan berasrama Kementerian Sosial RI dalam lingkup ${rhkLabel} di ${unitKerja}`,
-      `Dalam upaya menjaga keteraturan ekosistem pembinaan peserta didik pada ${rhkLabel} di ${unitKerja}`,
+      `Dalam upaya menjaga keteraturan suasana pembinaan peserta didik pada ${rhkLabel} di ${unitKerja}`,
       `Bertolak dari pelaksanaan tugas harian pengasuhan dan pendampingan sosial pada ${rhkLabel} di ${unitKerja}`
     ],
     rng
@@ -696,7 +696,7 @@ export function generateParaphrasedFormalReport(
 
   const tujuan = pickOne(
     [
-      `Tujuan pelaksanaan kegiatan ini adalah mengendalikan dinamika permasalahan secara persuasif, mengimplementasikan ${solusiPara1}, serta memastikan ${capaianPick1}.`,
+      `Tujuan pelaksanaan kegiatan ini adalah mengendalikan dinamika permasalahan secara persuasif, menjalankan ${solusiPara1}, serta memastikan ${capaianPick1}.`,
       `Kegiatan ini bertujuan memberikan pendampingan terukur melalui ${solusiPara1} guna mewujudkan ${capaianPick1} di lingkungan ${unitKerja}.`,
       `Tujuan utama intervensi adalah memulihkan kestabilan perilaku peserta didik dengan cara ${solusiPara1} sehingga ${capaianPick1} dapat tercapai secara nyata.`,
       `Secara khusus, kegiatan ini ditujukan untuk membina kesadaran diri peserta didik melalui ${solusiPara1}, mendorong kemandirian adaptif, dan memastikan ${capaianPick1}.`,
@@ -711,10 +711,10 @@ export function generateParaphrasedFormalReport(
   // =========================================================================
   const ruang = pickOne(
     [
-      `Ruang lingkup laporan ini mencakup tahap identifikasi awal dinamika ${masalahPara2}, pelaksanaan intervensi berupa ${solusiPara2}, serta evaluasi perkembangan pada domain ${kb.labelResmi} di ${unitKerja}.`,
-      `Batasan pembahasan meliputi asesmen faktor pemicu kasus di lapangan, implementasi langkah operasional ${solusiPara2}, pengawalan ${monitoringPick}, hingga perumusan rekomendasi lanjutan.`,
+      `Ruang lingkup laporan ini mencakup tahap identifikasi awal dinamika ${masalahPara2}, pelaksanaan intervensi berupa ${solusiPara2}, serta evaluasi perkembangan pada bidang ${kb.labelResmi} di ${unitKerja}.`,
+      `Batasan pembahasan meliputi penelaahan faktor pemicu kasus di lapangan, pelaksanaan langkah kerja ${solusiPara2}, pengawalan ${monitoringPick}, hingga perumusan rekomendasi lanjutan.`,
       `Lingkup kegiatan kerja dinas difokuskan pada pendampingan langsung peserta didik melalui ${solusiPara2} dalam kerangka ${kb.pendekatanPeksos} pada lingkup ${unitKerja}.`,
-      `Cakupan pelaksanaan tugas meliputi pengondisian ekosistem asrama, pelaksanaan dialog pembinaan, penerapan ${solusiPara2}, serta pencatatan hasil pengamatan pada log kinerja Wali Asuh.`,
+      `Cakupan pelaksanaan tugas meliputi penataan suasana asrama yang nyaman, pelaksanaan dialog pembinaan, penerapan ${solusiPara2}, serta pencatatan hasil pengamatan pada log kinerja Wali Asuh.`,
       `Ruang lingkup kegiatan diarahkan pada tiga fase utama, yakni penelaahan situasi peserta didik, penerapan tindakan ${solusiPara2}, dan verifikasi capaian ${capaianPick1}.`,
       `Pembahasan dalam laporan kerja ini dibatasi pada intervensi ${rhkLabel} terkait ${jLower}, mencakup tindakan kuratif-persuasif ${solusiPara2} serta langkah preventif bersama pihak terkait.`
     ],
@@ -754,9 +754,9 @@ export function generateParaphrasedFormalReport(
       `Adapun tahapan yang dijalankan meliputi: (1) observasi situasi dan pendekatan persuasif guna memetakan kondisi ${masalahPara2}; (2) penyampaian dialog reflektif serta kesepakatan komitmen perubahan bersama peserta didik; (3) pelaksanaan intervensi inti yaitu ${solusiPara1}; dan (4) pemantauan tindak lanjut melalui ${monitoringPick}.`,
       `Secara teknis, kegiatan berlangsung melalui empat langkah terpadu: pertama, penjangkauan empatik untuk mendalami penyebab ${masalahPara2}; kedua, penetapan target perbaikan perilaku yang disepakati bersama; ketiga, penerapan tindakan ${solusiPara1}; serta keempat, evaluasi langsung disertai ${monitoringPick}.`,
       `Langkah konkret di lapangan diawali dengan klarifikasi terbuka bersama peserta didik mengenai situasi ${masalahPara2}, dilanjutkan dengan penguatan motivasi serta implementasi ${solusiPara1}, dan ditutup dengan pencatatan perkembangan untuk kepentingan ${monitoringPick}.`,
-      `Proses pendampingan diawali dari asesmen mikro atas gejala ${masalahPara2}, kemudian diteruskan dengan fasilitasi perubahan melalui ${solusiPara1}, serta diiringi pengawalan konsisten berupa ${monitoringPick} agar hasil pembinaan melekat.`,
+      `Proses pendampingan diawali dari pengamatan awal atas gejala ${masalahPara2}, kemudian diteruskan dengan fasilitasi perubahan melalui ${solusiPara1}, serta diiringi pengawalan konsisten berupa ${monitoringPick} agar hasil pembinaan melekat.`,
       `Pelaksanaan tugas diwujudkan melalui pengamatan awal perilaku, penyusunan kesepakatan pembinaan tanpa kekerasan, eksekusi langkah utama yakni ${solusiPara1}, serta pengawasan lanjutan pada aspek ${monitoringPick}.`,
-      `Wali Asuh mengawali kegiatan dengan membangun suasana dialogis yang aman, mengurai faktor pendorong ${masalahPara2}, mengimplementasikan strategi ${solusiPara1}, serta melakukan pengecekan berkala berupa ${monitoringPick}.`
+      `Wali Asuh mengawali kegiatan dengan membangun suasana dialogis yang aman, mengurai faktor pendorong ${masalahPara2}, menjalankan strategi ${solusiPara1}, serta melakukan pengecekan berkala berupa ${monitoringPick}.`
     ],
     rng
   );
@@ -894,14 +894,14 @@ export function generateParaphrasedFormalReport(
     rng
   )}`;
 
-  const khususTujuan = `1. Tujuan Umum:\n   Mewujudkan keberfungsian sosial, ketertiban karakter, dan kesejahteraan peserta didik di ${unitKerja} sesuai ${kb.rujukanRegulasi}.\n2. Tujuan Khusus:\n   a. Memetakan faktor pemicu kondisi di mana ${masalahPara1}.\n   b. Mengimplementasikan strategi ${solusiPara1} berbasis ${kb.pendekatanPeksos}.\n   c. Memastikan tercapainya indikator di mana ${capaianPick1}.`;
+  const khususTujuan = `1. Tujuan Umum:\n   Mewujudkan keberfungsian sosial, ketertiban karakter, dan kesejahteraan peserta didik di ${unitKerja} sesuai ${kb.rujukanRegulasi}.\n2. Tujuan Khusus:\n   a. Memetakan faktor pemicu kondisi di mana ${masalahPara1}.\n   b. Menjalankan strategi ${solusiPara1} berbasis ${kb.pendekatanPeksos}.\n   c. Memastikan tercapainya indikator di mana ${capaianPick1}.`;
 
   const khususPelaksanaan =
     domain === 'drone_sentra'
       ? `${kegOpening} Pada tanggal ${tanggalLaporan}, pelaksanaan penugasan Surat Tugas Kepala Sekolah di kawasan Sentra Budi Perkasa dijalankan melalui tahapan pra-terbang dan urutan cinematik sebagai berikut:\n1. Pengawasan Penyiapan Pesawat Drone (Pre-Flight): Memverifikasi Naskah Surat Tugas ${stPemberi} (${stNo}), memeriksa baling-baling (propeller), daya & suhu baterai LiPo, gimbal/ND filter, SD card, kalibrasi kompas & IMU, GPS lock (≥12 satelit), dan sterilitas landing pad.\n2. Tahap Cinematik 1 — Takeoff & Establishing Reveal (Ascending Shot): Lepas landas vertikal perlahan menuju ketinggian 25–40 m sambil melakukan tilt-down halus membuka panorama gerbang serta lingkungan Sentra Budi Perkasa.\n3. Tahap Cinematik 2 — Shoot Orbit (Point of Interest 360°): Mengunci objek inti Sentra Budi Perkasa di tengah layar, lalu menerbangkan pesawat drone melingkar konstan 180°–360° guna memantau keliling kawasan dan perimeter keamanan.\n4. Tahap Cinematik 3 — Pull-Away / Dronie Cinematik: Manuver mundur dan naik secara diagonal menjauhi objek utama untuk menampilkan skala luas tata ruang Sentra Budi Perkasa.\n5. Tahap Cinematik 4 — Low-Altitude Tracking & Parallax Fly-By: Terbang menyamping sejajar koridor fasilitas pada ketinggian 10–15 m untuk memotret detail visual lingkungan secara dinamis.\n6. Tahap Cinematik 5 — High-Angle Top-Down (Bird's-Eye 90°) & Closing RTH: Pemetaan vertikal tegak lurus 90° dari ketinggian 50–80 m, dilanjutkan prosedur Return-to-Home (RTH), audit pasca-terbang, pencadangan footage, dan pelaporan kepada Kepala Sekolah.`
       : `${kegOpening} Pada tanggal ${tanggalLaporan}, proses pendampingan dijalankan secara sistematis:\n1. Tahap Penjangkauan & Asesmen: Menggali konteks ${masalahPara2} secara empatik tanpa penghakiman.\n2. Tahap Perencanaan Kontrak Perilaku: Menyepakati langkah perbaikan bersama peserta didik berlandaskan ${kb.pendekatanPeksos}.\n3. Tahap Pelaksanaan Intervensi: Menerapkan secara langsung ${solusiPara1}.\n4. Tahap Evaluasi & Pemantauan: Melaksanakan ${monitoringPick} dan mencatat progres pada buku log pengasuhan.`;
 
-  const khususHasil = `${hasilOpening} capaian kegiatan tercatat sebagai berikut:\n1. Resolusi Kasus: ${capitalizeFirst(hasilBody)}\n2. Stabilitas Ekosistem: Kondisi ${unitKerja} tetap kondusif dan mendukung rutinitas belajar maupun pengasuhan.\n3. Catatan Lapangan: ${capitalizeFirst(hasilNote)}`;
+  const khususHasil = `${hasilOpening} capaian kegiatan tercatat sebagai berikut:\n1. Resolusi Kasus: ${capitalizeFirst(hasilBody)}\n2. Suasana Asrama: Kondisi ${unitKerja} tetap kondusif dan mendukung rutinitas belajar maupun pengasuhan.\n3. Catatan Lapangan: ${capitalizeFirst(hasilNote)}`;
 
   const khususKendala = capitalizeFirst(kendalaPick) + '.';
   const khususTindakLanjut = `Melanjutkan pengawalan perilaku melalui ${monitoringPick} serta menyelaraskan pemantauan lintas sif di ${unitKerja}.`;
@@ -910,7 +910,7 @@ export function generateParaphrasedFormalReport(
   const khususMetodologiIlmiah =
     domain === 'drone_sentra'
       ? `Pelaksanaan penugasan menggunakan protokol inspeksi pra-terbang tanpa awak (CASR Part 107 / PM Perhubungan No. 37 Tahun 2020), pengamatan visual langsung (Visual Line of Sight/VLOS), serta pemetaan sinematografi udara terstruktur di kawasan Sentra Budi Perkasa.`
-      : `Pendekatan kajian menggunakan praktik langsung pekerjaan sosial berbasis studi kasus asrama (Single-Subject Practice Evaluation) dengan observasi terstruktur, wawancara konseling mikro, dan dokumentasi log ${unitKerja}.`;
+      : `Pendekatan kajian menggunakan praktik langsung pekerjaan sosial berbasis catatan pendampingan asrama dengan observasi terstruktur, wawancara konseling pribadi, dan dokumentasi log ${unitKerja}.`;
   const khususPembahasanIlmiah = `Analisis lapangan menunjukkan bahwa perpaduan ${kb.pendekatanPeksos} dan langkah ${solusiPara2} berhasil menjembatani pemulihan dari kondisi ${masalahPara1} menuju ${capaianPick1}.`;
 
   const tabelKegiatan: SpecialReportTableRow[] =
@@ -984,7 +984,7 @@ export function generateParaphrasedFormalReport(
             id: `row-${seed}-2`,
             tanggal: tanggalLaporan,
             namaKegiatan: `2. Implementasi Intervensi (${kb.pendekatanPeksos.split(',')[0]})`,
-            hasilKegiatan: `Terlaksananya langkah operasional ${solusiPara1} dengan respons kooperatif dari peserta didik.`,
+            hasilKegiatan: `Terlaksananya langkah kerja ${solusiPara1} dengan respons kooperatif dari peserta didik.`,
             kendala: 'Membutuhkan keselarasan antara komitmen anak dan konsistensi pengingat pada rutinitas harian.',
             saran: `Lakukan penguatan positif bertahap setiap kali peserta didik memenuhi target kesepakatan.`
           },
