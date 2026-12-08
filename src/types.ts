@@ -135,6 +135,22 @@ export interface ReportInputs {
   kepsekJabatan?: string;
   kepsekNama?: string;
   kepsekNip?: string;
+  // Fitur Tambahan: Ice Breaking & Penyegar Suasana
+  aktifFiturIceBreaking?: boolean;
+  iceBreakingData?: IceBreakingData;
+}
+
+export interface IceBreakingData {
+  presetId?: string;
+  kategori: string;
+  targetRhk?: string;
+  judul: string;
+  durasi: string;
+  jumlahPeserta: string;
+  tujuan: string;
+  alatBahan: string;
+  langkahPelaksanaan: string[];
+  variasiSeru: string;
 }
 
 export interface RppSkemaStage {

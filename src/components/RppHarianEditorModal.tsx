@@ -963,6 +963,17 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
               </div>
 
+              <div className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="text-slate-700">
+                  <span className="font-bold text-slate-900">Penyusun Materi (Sesuai Tab Identitas):</span>{' '}
+                  Wali Asuh <span className="font-semibold text-indigo-800">{inputs.nama || '-'}</span>{' '}
+                  <span className="text-slate-500 tabular-nums">(NIP. {inputs.nip || '-'})</span>
+                </div>
+                <span className="text-slate-500 font-medium">
+                  {inputs.kopUnitKerja || 'Sekolah Rakyat Terintegrasi 31 Palembang'}
+                </span>
+              </div>
+
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">

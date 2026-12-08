@@ -31,6 +31,7 @@ import {
   Plus,
   Trash2,
   Shuffle,
+  Smile,
 } from 'lucide-react';
 import { ReportInputs, LaporanKegiatanTambahanRow } from '../types';
 import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES, DAILY_PRESETS } from '../data/presets';
@@ -51,6 +52,13 @@ import {
   RPP_DURASI_OPTIONS,
   scaleRppDuration,
 } from '../data/rppHarianPresets';
+import {
+  ICE_BREAKING_PRESETS,
+  ICE_BREAKING_KATEGORI_LIST,
+  buildDefaultIceBreaking,
+  cloneIceBreakingData,
+  getRandomIceBreakingPreset,
+} from '../data/iceBreakingData';
 import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
 import {
   LandingPagePluginConfig,
@@ -2171,6 +2179,223 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       />
                     </div>
                   </div>
+                </div>
+              )}
+            </div>
+
+            {/* FITUR 7: ICE BREAKING & PENYEGAR SUASANA KEGIATAN */}
+            <div
+              className={`rounded-2xl border transition-all overflow-hidden ${
+                inputs.aktifFiturIceBreaking
+                  ? 'bg-amber-50/50 border-amber-300 shadow-xs'
+                  : 'bg-white border-gray-200'
+              }`}
+            >
+              <div className="p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      inputs.aktifFiturIceBreaking
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-gray-100 text-gray-500'
+                    }`}
+                  >
+                    <Smile className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-gray-900">
+                        7. Ice Breaking &amp; Penyegar Suasana ({ICE_BREAKING_PRESETS.length} Pilihan)
+                      </span>
+                      <span className="text-[10.5px] font-bold text-amber-700">
+                        {inputs.aktifFiturIceBreaking ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-0.5">
+                      Menambahkan halaman panduan ice breaking pembuka/penghangat suasana lengkap dengan tujuan, alat, langkah, dan variasi seru.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(inputs.aktifFiturIceBreaking)}
+                  onClick={() => {
+                    const nextVal = !Boolean(inputs.aktifFiturIceBreaking);
+                    setInputs((prev) => ({
+                      ...prev,
+                      aktifFiturIceBreaking: nextVal,
+                      iceBreakingData:
+                        prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1'),
+                    }));
+                    onShowToast(
+                      nextVal
+                        ? 'Fitur Ice Breaking diaktifkan.'
+                        : 'Fitur Ice Breaking dimatikan.',
+                      nextVal ? 'success' : 'info'
+                    );
+                  }}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                    inputs.aktifFiturIceBreaking ? 'bg-amber-500' : 'bg-gray-300'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
+                      inputs.aktifFiturIceBreaking ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {inputs.aktifFiturIceBreaking && (
+                <div className="p-3.5 pt-2 border-t border-amber-200/80 space-y-3 text-xs bg-white/85">
+                  {(() => {
+                    const activeIb =
+                      inputs.iceBreakingData || buildDefaultIceBreaking(inputs.rhk || '1');
+                    const patchIb = (patch: Partial<typeof activeIb>) => {
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturIceBreaking: true,
+                        iceBreakingData: {
+                          ...(prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1')),
+                          ...patch,
+                        },
+                      }));
+                    };
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[10.5px] font-bold text-amber-950">
+                            Pilih atau Acak dari {ICE_BREAKING_PRESETS.length} Variasi Ice Breaking:
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const picked = getRandomIceBreakingPreset('all', activeIb.presetId);
+                              setInputs((prev) => ({
+                                ...prev,
+                                aktifFiturIceBreaking: true,
+                                iceBreakingData: cloneIceBreakingData(picked.data),
+                              }));
+                              onShowToast(`Ice breaking "${picked.data.judul}" diterapkan.`, 'success');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-semibold cursor-pointer"
+                          >
+                            <Shuffle className="w-3 h-3" />
+                            <span>Acak Ice Breaking</span>
+                          </button>
+                        </div>
+
+                        <select
+                          value={activeIb.presetId || ''}
+                          onChange={(e) => {
+                            const found = ICE_BREAKING_PRESETS.find((p) => p.id === e.target.value);
+                            if (!found) return;
+                            setInputs((prev) => ({
+                              ...prev,
+                              aktifFiturIceBreaking: true,
+                              iceBreakingData: cloneIceBreakingData(found.data),
+                            }));
+                            onShowToast(`Ice breaking "${found.data.judul}" diterapkan.`, 'success');
+                          }}
+                          className="w-full p-2 text-xs border border-amber-200 rounded-lg bg-white text-slate-900 font-medium cursor-pointer"
+                        >
+                          <option value="">— Pilih dari {ICE_BREAKING_PRESETS.length} Ice Breaking —</option>
+                          {ICE_BREAKING_KATEGORI_LIST.map((kat) => (
+                            <optgroup key={kat} label={kat}>
+                              {ICE_BREAKING_PRESETS.filter((p) => p.kategori === kat).map((item) => (
+                                <option key={item.id} value={item.id}>
+                                  [{kat}] {item.data.judul} ({item.data.durasi})
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div className="sm:col-span-2">
+                            <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                              Judul Ice Breaking
+                            </label>
+                            <input
+                              type="text"
+                              value={activeIb.judul}
+                              onChange={(e) => patchIb({ judul: e.target.value })}
+                              className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                              Durasi
+                            </label>
+                            <input
+                              type="text"
+                              value={activeIb.durasi}
+                              onChange={(e) => patchIb({ durasi: e.target.value })}
+                              className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                              Jumlah &amp; Sasaran Peserta
+                            </label>
+                            <input
+                              type="text"
+                              value={activeIb.jumlahPeserta}
+                              onChange={(e) => patchIb({ jumlahPeserta: e.target.value })}
+                              className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                              Alat &amp; Bahan
+                            </label>
+                            <input
+                              type="text"
+                              value={activeIb.alatBahan}
+                              onChange={(e) => patchIb({ alatBahan: e.target.value })}
+                              className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                            Tujuan Suasana &amp; Manfaat
+                          </label>
+                          <input
+                            type="text"
+                            value={activeIb.tujuan}
+                            onChange={(e) => patchIb({ tujuan: e.target.value })}
+                            className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                            Langkah Pelaksanaan (1 langkah per baris)
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={activeIb.langkahPelaksanaan.join('\n')}
+                            onChange={(e) =>
+                              patchIb({
+                                langkahPelaksanaan: e.target.value
+                                  .split('\n')
+                                  .map((s) => s.trim())
+                                  .filter(Boolean),
+                              })
+                            }
+                            className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white leading-relaxed"
+                          />
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               )}
             </div>

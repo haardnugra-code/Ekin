@@ -33,7 +33,8 @@ import {
   CheckCircle2,
   TableProperties,
   ImagePlus,
-  Search
+  Search,
+  Shuffle
 } from 'lucide-react';
 import {
   ReportInputs,
@@ -55,6 +56,13 @@ import {
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
 import { buildDefaultRppHarian } from '../data/rppHarianPresets';
+import {
+  ICE_BREAKING_PRESETS,
+  ICE_BREAKING_KATEGORI_LIST,
+  buildDefaultIceBreaking,
+  cloneIceBreakingData,
+  getRandomIceBreakingPreset
+} from '../data/iceBreakingData';
 
 const SkpDiagnosisModal = React.lazy(() =>
   import('./SkpDiagnosisModal').then((m) => ({ default: m.SkpDiagnosisModal }))
@@ -711,6 +719,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         nextVal ? 'RPP Harian Pengasuhan diaktifkan (dokumen terpisah).' : 'RPP Harian Pengasuhan dimatikan.',
         nextVal ? 'success' : 'info'
       );
+    }
+  };
+
+  const handleToggleIceBreaking = () => {
+    const nextVal = !Boolean(inputs.aktifFiturIceBreaking);
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturIceBreaking: nextVal,
+      iceBreakingData: prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1')
+    }));
+    if (showToast) {
+      showToast(
+        nextVal ? 'Fitur Ice Breaking diaktifkan di dokumen.' : 'Fitur Ice Breaking dimatikan.',
+        nextVal ? 'success' : 'info'
+      );
+    }
+  };
+
+  const handleRandomIceBreaking = () => {
+    const picked = getRandomIceBreakingPreset('all', inputs.iceBreakingData?.presetId);
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturIceBreaking: true,
+      iceBreakingData: cloneIceBreakingData(picked.data)
+    }));
+    if (showToast) {
+      showToast(`Ice breaking "${picked.data.judul}" dipilih.`, 'success');
     }
   };
 
@@ -1442,6 +1477,67 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       >
                         Pustaka 100 RPP, Variabel &amp; Kepsek →
                       </button>
+                    </div>
+
+                    {/* Ice Breaking & Penyegar Suasana Quick Toggle */}
+                    <div className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block text-[11px] font-bold text-slate-900">
+                            Ice Breaking &amp; Penyegar Suasana
+                          </span>
+                          <span className="block text-[10px] text-slate-500">
+                            {ICE_BREAKING_PRESETS.length} permainan pembuka fokus &amp; kekompakan
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleToggleIceBreaking}
+                          className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold cursor-pointer shrink-0 ${
+                            inputs.aktifFiturIceBreaking
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {inputs.aktifFiturIceBreaking ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={inputs.iceBreakingData?.presetId || ''}
+                          onChange={(e) => {
+                            const found = ICE_BREAKING_PRESETS.find((p) => p.id === e.target.value);
+                            if (!found) return;
+                            setInputs((prev) => ({
+                              ...prev,
+                              aktifFiturIceBreaking: true,
+                              iceBreakingData: cloneIceBreakingData(found.data)
+                            }));
+                            if (showToast) showToast(`Ice breaking "${found.data.judul}" diterapkan.`, 'success');
+                          }}
+                          className="flex-1 min-w-0 text-[10.5px] p-1.5 border border-slate-200 rounded-lg bg-slate-50 text-slate-800 cursor-pointer"
+                        >
+                          <option value="">— Pilih dari {ICE_BREAKING_PRESETS.length} Ice Breaking —</option>
+                          {ICE_BREAKING_KATEGORI_LIST.map((kat) => (
+                            <optgroup key={kat} label={kat}>
+                              {ICE_BREAKING_PRESETS.filter((p) => p.kategori === kat).map((item) => (
+                                <option key={item.id} value={item.id}>
+                                  {item.data.judul} ({item.data.durasi})
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={handleRandomIceBreaking}
+                          className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 cursor-pointer shrink-0"
+                          title="Acak Ice Breaking"
+                        >
+                          <Shuffle className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     {/* Standar TND */}

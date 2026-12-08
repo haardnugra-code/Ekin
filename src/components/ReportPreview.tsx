@@ -23,7 +23,8 @@ import {
   ArrowRight,
   Shuffle,
   FileText,
-  RefreshCw
+  RefreshCw,
+  Smile
 } from 'lucide-react';
 import {
   ReportInputs,
@@ -34,7 +35,8 @@ import {
   RppHarianData,
   RppStepItem,
   RppMateriAjar,
-  RppMateriContoh
+  RppMateriContoh,
+  IceBreakingData
 } from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST, RHK_DATA } from '../data/presets';
 import {
@@ -47,6 +49,13 @@ import {
   scaleRppDuration,
   buildMateriFromRpp
 } from '../data/rppHarianPresets';
+import {
+  ICE_BREAKING_PRESETS,
+  ICE_BREAKING_KATEGORI_LIST,
+  buildDefaultIceBreaking,
+  cloneIceBreakingData,
+  getRandomIceBreakingPreset
+} from '../data/iceBreakingData';
 import { getRecommendationVariations, generateDynamicRecommendation } from '../utils/recommendationGenerator';
 import {
   buildSpecialReportFromProblem,
@@ -459,6 +468,69 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         rppHarianData: {
           ...cur,
           materiAjar: { ...curMat, contohNyataDialog: nextExamples }
+        }
+      };
+    });
+  };
+
+  const isIceBreakingActive = Boolean(inputs.aktifFiturIceBreaking);
+  const activeIceBreaking: IceBreakingData = React.useMemo(
+    () => inputs.iceBreakingData || buildDefaultIceBreaking(inputs.rhk || '1'),
+    [inputs.iceBreakingData, inputs.rhk]
+  );
+
+  const handleUpdateIceBreakingField = <K extends keyof IceBreakingData>(
+    key: K,
+    value: IceBreakingData[K]
+  ) => {
+    setInputs((prev) => {
+      const cur = prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1');
+      return {
+        ...prev,
+        aktifFiturIceBreaking: true,
+        iceBreakingData: { ...cur, [key]: value }
+      };
+    });
+  };
+
+  const handleUpdateIceBreakingStep = (idx: number, value: string) => {
+    setInputs((prev) => {
+      const cur = prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1');
+      const nextSteps = cur.langkahPelaksanaan.map((step, i) => (i === idx ? value : step));
+      return {
+        ...prev,
+        aktifFiturIceBreaking: true,
+        iceBreakingData: { ...cur, langkahPelaksanaan: nextSteps }
+      };
+    });
+  };
+
+  const handleAddIceBreakingStep = () => {
+    setInputs((prev) => {
+      const cur = prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1');
+      return {
+        ...prev,
+        aktifFiturIceBreaking: true,
+        iceBreakingData: {
+          ...cur,
+          langkahPelaksanaan: [
+            ...cur.langkahPelaksanaan,
+            'Berikan apresiasi tepuk tangan bersama dan arahkan siswa kembali fokus ke sesi inti.'
+          ]
+        }
+      };
+    });
+  };
+
+  const handleDeleteIceBreakingStep = (idx: number) => {
+    setInputs((prev) => {
+      const cur = prev.iceBreakingData || buildDefaultIceBreaking(prev.rhk || '1');
+      if (cur.langkahPelaksanaan.length <= 1) return prev;
+      return {
+        ...prev,
+        iceBreakingData: {
+          ...cur,
+          langkahPelaksanaan: cur.langkahPelaksanaan.filter((_, i) => i !== idx)
         }
       };
     });
@@ -3428,6 +3500,56 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             </p>
           </div>
 
+          {/* Identitas Penyusun Materi (Wali Asuh sesuai Bagian Identitas Aplikasi) */}
+          <div className="w-full print:overflow-visible mb-3 avoid-break">
+            <table className="rpp-identity-table w-full border-collapse border border-black text-[9pt] sm:text-[9.5pt]">
+              <colgroup>
+                <col className="w-[24%]" />
+                <col className="w-[30%]" />
+                <col className="w-[18%]" />
+                <col className="w-[28%]" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Disusun Oleh (Wali Asuh)
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top font-semibold">
+                    <Editable
+                      html={outputs.nama || inputs.nama}
+                      onChange={(v) => handleContentEdit('nama', v)}
+                      className="block"
+                    />
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    NIP / NI PPPK
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top tabular-nums">
+                    <Editable
+                      html={outputs.nip || inputs.nip || '-'}
+                      onChange={(v) => handleContentEdit('nip', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Unit Kerja / Sekolah
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
+                    {inputs.kopUnitKerja || 'Sekolah Rakyat Terintegrasi 31 Palembang'}
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Tempat, Tanggal
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
+                    {outputs.tempat || inputs.tempat}, {outputs.tanggal || inputs.tanggal}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           {/* I. Konsep Dasar */}
           <div className="border border-black p-2.5 mb-3 bg-slate-50/40 avoid-break">
             <div className="text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
@@ -3567,11 +3689,310 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             </div>
           </div>
 
+          {/* Tanda Tangan Penyusun Materi (Wali Asuh sesuai Bagian Identitas) */}
+          <div className="flex justify-end mt-2 pt-2 avoid-break text-[9.5pt]">
+            <div className="w-full sm:w-auto sm:min-w-[15rem]">
+              <div>
+                {outputs.tempat || inputs.tempat}, {outputs.tanggal || inputs.tanggal}
+              </div>
+              <div className="font-bold">Penyusun Materi / Wali Asuh,</div>
+              <div className="min-h-16 my-2 flex items-center gap-2">
+                {inputs.qrCodeSrc && (
+                  <img
+                    src={inputs.qrCodeSrc}
+                    alt="QR Wali Asuh"
+                    className="w-12 h-12 object-contain border border-blue-200 p-0.5 rounded bg-white"
+                  />
+                )}
+                {inputs.ttdSrc && (
+                  <img
+                    src={inputs.ttdSrc}
+                    alt="TTD Wali Asuh"
+                    className="max-h-14 max-w-[8rem] mix-blend-multiply object-contain"
+                  />
+                )}
+                {!inputs.qrCodeSrc && !inputs.ttdSrc && (
+                  <span className="text-[8.5pt] text-slate-400 italic">(TTD Wali Asuh)</span>
+                )}
+              </div>
+              <div className="font-bold underline uppercase">
+                <Editable
+                  html={outputs.nama || inputs.nama}
+                  onChange={(v) => handleContentEdit('nama', v)}
+                  className="px-0.5"
+                />
+              </div>
+              <div className="tabular-nums">
+                NIP. {outputs.nip || inputs.nip || '-'}
+              </div>
+            </div>
+          </div>
+
           {inputs.tampilkanNomorHalaman && (
             <div className="mt-auto pt-5 w-full flex items-center justify-center text-[9pt] text-gray-500 print:text-black border-t border-gray-100 print:border-none avoid-break shrink-0">
               {getPageNumberText(showResearchCover ? 5 : 3, showResearchCover ? 6 : 4)}
             </div>
           )}
+        </div>
+      )}
+
+      {/* BAGIAN TAMBAHAN: PANDUAN ICE BREAKING & PENYEGAR SUASANA KEGIATAN */}
+      {isIceBreakingActive && (
+        <div
+          className={`${paperClass} page-break-before flex flex-col relative`}
+          style={{ ...paperStyle, fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
+        >
+          {!focusActive && (
+            <div className="mb-4 p-3 rounded-xl bg-amber-50/90 border border-amber-200 no-print flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Smile className="w-4 h-4 text-amber-600" />
+                  <span className="text-xs font-bold text-amber-950">
+                    Fitur Tambahan — Ice Breaking &amp; Penyegar Suasana ({ICE_BREAKING_PRESETS.length} Pilihan)
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const picked = getRandomIceBreakingPreset('all', activeIceBreaking.presetId);
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturIceBreaking: true,
+                        iceBreakingData: cloneIceBreakingData(picked.data)
+                      }));
+                    }}
+                    className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span>Acak Ice Breaking</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddIceBreakingStep}
+                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Tambah Langkah</span>
+                  </button>
+                </div>
+              </div>
+
+              <select
+                value={activeIceBreaking.presetId || ''}
+                onChange={(e) => {
+                  const found = ICE_BREAKING_PRESETS.find((p) => p.id === e.target.value);
+                  if (!found) return;
+                  setInputs((prev) => ({
+                    ...prev,
+                    aktifFiturIceBreaking: true,
+                    iceBreakingData: cloneIceBreakingData(found.data)
+                  }));
+                }}
+                className="w-full px-2.5 py-1.5 text-[11px] border border-amber-200 rounded-lg bg-white text-slate-900 font-medium cursor-pointer"
+              >
+                <option value="">— Pilih dari {ICE_BREAKING_PRESETS.length} Ice Breaking Siap Pakai —</option>
+                {ICE_BREAKING_KATEGORI_LIST.map((kat) => (
+                  <optgroup key={kat} label={kat}>
+                    {ICE_BREAKING_PRESETS.filter((p) => p.kategori === kat).map((item) => (
+                      <option key={item.id} value={item.id}>
+                        [{kat}] {item.data.judul} ({item.data.durasi})
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {renderKopSurat()}
+
+          <div className="text-center mb-3 avoid-break">
+            <h2
+              className="font-bold uppercase tracking-tight"
+              style={{ fontFamily: activeFontJudul, fontSize: activeSizeJudul }}
+            >
+              PANDUAN ICE BREAKING &amp; PENYEGAR SUASANA
+            </h2>
+            <p className="text-[10.5pt] font-bold text-slate-900 mt-0.5">
+              <Editable
+                html={activeIceBreaking.judul}
+                onChange={(v) => handleUpdateIceBreakingField('judul', v)}
+                className="inline"
+              />
+            </p>
+            <p className="text-[9.5pt] italic text-slate-700 mt-0.5">
+              Kategori: {activeIceBreaking.kategori} · {inputs.kopUnitKerja || 'Sekolah Rakyat Terintegrasi 31 Palembang'}
+            </p>
+          </div>
+
+          {/* Identitas Ice Breaking & Pemandu Wali Asuh */}
+          <div className="w-full print:overflow-visible mb-3 avoid-break">
+            <table className="rpp-identity-table w-full border-collapse border border-black text-[9pt] sm:text-[9.5pt]">
+              <colgroup>
+                <col className="w-[24%]" />
+                <col className="w-[30%]" />
+                <col className="w-[18%]" />
+                <col className="w-[28%]" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Pemandu / Wali Asuh
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top font-semibold">
+                    {outputs.nama || inputs.nama}
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Durasi Sesi
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
+                    <Editable
+                      html={activeIceBreaking.durasi}
+                      onChange={(v) => handleUpdateIceBreakingField('durasi', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Sasaran Peserta
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
+                    <Editable
+                      html={activeIceBreaking.jumlahPeserta}
+                      onChange={(v) => handleUpdateIceBreakingField('jumlahPeserta', v)}
+                      className="block"
+                    />
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Alat &amp; Bahan
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
+                    <Editable
+                      html={activeIceBreaking.alatBahan}
+                      onChange={(v) => handleUpdateIceBreakingField('alatBahan', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                    Tujuan &amp; Manfaat
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 align-top" colSpan={3}>
+                    <Editable
+                      html={activeIceBreaking.tujuan}
+                      onChange={(v) => handleUpdateIceBreakingField('tujuan', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Tabel Langkah Pelaksanaan Ice Breaking */}
+          <div className="mb-3 avoid-break">
+            <div className="text-[9.5pt] font-bold uppercase mb-1.5">
+              Alur &amp; Langkah Pelaksanaan Ice Breaking
+            </div>
+            <div className="w-full print:overflow-visible">
+              <table className="report-data-table w-full border-collapse border border-black text-[9pt] sm:text-[9.5pt]">
+                <colgroup>
+                  <col className={focusActive ? 'w-[7%]' : 'w-[6%]'} />
+                  <col className={focusActive ? 'w-[93%]' : 'w-[88%]'} />
+                  {!focusActive && <col className="w-[6%] no-print" />}
+                </colgroup>
+                <thead>
+                  <tr className="bg-slate-100 font-bold text-center">
+                    <th className="border border-black">No</th>
+                    <th className="border border-black text-left">Tahapan Kegiatan Penyegar Suasana</th>
+                    {!focusActive && <th className="border border-black no-print">Aksi</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeIceBreaking.langkahPelaksanaan.map((stepText, idx) => (
+                    <tr key={idx} className="align-top">
+                      <td data-label="No" className="report-cell-no border border-black text-center font-bold tabular-nums">
+                        {idx + 1}
+                      </td>
+                      <td data-label="Langkah" className="border border-black text-left leading-relaxed">
+                        <Editable
+                          html={stepText}
+                          onChange={(v) => handleUpdateIceBreakingStep(idx, v)}
+                          className="block"
+                        />
+                      </td>
+                      {!focusActive && (
+                        <td data-label="Hapus" className="report-cell-aksi border border-black text-center no-print">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteIceBreakingStep(idx)}
+                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer inline-flex items-center justify-center"
+                            title="Hapus langkah"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Variasi Seru */}
+          <div className="border border-black p-2.5 mb-3 bg-slate-50/40 avoid-break">
+            <div className="text-[9.5pt] font-bold uppercase mb-1">
+              Variasi Pengembangan &amp; Tips Pemandu
+            </div>
+            <Editable
+              html={activeIceBreaking.variasiSeru}
+              onChange={(v) => handleUpdateIceBreakingField('variasiSeru', v)}
+              className="text-[9pt] leading-relaxed block"
+            />
+          </div>
+
+          {/* Tanda Tangan Pemandu Wali Asuh sesuai Bagian Identitas */}
+          <div className="flex justify-end mt-2 pt-2 avoid-break text-[9.5pt]">
+            <div className="w-full sm:w-auto sm:min-w-[15rem]">
+              <div>
+                {outputs.tempat || inputs.tempat}, {outputs.tanggal || inputs.tanggal}
+              </div>
+              <div className="font-bold">Pemandu Kegiatan / Wali Asuh,</div>
+              <div className="min-h-16 my-2 flex items-center gap-2">
+                {inputs.qrCodeSrc && (
+                  <img
+                    src={inputs.qrCodeSrc}
+                    alt="QR Wali Asuh"
+                    className="w-12 h-12 object-contain border border-blue-200 p-0.5 rounded bg-white"
+                  />
+                )}
+                {inputs.ttdSrc && (
+                  <img
+                    src={inputs.ttdSrc}
+                    alt="TTD Wali Asuh"
+                    className="max-h-14 max-w-[8rem] mix-blend-multiply object-contain"
+                  />
+                )}
+                {!inputs.qrCodeSrc && !inputs.ttdSrc && (
+                  <span className="text-[8.5pt] text-slate-400 italic">(TTD Wali Asuh)</span>
+                )}
+              </div>
+              <div className="font-bold underline uppercase">
+                <Editable
+                  html={outputs.nama || inputs.nama}
+                  onChange={(v) => handleContentEdit('nama', v)}
+                  className="px-0.5"
+                />
+              </div>
+              <div className="tabular-nums">
+                NIP. {outputs.nip || inputs.nip || '-'}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
