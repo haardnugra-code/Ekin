@@ -154,8 +154,43 @@ export interface RppStepItem {
   indikatorTerukur: string;
 }
 
+export interface RppCustomVariable {
+  id: string;
+  label: string;
+  nilai: string;
+}
+
+export interface RppMateriContoh {
+  situasi: string;
+  praktikTepat: string;
+}
+
+export interface RppMateriAjar {
+  judulMateri: string;
+  ringkasanKonsep: string;
+  poinIntiMateri: string[];
+  contohNyataDialog: RppMateriContoh[];
+  aktivitasJudul: string;
+  aktivitasTugas: string;
+  aktivitasTarget: string;
+  mediaAlatBahan: string;
+  pesanKunciWaliAsuh: string;
+}
+
 export interface RppHarianData {
   presetId?: string;
+  targetRhk?: string;
+  sumberReferensi?: string;
+  pendekatanPembinaan?: string;
+  waktuPelaksanaan?: string;
+  metodeEvaluasi?: string;
+  gayaBahasaRpp?: string;
+  durasiMenit?: number;
+  tampilkanSkema?: boolean;
+  tampilkanBrainstorming?: boolean;
+  tampilkanGame?: boolean;
+  tampilkanMateri?: boolean;
+  variabelKustom?: RppCustomVariable[];
   topikPembinaan: string;
   fokusAdabDanKehidupan: string;
   alokasiWaktu: string;
@@ -173,6 +208,7 @@ export interface RppHarianData {
   gameAturanLangkah: string[];
   evaluasiTerukur: string;
   catatanPersetujuan: string;
+  materiAjar?: RppMateriAjar;
 }
 
 export interface FotoDokumentasiItem {

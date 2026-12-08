@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   X,
   BookOpen,
@@ -9,10 +9,38 @@ import {
   CheckCircle2,
   GitMerge,
   UserCheck,
-  RotateCcw
+  RotateCcw,
+  Search,
+  Shuffle,
+  SlidersHorizontal,
+  Library,
+  FileText,
+  RefreshCw,
 } from 'lucide-react';
-import { ReportInputs, RppHarianData, RppSkemaStage, RppStepItem } from '../types';
-import { RPP_HARIAN_PRESETS, buildDefaultRppHarian } from '../data/rppHarianPresets';
+import {
+  ReportInputs,
+  RppHarianData,
+  RppSkemaStage,
+  RppStepItem,
+  RppCustomVariable,
+  RppMateriAjar,
+  RppMateriContoh,
+} from '../types';
+import {
+  RPP_HARIAN_PRESETS,
+  RPP_PENDEKATAN_OPTIONS,
+  RPP_WAKTU_OPTIONS,
+  RPP_SASARAN_OPTIONS,
+  RPP_DURASI_OPTIONS,
+  RPP_METODE_EVALUASI_OPTIONS,
+  RPP_GAYA_BAHASA_OPTIONS,
+  cloneRppData,
+  buildDefaultRppHarian,
+  getRandomRppPreset,
+  applyRppVariablePresetForRhk,
+  scaleRppDuration,
+  buildMateriFromRpp,
+} from '../data/rppHarianPresets';
 import { getSelectedProblemSubtitle } from '../utils/laporanKegiatanTambahan';
 
 interface RppHarianEditorModalProps {
@@ -23,22 +51,67 @@ interface RppHarianEditorModalProps {
   showToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
 }
 
-type RppModalTab = 'ringkasan' | 'skema_langkah' | 'brainstorming_game' | 'persetujuan';
+type RppModalTab =
+  | 'pustaka'
+  | 'variabel'
+  | 'materi'
+  | 'skema_langkah'
+  | 'brainstorming_game'
+  | 'persetujuan';
 
 export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
   isOpen,
   onClose,
   inputs,
   setInputs,
-  showToast
+  showToast,
 }) => {
-  const [activeTab, setActiveTab] = useState<RppModalTab>('ringkasan');
+  const [activeTab, setActiveTab] = useState<RppModalTab>('pustaka');
+  const [rhkFilter, setRhkFilter] = useState<string>(() =>
+    inputs.rhk && ['1', '2', '3', '4', '5', '6'].includes(inputs.rhk) ? inputs.rhk : 'all'
+  );
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [pendekatanFilter, setPendekatanFilter] = useState<string>('all');
+
+  const rpp: RppHarianData = useMemo(
+    () =>
+      inputs.rppHarianData ||
+      buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs)),
+    [inputs]
+  );
+
+  const activeMateri: RppMateriAjar = useMemo(
+    () => rpp.materiAjar || buildMateriFromRpp(rpp),
+    [rpp]
+  );
+
+  const filteredPresets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return RPP_HARIAN_PRESETS.filter((preset) => {
+      if (rhkFilter !== 'all' && preset.targetRhk !== rhkFilter) return false;
+      if (pendekatanFilter !== 'all' && preset.pendekatanPembinaan !== pendekatanFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        preset.label.toLowerCase().includes(q) ||
+        preset.ringkasan.toLowerCase().includes(q) ||
+        preset.sumberReferensi.toLowerCase().includes(q) ||
+        preset.data.gameNama.toLowerCase().includes(q) ||
+        preset.data.fokusAdabDanKehidupan.toLowerCase().includes(q)
+      );
+    });
+  }, [rhkFilter, searchQuery, pendekatanFilter]);
+
+  const rhkCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: RPP_HARIAN_PRESETS.length };
+    ['1', '2', '3', '4', '5', '6'].forEach((k) => {
+      counts[k] = RPP_HARIAN_PRESETS.filter((p) => p.targetRhk === k).length;
+    });
+    return counts;
+  }, []);
 
   if (!isOpen) return null;
-
-  const rpp: RppHarianData =
-    inputs.rppHarianData ||
-    buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
 
   const updateRpp = (updater: (cur: RppHarianData) => RppHarianData) => {
     setInputs((prev) => {
@@ -48,7 +121,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
       return {
         ...prev,
         aktifFiturRppHarian: true,
-        rppHarianData: updater(current)
+        rppHarianData: updater(current),
       };
     });
   };
@@ -59,16 +132,26 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
     setInputs((prev) => ({
       ...prev,
       aktifFiturRppHarian: true,
-      rppHarianData: {
-        ...found.data,
-        skemaTahapan: found.data.skemaTahapan.map((s) => ({ ...s })),
-        langkahKegiatan: found.data.langkahKegiatan.map((l) => ({ ...l })),
-        brainstormingPemantik: [...found.data.brainstormingPemantik],
-        brainstormingPoinNilai: [...found.data.brainstormingPoinNilai],
-        gameAturanLangkah: [...found.data.gameAturanLangkah]
-      }
+      rppHarianData: cloneRppData(found.data),
     }));
-    showToast?.(`Paket RPP "${found.label}" berhasil dimuat.`, 'success');
+    showToast?.(`RPP RHK ${found.targetRhk}: "${found.label}" berhasil diterapkan.`, 'success');
+  };
+
+  const handleRandomPick = () => {
+    const targetRhk = rhkFilter !== 'all' ? rhkFilter : inputs.rhk || 'all';
+    const picked = getRandomRppPreset(targetRhk, rpp.presetId);
+    setInputs((prev) => ({
+      ...prev,
+      aktifFiturRppHarian: true,
+      rppHarianData: cloneRppData(picked.data),
+    }));
+    showToast?.(`Variasi RPP dipilih: "${picked.label}" (RHK ${picked.targetRhk}).`, 'success');
+  };
+
+  const handleApplyRhkVariables = () => {
+    const target = inputs.rhk && inputs.rhk !== 'custom' ? inputs.rhk : '1';
+    updateRpp((cur) => applyRppVariablePresetForRhk(cur, target));
+    showToast?.(`Variabel RPP disesuaikan untuk RHK ${target}.`, 'info');
   };
 
   const handleResetToCurrentRhk = () => {
@@ -76,18 +159,18 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
     setInputs((prev) => ({
       ...prev,
       aktifFiturRppHarian: true,
-      rppHarianData: fresh
+      rppHarianData: fresh,
     }));
     showToast?.('RPP Harian dikembalikan ke susunan awal sesuai RHK aktif.', 'info');
   };
 
   const updateSkemaStage = (idx: number, field: keyof RppSkemaStage, val: string) => {
-    updateRpp((cur) => {
-      const next = cur.skemaTahapan.map((item, i) =>
+    updateRpp((cur) => ({
+      ...cur,
+      skemaTahapan: cur.skemaTahapan.map((item, i) =>
         i === idx ? { ...item, [field]: val } : item
-      );
-      return { ...cur, skemaTahapan: next };
-    });
+      ),
+    }));
   };
 
   const addSkemaStage = () => {
@@ -99,26 +182,26 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
           nomor: `Tahap ${cur.skemaTahapan.length + 1}`,
           judul: 'Tahap Lanjutan',
           ringkasan: 'Uraian singkat tahapan kegiatan',
-          durasi: '10 Menit'
-        }
-      ]
+          durasi: '10 Menit',
+        },
+      ],
     }));
   };
 
   const removeSkemaStage = (idx: number) => {
     updateRpp((cur) => ({
       ...cur,
-      skemaTahapan: cur.skemaTahapan.filter((_, i) => i !== idx)
+      skemaTahapan: cur.skemaTahapan.filter((_, i) => i !== idx),
     }));
   };
 
   const updateLangkahItem = (idx: number, field: keyof RppStepItem, val: string) => {
-    updateRpp((cur) => {
-      const next = cur.langkahKegiatan.map((item, i) =>
+    updateRpp((cur) => ({
+      ...cur,
+      langkahKegiatan: cur.langkahKegiatan.map((item, i) =>
         i === idx ? { ...item, [field]: val } : item
-      );
-      return { ...cur, langkahKegiatan: next };
-    });
+      ),
+    }));
   };
 
   const addLangkahItem = () => {
@@ -133,22 +216,105 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
           durasi: '10 Menit',
           kegiatanWaliAsuh: 'Memfasilitasi dan memberi teladan langsung kepada anak.',
           kegiatanSiswa: 'Mengikuti arahan dengan tertib dan mempraktikkan sikap santun.',
-          indikatorTerukur: 'Minimal 85% siswa menjalankan praktik dengan tepat.'
-        }
-      ]
+          indikatorTerukur: 'Minimal 85% siswa menjalankan praktik dengan tepat.',
+        },
+      ],
     }));
   };
 
   const removeLangkahItem = (idx: number) => {
     updateRpp((cur) => ({
       ...cur,
-      langkahKegiatan: cur.langkahKegiatan.filter((_, i) => i !== idx)
+      langkahKegiatan: cur.langkahKegiatan.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const addCustomVariable = () => {
+    updateRpp((cur) => ({
+      ...cur,
+      variabelKustom: [
+        ...(cur.variabelKustom || []),
+        {
+          id: `var-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          label: 'Lokasi / Media Khusus',
+          nilai: 'Aula Utama Asrama / Papan Tulis & Kartu Peraga',
+        },
+      ],
+    }));
+  };
+
+  const updateCustomVariable = (
+    idx: number,
+    field: keyof RppCustomVariable,
+    val: string
+  ) => {
+    updateRpp((cur) => ({
+      ...cur,
+      variabelKustom: (cur.variabelKustom || []).map((item, i) =>
+        i === idx ? { ...item, [field]: val } : item
+      ),
+    }));
+  };
+
+  const removeCustomVariable = (idx: number) => {
+    updateRpp((cur) => ({
+      ...cur,
+      variabelKustom: (cur.variabelKustom || []).filter((_, i) => i !== idx),
+    }));
+  };
+
+  const updateMateri = (updater: (cur: RppMateriAjar, fullRpp: RppHarianData) => RppMateriAjar) => {
+    updateRpp((cur) => {
+      const currentMateri = cur.materiAjar || buildMateriFromRpp(cur);
+      return {
+        ...cur,
+        tampilkanMateri: cur.tampilkanMateri ?? true,
+        materiAjar: updater(currentMateri, cur),
+      };
+    });
+  };
+
+  const handleSyncMateriFromRpp = () => {
+    updateRpp((cur) => ({
+      ...cur,
+      tampilkanMateri: true,
+      materiAjar: buildMateriFromRpp(cur),
+    }));
+    showToast?.('Materi Ajar diselaraskan dengan topik & isi RPP terbaru.', 'success');
+  };
+
+  const updateMateriContoh = (idx: number, field: keyof RppMateriContoh, val: string) => {
+    updateMateri((cur) => ({
+      ...cur,
+      contohNyataDialog: cur.contohNyataDialog.map((item, i) =>
+        i === idx ? { ...item, [field]: val } : item
+      ),
+    }));
+  };
+
+  const addMateriContoh = () => {
+    updateMateri((cur) => ({
+      ...cur,
+      contohNyataDialog: [
+        ...cur.contohNyataDialog,
+        {
+          situasi: 'Situasi baru di kamar asrama atau ruang belajar bersama.',
+          praktikTepat: 'Respon santun, jujur, dan langkah penyelesaian yang disepakati.',
+        },
+      ],
+    }));
+  };
+
+  const removeMateriContoh = (idx: number) => {
+    updateMateri((cur) => ({
+      ...cur,
+      contohNyataDialog: cur.contohNyataDialog.filter((_, i) => i !== idx),
     }));
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2.5 sm:p-4 overflow-y-auto no-print">
-      <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-4 flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden my-4 flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -157,10 +323,10 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                Kelola RPP Harian Pengasuhan & Pendidikan Anak
+                Pustaka 100 RPP Harian &amp; Variabel Fleksibel (RHK 1–6)
               </h3>
               <p className="text-xs text-slate-500">
-                Terpisah dari lampiran biasa · Memuat skema tahap, brainstorming, game adab & persetujuan Kepsek
+                Bebas disesuaikan dengan kondisi kamar, durasi, metode, referensi rujukan, serta persetujuan Kepsek
               </p>
             </div>
           </div>
@@ -174,7 +340,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                   aktifFiturRppHarian: !Boolean(prev.aktifFiturRppHarian),
                   rppHarianData:
                     prev.rppHarianData ||
-                    buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev))
+                    buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev)),
                 }))
               }
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
@@ -199,10 +365,12 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
         {/* Navigation Tabs */}
         <div className="px-4 sm:px-6 pt-3 pb-0 border-b border-slate-200 bg-white flex items-center gap-1 overflow-x-auto shrink-0">
           {[
-            { id: 'ringkasan', label: '1. Paket & Tujuan Pengasuhan' },
-            { id: 'skema_langkah', label: '2. Skema & Langkah Terukur' },
-            { id: 'brainstorming_game', label: '3. Brainstorming & Game Adab' },
-            { id: 'persetujuan', label: '4. Evaluasi & Persetujuan Kepsek' }
+            { id: 'pustaka', label: `1. Pustaka 100 RPP (${RPP_HARIAN_PRESETS.length})` },
+            { id: 'variabel', label: '2. Variabel & Identitas' },
+            { id: 'materi', label: '3. Materi Ajar RPP' },
+            { id: 'skema_langkah', label: '4. Skema & Langkah' },
+            { id: 'brainstorming_game', label: '5. Brainstorming & Game' },
+            { id: 'persetujuan', label: '6. Evaluasi & Kepsek' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -221,54 +389,453 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
 
         {/* Body */}
         <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 bg-white">
-          {activeTab === 'ringkasan' && (
+          {/* TAB 1: PUSTAKA 100 RPP BERDASARKAN BERBAGAI RHK & REFERENSI */}
+          {activeTab === 'pustaka' && (
+            <div className="space-y-4">
+              {/* RPP Aktif Sekarang */}
+              <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wide text-indigo-700">
+                    RPP Aktif Saat Ini {rpp.targetRhk ? `(RHK ${rpp.targetRhk})` : ''}
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                    {rpp.topikPembinaan}
+                  </div>
+                  {rpp.sumberReferensi && (
+                    <div className="text-[11px] text-slate-600 truncate mt-0.5">
+                      Referensi: {rpp.sumberReferensi}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleRandomPick}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span>Acak RPP {rhkFilter === 'all' ? 'RHK' : `RHK ${rhkFilter}`}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('variabel')}
+                    className="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white hover:bg-indigo-100 text-indigo-900 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Atur Variabel</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Filter & Pencarian */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    { id: 'all', label: `Semua RHK (${rhkCounts.all})` },
+                    { id: '1', label: `RHK 1 · Belajar (${rhkCounts['1']})` },
+                    { id: '2', label: `RHK 2 · Kemandirian (${rhkCounts['2']})` },
+                    { id: '3', label: `RHK 3 · Adab & Santun (${rhkCounts['3']})` },
+                    { id: '4', label: `RHK 4 · Emosi & Empati (${rhkCounts['4']})` },
+                    { id: '5', label: `RHK 5 · Keamanan (${rhkCounts['5']})` },
+                    { id: '6', label: `RHK 6 · Tugas & Kepemimpinan (${rhkCounts['6']})` },
+                  ].map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setRhkFilter(pill.id)}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        rhkFilter === pill.id
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="sm:col-span-2 relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Cari topik RPP, nama game, adab, atau referensi (misal: PHBS, drone, jujur, homesick)..."
+                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                  <select
+                    value={pendekatanFilter}
+                    onChange={(e) => setPendekatanFilter(e.target.value)}
+                    className="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="all">Semua Pendekatan ({RPP_HARIAN_PRESETS.length})</option>
+                    {RPP_PENDEKATAN_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Daftar Kartu RPP */}
+              <div className="text-[11px] font-semibold text-slate-500 flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <Library className="w-3.5 h-3.5 text-slate-600" />
+                  Menampilkan {filteredPresets.length} dari {RPP_HARIAN_PRESETS.length} RPP Harian
+                </span>
+                <button
+                  type="button"
+                  onClick={handleResetToCurrentRhk}
+                  className="text-blue-700 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Kaitkan ke Subjudul RHK Aktif</span>
+                </button>
+              </div>
+
+              {filteredPresets.length === 0 ? (
+                <div className="p-8 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500">
+                  Tidak ada RPP yang cocok dengan kata kunci "{searchQuery}". Coba hapus filter atau ubah kata pencarian.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+                  {filteredPresets.map((preset) => {
+                    const isSelected = rpp.presetId === preset.id;
+                    return (
+                      <div
+                        key={preset.id}
+                        className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                          isSelected
+                            ? 'border-blue-600 bg-blue-50/40 ring-1 ring-blue-500/30'
+                            : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50/60'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800">
+                              RHK {preset.targetRhk}
+                            </span>
+                            <span className="text-[10px] font-medium text-indigo-700 truncate">
+                              {preset.pendekatanPembinaan}
+                            </span>
+                          </div>
+                          <div className="text-xs font-bold text-slate-900 leading-snug">
+                            {preset.label}
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-1 leading-relaxed line-clamp-2">
+                            {preset.ringkasan}
+                          </p>
+                          <div className="text-[10px] text-slate-500 mt-1.5 truncate">
+                            Game: <span className="font-semibold text-slate-700">{preset.data.gameNama}</span>
+                          </div>
+                          <div className="text-[10px] text-slate-400 truncate">
+                            Rujukan: {preset.sumberReferensi}
+                          </div>
+                        </div>
+
+                        <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <span className="text-[10px] text-slate-500">
+                            {preset.data.langkahKegiatan.length} langkah · {preset.data.alokasiWaktu.split(' ')[0]} mnt
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleApplyPreset(preset.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
+                              isSelected
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-900 hover:bg-blue-600 text-white'
+                            }`}
+                          >
+                            {isSelected ? 'Sedang Dipakai' : 'Terapkan RPP'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 2: VARIABEL FLEKSIBEL & IDENTITAS */}
+          {activeTab === 'variabel' && (
             <div className="space-y-5">
-              {/* Pilihan Paket Siap Pakai */}
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+              {/* Panel Variabel RPP Dinamis */}
+              <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900">
-                      Pilih Paket Fokus RPP Harian (Sesuai RHK & Pembinaan Adab)
+                    <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                      <span>Variabel RPP Dinamis (Sesuaikan Agar Tidak Kaku)</span>
                     </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Memuat otomatis skema tahapan, langkah kegiatan, brainstorming, dan permainan edukatif.
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Ubah pendekatan, alokasi durasi otomatis, sesi waktu, sasaran kelompok, referensi, maupun blok yang ingin ditampilkan.
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={handleResetToCurrentRhk}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer"
+                    onClick={handleApplyRhkVariables}
+                    className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-300 text-[11px] font-semibold text-indigo-900 cursor-pointer"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Sesuaikan RHK {inputs.rhk}</span>
+                    Terapkan Setelan Rekomendasi RHK {inputs.rhk === 'custom' ? '1' : inputs.rhk}
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {RPP_HARIAN_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => handleApplyPreset(preset.id)}
-                      className="text-left p-2.5 rounded-lg border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition-colors cursor-pointer"
+
+                {/* Durasi Cepat + Skala Proporsional */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1.5">
+                    Pilih Durasi Paket (Otomatis Menyesuaikan Waktu Setiap Tahap &amp; Langkah)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {RPP_DURASI_OPTIONS.map((opt) => {
+                      const activeDur = (rpp.durasiMenit || 60) === opt.menit;
+                      return (
+                        <button
+                          key={opt.menit}
+                          type="button"
+                          onClick={() =>
+                            updateRpp((cur) => scaleRppDuration(cur, opt.menit, cur.waktuPelaksanaan))
+                          }
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+                            activeDur
+                              ? 'bg-indigo-600 border-indigo-600 text-white'
+                              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Pilihan Variabel Utama */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Pendekatan Pembinaan
+                    </label>
+                    <select
+                      value={rpp.pendekatanPembinaan || ''}
+                      onChange={(e) =>
+                        updateRpp((cur) => ({ ...cur, pendekatanPembinaan: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
                     >
-                      <div className="flex items-center justify-between gap-2 mb-0.5">
-                        <span className="text-[11px] font-bold text-blue-700">
-                          RHK {preset.targetRhk}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-medium">Terapkan</span>
-                      </div>
-                      <div className="text-xs font-semibold text-slate-900 leading-snug">
-                        {preset.label}
-                      </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">
-                        {preset.ringkasan}
-                      </div>
+                      <option value="">-- Pilih Pendekatan --</option>
+                      {RPP_PENDEKATAN_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Sesi Waktu Pelaksanaan
+                    </label>
+                    <select
+                      value={rpp.waktuPelaksanaan || ''}
+                      onChange={(e) =>
+                        updateRpp((cur) =>
+                          scaleRppDuration(cur, cur.durasiMenit || 60, e.target.value)
+                        )
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="">-- Pilih Sesi Waktu --</option>
+                      {RPP_WAKTU_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Metode Evaluasi
+                    </label>
+                    <select
+                      value={rpp.metodeEvaluasi || ''}
+                      onChange={(e) =>
+                        updateRpp((cur) => ({ ...cur, metodeEvaluasi: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="">-- Pilih Metode Evaluasi --</option>
+                      {RPP_METODE_EVALUASI_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Sasaran Kelompok (Preset Cepat)
+                    </label>
+                    <select
+                      value={
+                        RPP_SASARAN_OPTIONS.includes(rpp.sasaranPeserta as any)
+                          ? rpp.sasaranPeserta
+                          : '__custom'
+                      }
+                      onChange={(e) => {
+                        if (e.target.value !== '__custom') {
+                          updateRpp((cur) => ({ ...cur, sasaranPeserta: e.target.value }));
+                        }
+                      }}
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="__custom">Tulis Sendiri di Kolom Bawah</option>
+                      {RPP_SASARAN_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Gaya Penyajian RPP
+                    </label>
+                    <select
+                      value={rpp.gayaBahasaRpp || 'Hangat & Kekeluargaan'}
+                      onChange={(e) =>
+                        updateRpp((cur) => ({ ...cur, gayaBahasaRpp: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    >
+                      {RPP_GAYA_BAHASA_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Rujukan / Sumber Referensi
+                    </label>
+                    <input
+                      type="text"
+                      value={rpp.sumberReferensi || ''}
+                      onChange={(e) =>
+                        updateRpp((cur) => ({ ...cur, sumberReferensi: e.target.value }))
+                      }
+                      placeholder="Contoh: Kemensos RI / Thomas Lickona / Kemenkes PHBS"
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Sakelar Fleksibilitas Komponen */}
+                <div className="pt-2 border-t border-indigo-200/70">
+                  <span className="block text-[11px] font-semibold text-slate-700 mb-2">
+                    Komponen yang Ditampilkan (Nonaktifkan bila sesi singkat / formal):
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      {
+                        key: 'tampilkanSkema' as const,
+                        label: 'Blok Diagram Skema 5 Tahap',
+                        val: rpp.tampilkanSkema !== false,
+                      },
+                      {
+                        key: 'tampilkanBrainstorming' as const,
+                        label: 'Blok Brainstorming Adab',
+                        val: rpp.tampilkanBrainstorming !== false,
+                      },
+                      {
+                        key: 'tampilkanGame' as const,
+                        label: 'Blok Game Edukatif',
+                        val: rpp.tampilkanGame !== false,
+                      },
+                      {
+                        key: 'tampilkanMateri' as const,
+                        label: 'Halaman Materi Ajar RPP',
+                        val: rpp.tampilkanMateri !== false,
+                      },
+                    ].map((tgl) => (
+                      <button
+                        key={tgl.key}
+                        type="button"
+                        onClick={() =>
+                          updateRpp((cur) => ({ ...cur, [tgl.key]: !tgl.val }))
+                        }
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+                          tgl.val
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                            : 'bg-white border-slate-300 text-slate-600'
+                        }`}
+                      >
+                        {tgl.label}: {tgl.val ? 'Tampil' : 'Sembunyikan'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Variabel Kustom Bebas */}
+                <div className="pt-2 border-t border-indigo-200/70 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-slate-700">
+                      Variabel Tambahan Sendiri (Lokasi, Media, Pendamping, dll.)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={addCustomVariable}
+                      className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Tambah Variabel</span>
                     </button>
-                  ))}
+                  </div>
+                  {Array.isArray(rpp.variabelKustom) && rpp.variabelKustom.length > 0 && (
+                    <div className="space-y-1.5">
+                      {rpp.variabelKustom.map((cv, cIdx) => (
+                        <div key={cv.id || cIdx} className="grid grid-cols-12 gap-2 items-center">
+                          <input
+                            type="text"
+                            value={cv.label}
+                            onChange={(e) =>
+                              updateCustomVariable(cIdx, 'label', e.target.value)
+                            }
+                            placeholder="Nama Variabel (misal: Lokasi)"
+                            className="col-span-4 p-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white"
+                          />
+                          <input
+                            type="text"
+                            value={cv.nilai}
+                            onChange={(e) =>
+                              updateCustomVariable(cIdx, 'nilai', e.target.value)
+                            }
+                            placeholder="Isi nilai variabel"
+                            className="col-span-7 p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeCustomVariable(cIdx)}
+                            className="col-span-1 p-2 text-red-600 hover:bg-red-50 rounded-lg flex justify-center cursor-pointer"
+                            title="Hapus variabel"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Identitas RPP */}
+              {/* Identitas & Tujuan RPP */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -285,7 +852,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Fokus Pola Perilaku, Sopan Santun, Adab & Kecakapan Hidup
+                    Fokus Pola Perilaku, Sopan Santun, Adab &amp; Kecakapan Hidup
                   </label>
                   <input
                     type="text"
@@ -298,7 +865,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Alokasi Waktu
+                    Alokasi Waktu (Teks Tampil)
                   </label>
                   <input
                     type="text"
@@ -324,11 +891,10 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
               </div>
 
-              {/* Penghubung Tujuan Pengasuhan -> Langkah Belajar Terukur */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Tujuan Pengasuhan (Karakter & Nilai Anak)
+                    Tujuan Pengasuhan (Karakter &amp; Nilai Anak)
                   </label>
                   <textarea
                     rows={4}
@@ -356,15 +922,248 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
             </div>
           )}
 
+          {/* TAB 3: MATERI AJAR & BAHAN PEMBINAAN SESUAI RPP */}
+          {activeTab === 'materi' && (
+            <div className="space-y-4">
+              <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-indigo-700" />
+                    <span>Materi Ajar &amp; Bahan Pembinaan Sesuai RPP Harian</span>
+                  </h4>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Materi ini otomatis menyesuaikan RHK dan topik RPP yang dipilih, serta ikut tercetak rapi di pratinjau maupun ekspor Word (.docx).
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateRpp((cur) => ({
+                        ...cur,
+                        tampilkanMateri: !(cur.tampilkanMateri !== false),
+                      }))
+                    }
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+                      rpp.tampilkanMateri !== false
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : 'bg-white border-slate-300 text-slate-600'
+                    }`}
+                  >
+                    Materi di Dokumen: {rpp.tampilkanMateri !== false ? 'Tampil' : 'Disembunyikan'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSyncMateriFromRpp}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Selaraskan Materi dari RPP</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Judul Materi Ajar / Bahan Pembinaan
+                  </label>
+                  <input
+                    type="text"
+                    value={activeMateri.judulMateri}
+                    onChange={(e) =>
+                      updateMateri((cur) => ({ ...cur, judulMateri: e.target.value }))
+                    }
+                    className="w-full p-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 font-semibold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Uraian Konsep Dasar &amp; Latar Pemahaman Anak
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={activeMateri.ringkasanKonsep}
+                    onChange={(e) =>
+                      updateMateri((cur) => ({ ...cur, ringkasanKonsep: e.target.value }))
+                    }
+                    className="w-full p-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 leading-relaxed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Pokok-Pokok Materi &amp; Pedoman Sikap (1 poin per baris)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={activeMateri.poinIntiMateri.join('\n')}
+                    onChange={(e) =>
+                      updateMateri((cur) => ({
+                        ...cur,
+                        poinIntiMateri: e.target.value
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      }))
+                    }
+                    className="w-full p-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 leading-relaxed"
+                  />
+                </div>
+
+                {/* Contoh Situasi Nyata & Praktik Tepat */}
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h5 className="text-xs font-bold text-slate-900">
+                        Contoh Kasus Nyata &amp; Praktik Ucapan / Sikap yang Diharapkan
+                      </h5>
+                      <p className="text-[11px] text-slate-500">
+                        Dipakai wali asuh untuk memberi contoh konkret di asrama maupun kelas.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addMateriContoh}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Tambah Contoh</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {activeMateri.contohNyataDialog.map((contoh, cIdx) => (
+                      <div
+                        key={cIdx}
+                        className="p-2.5 rounded-lg border border-slate-200 bg-white grid grid-cols-1 sm:grid-cols-12 gap-2 items-start"
+                      >
+                        <div className="sm:col-span-5">
+                          <label className="block text-[10px] font-semibold text-slate-600 mb-1">
+                            Situasi Nyata {cIdx + 1}
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={contoh.situasi}
+                            onChange={(e) =>
+                              updateMateriContoh(cIdx, 'situasi', e.target.value)
+                            }
+                            className="w-full p-2 text-[11px] border border-slate-300 rounded bg-white"
+                          />
+                        </div>
+                        <div className="sm:col-span-6">
+                          <label className="block text-[10px] font-semibold text-slate-600 mb-1">
+                            Contoh Ucapan / Tindakan Tepat
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={contoh.praktikTepat}
+                            onChange={(e) =>
+                              updateMateriContoh(cIdx, 'praktikTepat', e.target.value)
+                            }
+                            className="w-full p-2 text-[11px] border border-slate-300 rounded bg-white"
+                          />
+                        </div>
+                        <div className="sm:col-span-1 flex sm:justify-center pt-4">
+                          {activeMateri.contohNyataDialog.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeMateriContoh(cIdx)}
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                              title="Hapus contoh"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Lembar Aktivitas Siswa & Media */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Judul Aktivitas / Lembar Praktik Siswa
+                    </label>
+                    <input
+                      type="text"
+                      value={activeMateri.aktivitasJudul}
+                      onChange={(e) =>
+                        updateMateri((cur) => ({ ...cur, aktivitasJudul: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Media &amp; Alat Bahan Pengajaran
+                    </label>
+                    <input
+                      type="text"
+                      value={activeMateri.mediaAlatBahan}
+                      onChange={(e) =>
+                        updateMateri((cur) => ({ ...cur, mediaAlatBahan: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Instruksi Tugas Praktik Siswa
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={activeMateri.aktivitasTugas}
+                      onChange={(e) =>
+                        updateMateri((cur) => ({ ...cur, aktivitasTugas: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Target Bukti Keberhasilan Siswa
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={activeMateri.aktivitasTarget}
+                      onChange={(e) =>
+                        updateMateri((cur) => ({ ...cur, aktivitasTarget: e.target.value }))
+                      }
+                      className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Pesan Kunci Penutup Wali Asuh
+                  </label>
+                  <input
+                    type="text"
+                    value={activeMateri.pesanKunciWaliAsuh}
+                    onChange={(e) =>
+                      updateMateri((cur) => ({ ...cur, pesanKunciWaliAsuh: e.target.value }))
+                    }
+                    className="w-full p-2.5 text-xs border border-slate-300 rounded-lg bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: SKEMA & LANGKAH TERUKUR */}
           {activeTab === 'skema_langkah' && (
             <div className="space-y-6">
-              {/* Skema Alur Tahapan */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <GitMerge className="w-4 h-4 text-blue-600" />
                     <h4 className="text-xs font-bold text-slate-900">
-                      Skema & Tahap-Tahap Pelaksanaan
+                      Skema &amp; Tahap-Tahap Pelaksanaan
                     </h4>
                   </div>
                   <button
@@ -428,7 +1227,6 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
               </div>
 
-              {/* Langkah Kegiatan Belajar Terukur */}
               <div className="space-y-3 border-t border-slate-200 pt-5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -499,7 +1297,9 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                           <textarea
                             rows={2}
                             value={item.kegiatanWaliAsuh}
-                            onChange={(e) => updateLangkahItem(idx, 'kegiatanWaliAsuh', e.target.value)}
+                            onChange={(e) =>
+                              updateLangkahItem(idx, 'kegiatanWaliAsuh', e.target.value)
+                            }
                             className="w-full p-2 text-[11px] border border-slate-300 rounded bg-white"
                           />
                         </div>
@@ -510,7 +1310,9 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                           <textarea
                             rows={2}
                             value={item.kegiatanSiswa}
-                            onChange={(e) => updateLangkahItem(idx, 'kegiatanSiswa', e.target.value)}
+                            onChange={(e) =>
+                              updateLangkahItem(idx, 'kegiatanSiswa', e.target.value)
+                            }
                             className="w-full p-2 text-[11px] border border-slate-300 rounded bg-white"
                           />
                         </div>
@@ -521,7 +1323,9 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                           <textarea
                             rows={2}
                             value={item.indikatorTerukur}
-                            onChange={(e) => updateLangkahItem(idx, 'indikatorTerukur', e.target.value)}
+                            onChange={(e) =>
+                              updateLangkahItem(idx, 'indikatorTerukur', e.target.value)
+                            }
                             className="w-full p-2 text-[11px] border border-slate-300 rounded bg-white"
                           />
                         </div>
@@ -533,14 +1337,14 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
             </div>
           )}
 
+          {/* TAB 4: BRAINSTORMING & GAME ADAB */}
           {activeTab === 'brainstorming_game' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {/* Brainstorming */}
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
                 <div className="flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-600" />
                   <h4 className="text-xs font-bold text-slate-900">
-                    Sesi Brainstorming Adab & Kehidupan
+                    Sesi Brainstorming Adab &amp; Kehidupan
                   </h4>
                 </div>
                 <div>
@@ -569,7 +1373,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                         brainstormingPemantik: e.target.value
                           .split('\n')
                           .map((s) => s.trim())
-                          .filter(Boolean)
+                          .filter(Boolean),
                       }))
                     }
                     className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white leading-relaxed"
@@ -577,7 +1381,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Poin Nilai Sopan Santun & Adab yang Disepakati (1 poin per baris)
+                    Poin Nilai Sopan Santun &amp; Adab (1 poin per baris)
                   </label>
                   <textarea
                     rows={4}
@@ -588,7 +1392,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                         brainstormingPoinNilai: e.target.value
                           .split('\n')
                           .map((s) => s.trim())
-                          .filter(Boolean)
+                          .filter(Boolean),
                       }))
                     }
                     className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white leading-relaxed"
@@ -596,12 +1400,11 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
               </div>
 
-              {/* Game / Permainan Edukatif */}
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
                 <div className="flex items-center gap-2">
                   <Gamepad2 className="w-4 h-4 text-emerald-600" />
                   <h4 className="text-xs font-bold text-slate-900">
-                    Game / Permainan Edukatif Manner & Sopan Santun
+                    Game Edukatif Manner &amp; Sopan Santun
                   </h4>
                 </div>
                 <div>
@@ -628,7 +1431,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Media & Alat Sederhana
+                    Media &amp; Alat Sederhana
                   </label>
                   <input
                     type="text"
@@ -650,7 +1453,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                         gameAturanLangkah: e.target.value
                           .split('\n')
                           .map((s) => s.trim())
-                          .filter(Boolean)
+                          .filter(Boolean),
                       }))
                     }
                     className="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white leading-relaxed"
@@ -660,11 +1463,12 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
             </div>
           )}
 
+          {/* TAB 5: EVALUASI & PERSETUJUAN KEPSEK */}
           {activeTab === 'persetujuan' && (
             <div className="space-y-5">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Evaluasi Terukur & Tindak Lanjut Pengasuhan
+                  Evaluasi Terukur &amp; Tindak Lanjut Pengasuhan
                 </label>
                 <textarea
                   rows={3}
@@ -680,7 +1484,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 <div className="flex items-center gap-2">
                   <UserCheck className="w-4 h-4 text-slate-800" />
                   <h4 className="text-xs font-bold text-slate-900">
-                    Blok Persetujuan Pengusul & Mengetahui Kepala Sekolah
+                    Blok Persetujuan Pengusul &amp; Mengetahui Kepala Sekolah
                   </h4>
                 </div>
 
@@ -785,7 +1589,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
         {/* Footer */}
         <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <span className="text-[11px] text-slate-500">
-            Perubahan tersimpan langsung ke pratinjau RPP Harian dan dokumen Word (.docx).
+            Menyediakan {RPP_HARIAN_PRESETS.length} pilihan RPP lintas RHK 1–6 dan variabel dinamis untuk dokumen Word (.docx).
           </span>
           <button
             type="button"
@@ -793,7 +1597,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
               setInputs((prev) => ({
                 ...prev,
                 aktifFiturRppHarian: true,
-                rppHarianData: rpp
+                rppHarianData: rpp,
               }));
               showToast?.('RPP Harian Pengasuhan diterapkan ke dokumen.', 'success');
               onClose();
@@ -801,7 +1605,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
             className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>Simpan & Terapkan ke Dokumen</span>
+            <span>Simpan &amp; Terapkan ke Dokumen</span>
           </button>
         </div>
       </div>

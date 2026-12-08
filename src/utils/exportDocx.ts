@@ -14,6 +14,7 @@ import {
   PageNumber,
   PageBreak,
   VerticalAlign,
+  TableLayoutType,
   TabStopType,
   TabStopPosition,
   LeaderType
@@ -26,7 +27,7 @@ import {
   getSelectedProblemSubtitle,
   buildDefaultLaporanKegiatanRows
 } from './laporanKegiatanTambahan';
-import { buildDefaultRppHarian } from '../data/rppHarianPresets';
+import { buildDefaultRppHarian, buildMateriFromRpp } from '../data/rppHarianPresets';
 
 /**
  * Helper to convert Image Data URL or HTTP URL to Uint8Array for docx ImageRun
@@ -1080,6 +1081,8 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
 
     const activityTableRows: TableRow[] = [
       new TableRow({
+        tableHeader: true,
+        cantSplit: true,
         children: [
           { label: 'No', width: 6 },
           { label: 'Tanggal Kegiatan', width: 15 },
@@ -1091,6 +1094,8 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
           (col) =>
             new TableCell({
               width: { size: col.width, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
               borders: cellBorder,
               children: [
                 new Paragraph({
@@ -1104,58 +1109,70 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       ...tableRowsData.map(
         (row, idx) =>
           new TableRow({
+            cantSplit: true,
             children: [
               new TableCell({
                 width: { size: 6, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
-                    children: [new TextRun({ text: `${idx + 1}.`, size: 20 })]
+                    children: [new TextRun({ text: `${idx + 1}.`, bold: true, size: 20 })]
                   })
                 ]
               }),
               new TableCell({
                 width: { size: 15, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
                     children: [new TextRun({ text: row.tanggal || '-', size: 20 })]
                   })
                 ]
               }),
               new TableCell({
                 width: { size: 21, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
                     children: [new TextRun({ text: row.namaKegiatan || '-', bold: true, size: 20 })]
                   })
                 ]
               }),
               new TableCell({
                 width: { size: 22, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
                     children: [new TextRun({ text: row.hasilKegiatan || '-', size: 20 })]
                   })
                 ]
               }),
               new TableCell({
                 width: { size: 18, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
                     children: [new TextRun({ text: row.kendala || '-', size: 20 })]
                   })
                 ]
               }),
               new TableCell({
                 width: { size: 18, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
                     children: [new TextRun({ text: row.saran || '-', size: 20 })]
                   })
                 ]
@@ -1168,6 +1185,8 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     bodyElements.push(
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
         rows: activityTableRows
       }),
       new Paragraph({
@@ -1511,20 +1530,24 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
 
     const extraTableRows: TableRow[] = [
       new TableRow({
+        tableHeader: true,
+        cantSplit: true,
         children: [
-          { label: 'No', width: 8 },
-          { label: 'Nama Kegiatan', width: 25 },
-          { label: 'Foto', width: 34 },
-          { label: 'Keterangan Kegiatan', width: 33 },
+          { label: 'No', width: 7 },
+          { label: 'Nama Kegiatan', width: 24 },
+          { label: 'Foto', width: 35 },
+          { label: 'Keterangan Kegiatan', width: 34 },
         ].map(
           (col) =>
             new TableCell({
               width: { size: col.width, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
               borders: blackBorder,
               children: [
                 new Paragraph({
                   alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text: col.label, bold: true, size: 22 })],
+                  children: [new TextRun({ text: col.label, bold: true, size: 21 })],
                 }),
               ],
             })
@@ -1572,9 +1595,11 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
 
       extraTableRows.push(
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
-              width: { size: 8, type: WidthType.PERCENTAGE },
+              width: { size: 7, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.TOP,
               borders: blackBorder,
               children: [
                 new Paragraph({
@@ -1584,10 +1609,12 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
               ],
             }),
             new TableCell({
-              width: { size: 25, type: WidthType.PERCENTAGE },
+              width: { size: 24, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.TOP,
               borders: blackBorder,
               children: [
                 new Paragraph({
+                  alignment: AlignmentType.LEFT,
                   children: [
                     new TextRun({ text: row.namaKegiatan || '-', bold: true, size: 21 }),
                   ],
@@ -1595,16 +1622,18 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
               ],
             }),
             new TableCell({
-              width: { size: 34, type: WidthType.PERCENTAGE },
+              width: { size: 35, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.TOP,
               borders: blackBorder,
               children: fotoParagraphs,
             }),
             new TableCell({
-              width: { size: 33, type: WidthType.PERCENTAGE },
+              width: { size: 34, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.TOP,
               borders: blackBorder,
               children: [
                 new Paragraph({
-                  alignment: AlignmentType.JUSTIFIED,
+                  alignment: AlignmentType.LEFT,
                   children: parseHtmlToTextRuns(row.keterangan || '-', { size: 21 }),
                 }),
               ],
@@ -1639,6 +1668,8 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
         rows: extraTableRows,
       }),
       new Paragraph({
@@ -1661,40 +1692,160 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
     };
 
-    const rppStagesCols = rppData.skemaTahapan.length > 0 ? rppData.skemaTahapan : [];
+    const rppStagesCols =
+      rppData.tampilkanSkema !== false && rppData.skemaTahapan.length > 0 ? rppData.skemaTahapan : [];
     const stageWidthPct = rppStagesCols.length > 0 ? Math.floor(100 / rppStagesCols.length) : 100;
+
+    const rppIdentityRows: TableRow[] = [
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Topik Pembinaan', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 76, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(`<strong>${rppData.topikPembinaan}</strong>`, { size: 20 }) })] }),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Fokus Adab & Kehidupan', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 76, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.fokusAdabDanKehidupan, { size: 20 }) })] }),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Alokasi Waktu', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.alokasiWaktu, { size: 20 }) })] }),
+          new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Sasaran Peserta', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.sasaranPeserta, { size: 20 }) })] }),
+        ],
+      }),
+    ];
+
+    if (rppData.pendekatanPembinaan || rppData.metodeEvaluasi) {
+      rppIdentityRows.push(
+        new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Pendekatan', bold: true, size: 20 })] })] }),
+            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.pendekatanPembinaan || '-', { size: 20 }) })] }),
+            new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Metode Evaluasi', bold: true, size: 20 })] })] }),
+            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.metodeEvaluasi || '-', { size: 20 }) })] }),
+          ],
+        })
+      );
+    }
+
+    if (rppData.sumberReferensi) {
+      rppIdentityRows.push(
+        new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Rujukan / Referensi', bold: true, size: 20 })] })] }),
+            new TableCell({ width: { size: 76, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: rppData.sumberReferensi, italics: true, size: 19 })] })] }),
+          ],
+        })
+      );
+    }
+
+    if (Array.isArray(rppData.variabelKustom)) {
+      rppData.variabelKustom
+        .filter((v) => v.label.trim() || v.nilai.trim())
+        .forEach((customVar) => {
+          rppIdentityRows.push(
+            new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: customVar.label || 'Catatan Tambahan', bold: true, size: 20 })] })] }),
+                new TableCell({ width: { size: 76, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(customVar.nilai || '-', { size: 20 }) })] }),
+              ],
+            })
+          );
+        });
+    }
+
+    const showRppBrainstorming = rppData.tampilkanBrainstorming !== false;
+    const showRppGame = rppData.tampilkanGame !== false;
+    const efColumnWidth = showRppBrainstorming && showRppGame ? 50 : 100;
+    const efCells: TableCell[] = [];
+    if (showRppBrainstorming) {
+      efCells.push(
+        new TableCell({
+          width: { size: efColumnWidth, type: WidthType.PERCENTAGE },
+          verticalAlign: VerticalAlign.TOP,
+          borders: cellBorder,
+          children: [
+            new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'E. BRAINSTORMING ADAB & KEHIDUPAN', bold: true, size: 20 })] }),
+            new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: `Tema: ${rppData.brainstormingTopik}`, bold: true, size: 19 })] }),
+            new Paragraph({ children: [new TextRun({ text: 'Pertanyaan Pemantik:', bold: true, size: 18 })] }),
+            ...rppData.brainstormingPemantik.map(
+              (q) => new Paragraph({ children: [new TextRun({ text: `• ${q}`, size: 18 })] })
+            ),
+            new Paragraph({ spacing: { before: 60 }, children: [new TextRun({ text: 'Nilai Sopan Santun & Adab:', bold: true, size: 18 })] }),
+            ...rppData.brainstormingPoinNilai.map(
+              (v) => new Paragraph({ children: [new TextRun({ text: `• ${v}`, size: 18 })] })
+            ),
+          ],
+        })
+      );
+    }
+    if (showRppGame) {
+      efCells.push(
+        new TableCell({
+          width: { size: efColumnWidth, type: WidthType.PERCENTAGE },
+          verticalAlign: VerticalAlign.TOP,
+          borders: cellBorder,
+          children: [
+            new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'F. GAME EDUKATIF SOPAN SANTUN & MANNER', bold: true, size: 20 })] }),
+            new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: rppData.gameNama, bold: true, size: 19 })] }),
+            new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: `Tujuan: ${rppData.gameTujuan}`, size: 18 })] }),
+            new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: `Alat & Media: ${rppData.gameAlat}`, size: 18 })] }),
+            new Paragraph({ children: [new TextRun({ text: 'Tahapan Bermain:', bold: true, size: 18 })] }),
+            ...rppData.gameAturanLangkah.map(
+              (step, sIdx) => new Paragraph({ children: [new TextRun({ text: `${sIdx + 1}. ${step}`, size: 18 })] })
+            ),
+          ],
+        })
+      );
+    }
 
     const rppStepRows: TableRow[] = [
       new TableRow({
         tableHeader: true,
+        cantSplit: true,
         children: [
           new TableCell({
             width: { size: 6, type: WidthType.PERCENTAGE },
             shading: { fill: 'F1F5F9' },
+            verticalAlign: VerticalAlign.CENTER,
             borders: cellBorder,
             children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'No', bold: true, size: 20 })] })],
           }),
           new TableCell({
-            width: { size: 22, type: WidthType.PERCENTAGE },
+            width: { size: 20, type: WidthType.PERCENTAGE },
             shading: { fill: 'F1F5F9' },
+            verticalAlign: VerticalAlign.CENTER,
             borders: cellBorder,
             children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Tahap & Waktu', bold: true, size: 20 })] })],
           }),
           new TableCell({
-            width: { size: 24, type: WidthType.PERCENTAGE },
+            width: { size: 26, type: WidthType.PERCENTAGE },
             shading: { fill: 'F1F5F9' },
+            verticalAlign: VerticalAlign.CENTER,
             borders: cellBorder,
             children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Kegiatan Wali Asuh', bold: true, size: 20 })] })],
           }),
           new TableCell({
             width: { size: 24, type: WidthType.PERCENTAGE },
             shading: { fill: 'F1F5F9' },
+            verticalAlign: VerticalAlign.CENTER,
             borders: cellBorder,
             children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Kegiatan Siswa', bold: true, size: 20 })] })],
           }),
           new TableCell({
             width: { size: 24, type: WidthType.PERCENTAGE },
             shading: { fill: 'F1F5F9' },
+            verticalAlign: VerticalAlign.CENTER,
             borders: cellBorder,
             children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Indikator Terukur', bold: true, size: 20 })] })],
           }),
@@ -1703,30 +1854,41 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       ...rppData.langkahKegiatan.map(
         (step, idx) =>
           new TableRow({
+            cantSplit: true,
             children: [
               new TableCell({
+                width: { size: 6, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, size: 19 })] })],
               }),
               new TableCell({
+                width: { size: 20, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
                 children: [
-                  new Paragraph({ children: [new TextRun({ text: step.tahap, bold: true, size: 19 })] }),
-                  new Paragraph({ children: [new TextRun({ text: step.namaLangkah, size: 19 })] }),
-                  new Paragraph({ children: [new TextRun({ text: `(${step.durasi})`, italics: true, size: 18 })] }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: step.tahap, bold: true, size: 19 })] }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: step.namaLangkah, size: 19 })] }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: `(${step.durasi})`, italics: true, size: 18 })] }),
                 ],
               }),
               new TableCell({
+                width: { size: 26, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
-                children: [new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: parseHtmlToTextRuns(step.kegiatanWaliAsuh, { size: 19 }) })],
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(step.kegiatanWaliAsuh, { size: 19 }) })],
               }),
               new TableCell({
+                width: { size: 24, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
-                children: [new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: parseHtmlToTextRuns(step.kegiatanSiswa, { size: 19 }) })],
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(step.kegiatanSiswa, { size: 19 }) })],
               }),
               new TableCell({
+                width: { size: 24, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 borders: cellBorder,
-                children: [new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: parseHtmlToTextRuns(step.indikatorTerukur, { size: 19 }) })],
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(step.indikatorTerukur, { size: 19 }) })],
               }),
             ],
           })
@@ -1885,72 +2047,62 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       // Tabel Identitas RPP
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [
-          new TableRow({
-            children: [
-              new TableCell({ width: { size: 26, type: WidthType.PERCENTAGE }, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Topik Pembinaan', bold: true, size: 20 })] })] }),
-              new TableCell({ columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(`<strong>${rppData.topikPembinaan}</strong>`, { size: 20 }) })] }),
-            ],
-          }),
-          new TableRow({
-            children: [
-              new TableCell({ shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Fokus Adab & Kehidupan', bold: true, size: 20 })] })] }),
-              new TableCell({ columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.fokusAdabDanKehidupan, { size: 20 }) })] }),
-            ],
-          }),
-          new TableRow({
-            children: [
-              new TableCell({ shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Alokasi Waktu', bold: true, size: 20 })] })] }),
-              new TableCell({ width: { size: 26, type: WidthType.PERCENTAGE }, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.alokasiWaktu, { size: 20 }) })] }),
-              new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Sasaran Peserta', bold: true, size: 20 })] })] }),
-              new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: cellBorder, children: [new Paragraph({ children: parseHtmlToTextRuns(rppData.sasaranPeserta, { size: 20 }) })] }),
-            ],
-          }),
-        ],
+        layout: TableLayoutType.FIXED,
+        margins: { top: 80, bottom: 80, left: 100, right: 100, marginUnitType: WidthType.DXA },
+        rows: rppIdentityRows,
       }),
       new Paragraph({ spacing: { before: 120, after: 40 }, children: [] }),
       // Tujuan Pengasuhan -> Tujuan Pembelajaran Terukur
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
         rows: [
           new TableRow({
+            cantSplit: true,
             children: [
               new TableCell({
                 width: { size: 50, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 shading: { fill: 'F8FAFC' },
                 borders: cellBorder,
                 children: [
                   new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'A. TUJUAN PENGASUHAN ANAK', bold: true, size: 20 })] }),
-                  new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: parseHtmlToTextRuns(rppData.tujuanPengasuhan, { size: 19 }) }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(rppData.tujuanPengasuhan, { size: 19 }) }),
                 ],
               }),
               new TableCell({
                 width: { size: 50, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 shading: { fill: 'F8FAFC' },
                 borders: cellBorder,
                 children: [
                   new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'B. TUJUAN PEMBELAJARAN TERUKUR', bold: true, size: 20 })] }),
-                  new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: parseHtmlToTextRuns(rppData.tujuanPembelajaranTerukur, { size: 19 }) }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(rppData.tujuanPembelajaranTerukur, { size: 19 }) }),
                 ],
               }),
             ],
           }),
         ],
       }),
-      new Paragraph({
-        spacing: { before: 140, after: 60 },
-        children: [new TextRun({ text: 'C. SKEMA & TAHAP-TAHAP PELAKSANAAN RPP HARIAN', bold: true, size: 20 })],
-      }),
       ...(rppStagesCols.length > 0
         ? [
+            new Paragraph({
+              spacing: { before: 140, after: 60 },
+              children: [new TextRun({ text: 'C. SKEMA & TAHAP-TAHAP PELAKSANAAN RPP HARIAN', bold: true, size: 20 })],
+            }),
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
+              layout: TableLayoutType.FIXED,
+              margins: { top: 80, bottom: 80, left: 90, right: 90, marginUnitType: WidthType.DXA },
               rows: [
                 new TableRow({
+                  cantSplit: true,
                   children: rppStagesCols.map(
                     (st, i) =>
                       new TableCell({
                         width: { size: stageWidthPct, type: WidthType.PERCENTAGE },
+                        verticalAlign: VerticalAlign.TOP,
                         borders: cellBorder,
                         children: [
                           new Paragraph({
@@ -1984,63 +2136,44 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        margins: { top: 90, bottom: 90, left: 100, right: 100, marginUnitType: WidthType.DXA },
         rows: rppStepRows,
       }),
-      new Paragraph({ spacing: { before: 140, after: 40 }, children: [] }),
-      // E. Brainstorming & F. Permainan Edukatif Sopan Santun/Adab
-      new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [
-          new TableRow({
-            children: [
-              new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                borders: cellBorder,
-                children: [
-                  new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'E. BRAINSTORMING ADAB & KEHIDUPAN', bold: true, size: 20 })] }),
-                  new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: `Tema: ${rppData.brainstormingTopik}`, bold: true, size: 19 })] }),
-                  new Paragraph({ children: [new TextRun({ text: 'Pertanyaan Pemantik:', bold: true, size: 18 })] }),
-                  ...rppData.brainstormingPemantik.map(
-                    (q) => new Paragraph({ children: [new TextRun({ text: `• ${q}`, size: 18 })] })
-                  ),
-                  new Paragraph({ spacing: { before: 60 }, children: [new TextRun({ text: 'Nilai Sopan Santun & Adab:', bold: true, size: 18 })] }),
-                  ...rppData.brainstormingPoinNilai.map(
-                    (v) => new Paragraph({ children: [new TextRun({ text: `• ${v}`, size: 18 })] })
-                  ),
-                ],
-              }),
-              new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                borders: cellBorder,
-                children: [
-                  new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'F. GAME EDUKATIF SOPAN SANTUN & MANNER', bold: true, size: 20 })] }),
-                  new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: rppData.gameNama, bold: true, size: 19 })] }),
-                  new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: `Tujuan: ${rppData.gameTujuan}`, size: 18 })] }),
-                  new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: `Alat & Media: ${rppData.gameAlat}`, size: 18 })] }),
-                  new Paragraph({ children: [new TextRun({ text: 'Tahapan Bermain:', bold: true, size: 18 })] }),
-                  ...rppData.gameAturanLangkah.map(
-                    (step, sIdx) => new Paragraph({ children: [new TextRun({ text: `${sIdx + 1}. ${step}`, size: 18 })] })
-                  ),
-                ],
-              }),
-            ],
-          }),
-        ],
-      }),
+      ...(efCells.length > 0
+        ? [
+            new Paragraph({ spacing: { before: 140, after: 40 }, children: [] }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              layout: TableLayoutType.FIXED,
+              margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
+              rows: [
+                new TableRow({
+                  cantSplit: true,
+                  children: efCells,
+                }),
+              ],
+            }),
+          ]
+        : []),
       new Paragraph({ spacing: { before: 120, after: 40 }, children: [] }),
       // G. Evaluasi & Catatan Persetujuan
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
         rows: [
           new TableRow({
+            cantSplit: true,
             children: [
               new TableCell({
                 width: { size: 100, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
                 shading: { fill: 'F8FAFC' },
                 borders: cellBorder,
                 children: [
                   new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'G. EVALUASI TERUKUR & RENCANA TINDAK LANJUT', bold: true, size: 20 })] }),
-                  new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 60 }, children: parseHtmlToTextRuns(rppData.evaluasiTerukur, { size: 19 }) }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, spacing: { after: 60 }, children: parseHtmlToTextRuns(rppData.evaluasiTerukur, { size: 19 }) }),
                   new Paragraph({ children: [new TextRun({ text: `Catatan Persetujuan: ${rppData.catatanPersetujuan}`, italics: true, size: 18 })] }),
                 ],
               }),
@@ -2051,6 +2184,214 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       new Paragraph({ spacing: { before: 160, after: 40 }, children: [] }),
       rppApprovalTable
     );
+
+    if (rppData.tampilkanMateri !== false) {
+      const materiData = rppData.materiAjar || buildMateriFromRpp(rppData);
+
+      const materiPoinRows: TableRow[] = [
+        new TableRow({
+          tableHeader: true,
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 7, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: cellBorder,
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'No', bold: true, size: 20 })] })],
+            }),
+            new TableCell({
+              width: { size: 93, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: cellBorder,
+              children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: 'Uraian Materi & Pedoman Sikap Harian', bold: true, size: 20 })] })],
+            }),
+          ],
+        }),
+        ...materiData.poinIntiMateri.map(
+          (poin, idx) =>
+            new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 7, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  borders: cellBorder,
+                  children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, size: 19 })] })],
+                }),
+                new TableCell({
+                  width: { size: 93, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  borders: cellBorder,
+                  children: [new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(poin, { size: 19 }) })],
+                }),
+              ],
+            })
+        ),
+      ];
+
+      const materiContohRows: TableRow[] = [
+        new TableRow({
+          tableHeader: true,
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 7, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: cellBorder,
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'No', bold: true, size: 20 })] })],
+            }),
+            new TableCell({
+              width: { size: 43, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: cellBorder,
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Situasi Nyata di Asrama / Sekolah', bold: true, size: 20 })] })],
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              shading: { fill: 'F1F5F9' },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: cellBorder,
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Contoh Ucapan & Sikap yang Diharapkan', bold: true, size: 20 })] })],
+            }),
+          ],
+        }),
+        ...materiData.contohNyataDialog.map(
+          (contoh, idx) =>
+            new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 7, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  borders: cellBorder,
+                  children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, size: 19 })] })],
+                }),
+                new TableCell({
+                  width: { size: 43, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  borders: cellBorder,
+                  children: [new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(contoh.situasi, { size: 19 }) })],
+                }),
+                new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  borders: cellBorder,
+                  children: [new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(contoh.praktikTepat, { size: 19 }) })],
+                }),
+              ],
+            })
+        ),
+      ];
+
+      docElements.push(
+        new Paragraph({ children: [new PageBreak()] }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 80, after: 40 },
+          children: [
+            new TextRun({
+              text: 'MATERI AJAR & BAHAN PEMBINAAN HARIAN',
+              bold: true,
+              size: 26,
+            }),
+          ],
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 40 },
+          children: [
+            new TextRun({
+              text: materiData.judulMateri,
+              bold: true,
+              size: 21,
+            }),
+          ],
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 160 },
+          children: [
+            new TextRun({
+              text: `Pendamping RPP Harian · Sasaran: ${rppData.sasaranPeserta} · RHK ${inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk}`,
+              italics: true,
+              size: 19,
+            }),
+          ],
+        }),
+        // I. Konsep Dasar
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          layout: TableLayoutType.FIXED,
+          margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
+          rows: [
+            new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 100, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  shading: { fill: 'F8FAFC' },
+                  borders: cellBorder,
+                  children: [
+                    new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'I. KONSEP DASAR & PENGANTAR PEMAHAMAN', bold: true, size: 20 })] }),
+                    new Paragraph({ alignment: AlignmentType.LEFT, children: parseHtmlToTextRuns(materiData.ringkasanKonsep, { size: 19 }) }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+        new Paragraph({
+          spacing: { before: 140, after: 60 },
+          children: [new TextRun({ text: 'II. POKOK-POKOK MATERI & PEDOMAN SIKAP HARIAN', bold: true, size: 20 })],
+        }),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          layout: TableLayoutType.FIXED,
+          margins: { top: 80, bottom: 80, left: 100, right: 100, marginUnitType: WidthType.DXA },
+          rows: materiPoinRows,
+        }),
+        new Paragraph({
+          spacing: { before: 140, after: 60 },
+          children: [new TextRun({ text: 'III. CONTOH KASUS NYATA & PRAKTIK UCAPAN / TINDAKAN TEPAT', bold: true, size: 20 })],
+        }),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          layout: TableLayoutType.FIXED,
+          margins: { top: 80, bottom: 80, left: 100, right: 100, marginUnitType: WidthType.DXA },
+          rows: materiContohRows,
+        }),
+        new Paragraph({ spacing: { before: 140, after: 40 }, children: [] }),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          layout: TableLayoutType.FIXED,
+          margins: { top: 90, bottom: 90, left: 110, right: 110, marginUnitType: WidthType.DXA },
+          rows: [
+            new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 100, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.TOP,
+                  borders: cellBorder,
+                  children: [
+                    new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'IV. MEDIA, AKTIVITAS PRAKTIK SISWA & PESAN KUNCI', bold: true, size: 20 })] }),
+                    new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Media & Alat Bahan: ', bold: true, size: 19 }), ...parseHtmlToTextRuns(materiData.mediaAlatBahan, { size: 19 })] }),
+                    new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: `Aktivitas (${materiData.aktivitasJudul}): `, bold: true, size: 19 }), ...parseHtmlToTextRuns(materiData.aktivitasTugas, { size: 19 })] }),
+                    new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'Target Bukti Capaian: ', bold: true, size: 19 }), ...parseHtmlToTextRuns(materiData.aktivitasTarget, { size: 19 })] }),
+                    new Paragraph({ children: [new TextRun({ text: 'Pesan Kunci Wali Asuh: ', bold: true, size: 19 }), new TextRun({ text: materiData.pesanKunciWaliAsuh, italics: true, size: 19 })] }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+    }
   }
 
   const extraDocItems = Array.isArray(inputs.fotoDokumentasiTambahan)

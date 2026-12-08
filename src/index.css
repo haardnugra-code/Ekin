@@ -99,6 +99,53 @@ body {
   break-inside: avoid !important;
 }
 
+/* Official Report Tables: Desktop, Tablet & Base Readability */
+.a4-paper table {
+  border-collapse: collapse;
+}
+
+.a4-paper table th,
+.a4-paper table td {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.a4-paper table.report-data-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.a4-paper table.report-data-table thead th {
+  vertical-align: middle;
+  line-height: 1.3;
+  padding: 0.45rem 0.5rem;
+}
+
+.a4-paper table.report-data-table tbody td {
+  vertical-align: top;
+  line-height: 1.48;
+  padding: 0.5rem 0.55rem;
+}
+
+.a4-paper table.report-data-table tbody tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.a4-paper table.rpp-identity-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.a4-paper table.cover-identity-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
 /* Mobile & Tablet Responsive Paper Preview (Preserves exact 210mm/F4/Legal on Desktop >=768px and @media print) */
 @media screen and (max-width: 767px) {
   .a4-paper,
@@ -113,7 +160,7 @@ body {
     line-height: 1.55 !important;
     border-radius: 0.75rem;
     overflow-wrap: break-word;
-    word-break: break-word;
+    word-break: normal;
   }
 
   .kop-surat {
@@ -175,6 +222,124 @@ body {
     margin-top: 0.3rem !important;
     margin-bottom: 0.3rem !important;
   }
+
+  /* Responsive Mobile Data Table: Stack each row as a crisp, fully readable card without clipping or squished columns */
+  .a4-paper table.report-data-table,
+  .a4-paper table.report-data-table tbody,
+  .a4-paper table.report-data-table tr,
+  .a4-paper table.report-data-table td {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .a4-paper table.report-data-table {
+    border: none !important;
+    table-layout: auto !important;
+  }
+
+  .a4-paper table.report-data-table colgroup,
+  .a4-paper table.report-data-table thead {
+    display: none !important;
+  }
+
+  .a4-paper table.report-data-table tbody tr {
+    border: 1px solid #0f172a !important;
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .a4-paper table.report-data-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .a4-paper table.report-data-table tbody td {
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 0.5rem 0.65rem !important;
+    text-align: left !important;
+    font-size: 9.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .a4-paper table.report-data-table tbody td:last-child {
+    border-bottom: none !important;
+  }
+
+  .a4-paper table.report-data-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 7.75pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+    margin-bottom: 0.2rem;
+  }
+
+  .a4-paper table.report-data-table tbody td.report-cell-no {
+    background: #f1f5f9 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 0.35rem 0.65rem !important;
+    font-weight: 700;
+    font-size: 9pt !important;
+    color: #0f172a;
+    display: flex !important;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .a4-paper table.report-data-table tbody td.report-cell-no::before {
+    content: "Baris #";
+    display: inline;
+    margin-bottom: 0;
+    font-size: 8.5pt;
+    color: #334155;
+  }
+
+  .a4-paper table.report-data-table tbody td.report-cell-aksi {
+    background: #fafafa;
+    padding: 0.35rem 0.65rem !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .a4-paper table.report-data-table tbody td.report-cell-aksi::before {
+    margin-bottom: 0;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  .a4-paper table.rpp-identity-table,
+  .a4-paper table.rpp-identity-table tbody,
+  .a4-paper table.rpp-identity-table tr,
+  .a4-paper table.rpp-identity-table td {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .a4-paper table.rpp-identity-table colgroup {
+    display: none !important;
+  }
+
+  .a4-paper table.rpp-identity-table {
+    border: 1px solid #000000 !important;
+  }
+
+  .a4-paper table.rpp-identity-table td {
+    border: none !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 0.35rem 0.55rem !important;
+    font-size: 9pt !important;
+    line-height: 1.4 !important;
+  }
+
+  .a4-paper table.rpp-identity-table tr:last-child td:last-child {
+    border-bottom: none !important;
+  }
 }
 
 /* Contenteditable highlights on screen */
@@ -198,6 +363,10 @@ body {
   td[contenteditable="true"], div[contenteditable="true"] {
     padding: 0;
     margin: 0;
+  }
+  .a4-paper table [contenteditable="true"] {
+    margin: 0;
+    padding: 1px 2px;
   }
 }
 
@@ -369,6 +538,48 @@ body {
   .title-section, .signature-section, .kop-surat, .avoid-break, .penutup-signature-group {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+  }
+
+  .a4-paper table.report-data-table,
+  .a4-paper table.rpp-identity-table {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+
+  .a4-paper table.report-data-table thead,
+  .a4-paper table.rpp-identity-table thead {
+    display: table-header-group !important;
+  }
+
+  .a4-paper table.report-data-table tbody,
+  .a4-paper table.rpp-identity-table tbody {
+    display: table-row-group !important;
+  }
+
+  .a4-paper table.report-data-table colgroup,
+  .a4-paper table.rpp-identity-table colgroup {
+    display: table-column-group !important;
+  }
+
+  .a4-paper table.report-data-table tr,
+  .a4-paper table.rpp-identity-table tr {
+    display: table-row !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .a4-paper table.report-data-table th,
+  .a4-paper table.report-data-table td,
+  .a4-paper table.rpp-identity-table th,
+  .a4-paper table.rpp-identity-table td {
+    display: table-cell !important;
+  }
+
+  .a4-paper table.report-data-table td::before {
+    display: none !important;
+    content: none !important;
   }
 
   .editable-text {

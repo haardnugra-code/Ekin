@@ -1,48 +1,58 @@
-import { RppHarianData, RppSkemaStage, RppStepItem } from "../types";
+import { RppHarianData } from '../types';
+import {
+  RppHarianPresetItem,
+  mkStage,
+  mkStep,
+  buildRppPresetFromSpec,
+  RPP_PENDEKATAN_OPTIONS,
+  RPP_WAKTU_OPTIONS,
+  RPP_SASARAN_OPTIONS,
+  RPP_DURASI_OPTIONS,
+  RPP_METODE_EVALUASI_OPTIONS,
+  RPP_GAYA_BAHASA_OPTIONS,
+  RPP_VARIABEL_PRESET_BY_RHK,
+  scaleRppDuration,
+} from './rppHarianBuilder';
+import { RPP_CATALOG_RHK_1_TO_3 } from './rppHarianCatalogA';
+import { RPP_CATALOG_RHK_4_TO_6 } from './rppHarianCatalogB';
+import { buildMateriFromRpp } from './rppMateriGenerator';
 
-export interface RppHarianPresetItem {
-  id: string;
-  targetRhk: string;
-  label: string;
-  ringkasan: string;
-  data: RppHarianData;
-}
+export type { RppHarianPresetItem };
+export {
+  RPP_PENDEKATAN_OPTIONS,
+  RPP_WAKTU_OPTIONS,
+  RPP_SASARAN_OPTIONS,
+  RPP_DURASI_OPTIONS,
+  RPP_METODE_EVALUASI_OPTIONS,
+  RPP_GAYA_BAHASA_OPTIONS,
+  RPP_VARIABEL_PRESET_BY_RHK,
+  scaleRppDuration,
+  buildMateriFromRpp,
+};
 
-const mkStage = (nomor: string, judul: string, ringkasan: string, durasi: string): RppSkemaStage => ({
-  nomor,
-  judul,
-  ringkasan,
-  durasi
-});
-
-const mkStep = (
-  id: string,
-  tahap: string,
-  namaLangkah: string,
-  durasi: string,
-  kegiatanWaliAsuh: string,
-  kegiatanSiswa: string,
-  indikatorTerukur: string
-): RppStepItem => ({
-  id,
-  tahap,
-  namaLangkah,
-  durasi,
-  kegiatanWaliAsuh,
-  kegiatanSiswa,
-  indikatorTerukur
-});
-
-export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
+const FLAGSHIP_RPP_PRESETS: RppHarianPresetItem[] = [
   {
-    id: "rpp_adab_sopan_santun",
-    targetRhk: "3",
-    label: "Sopan Santun, 3 Kata Ajaib & Adab Berbicara Sehari-Hari",
-    ringkasan: "Membina kebiasaan mengucapkan tolong, maaf, terima kasih serta sikap santun kepada orang tua, guru, dan teman asrama.",
+    id: 'rpp_adab_sopan_santun',
+    targetRhk: '3',
+    label: 'Sopan Santun, 3 Kata Ajaib & Adab Berbicara Sehari-Hari',
+    ringkasan: 'Membina kebiasaan mengucapkan tolong, maaf, terima kasih serta sikap santun kepada orang tua, guru, dan teman asrama.',
+    sumberReferensi: 'Ki Hajar Dewantara (Taman Siswa) & Panduan Karakter Kemensos RI',
+    pendekatanPembinaan: 'Gamifikasi & Tantangan Tim',
     data: {
-      presetId: "rpp_adab_sopan_santun",
-      topikPembinaan: "Pembiasaan Sopan Santun, Adab Berbicara & Tiga Kata Ajaib",
-      fokusAdabDanKehidupan: "Pola perilaku santun, etika tutur kata, serta empati dalam kehidupan asrama",
+      presetId: 'rpp_adab_sopan_santun',
+      targetRhk: '3',
+      sumberReferensi: 'Ki Hajar Dewantara (Taman Siswa) & Panduan Karakter Kemensos RI',
+      pendekatanPembinaan: 'Gamifikasi & Tantangan Tim',
+      waktuPelaksanaan: 'Sore di Aula / Lapangan',
+      metodeEvaluasi: 'Observasi Kebiasaan Harian (3 Hari)',
+      gayaBahasaRpp: 'Hangat & Kekeluargaan',
+      durasiMenit: 60,
+      tampilkanSkema: true,
+      tampilkanBrainstorming: true,
+      tampilkanGame: true,
+      variabelKustom: [],
+      topikPembinaan: 'Pembiasaan Sopan Santun, Adab Berbicara & Tiga Kata Ajaib',
+      fokusAdabDanKehidupan: 'Pola perilaku santun, etika tutur kata, serta empati dalam kehidupan asrama',
       alokasiWaktu: "60 Menit (Sesi Sore / Malam Asrama)",
       sasaranPeserta: "Seluruh Peserta Didik Kamar Bina Asuh",
       tujuanPengasuhan:
@@ -135,8 +145,21 @@ export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
     targetRhk: "1",
     label: "Disiplin Belajar, Kerapian Seragam & Tanggung Jawab Kelas",
     ringkasan: "Menghubungkan tujuan disiplin pagi dengan langkah menyiapkan perlengkapan sekolah serta kebiasaan belajar fokus tanpa mencontek.",
+    sumberReferensi: "Kemendikbudristek Penguatan Pendidikan Karakter & Permensos RI No. 8 Tahun 2022",
+    pendekatanPembinaan: "Praktik Langsung & Simulasi",
     data: {
       presetId: "rpp_disiplin_belajar_akademik",
+      targetRhk: "1",
+      sumberReferensi: "Kemendikbudristek Penguatan Pendidikan Karakter & Permensos RI No. 8 Tahun 2022",
+      pendekatanPembinaan: "Praktik Langsung & Simulasi",
+      waktuPelaksanaan: "Malam Sebelum Belajar Mandiri",
+      metodeEvaluasi: "Daftar Periksa Kamar & Apel Pagi",
+      gayaBahasaRpp: "Hangat & Kekeluargaan",
+      durasiMenit: 55,
+      tampilkanSkema: true,
+      tampilkanBrainstorming: true,
+      tampilkanGame: true,
+      variabelKustom: [],
       topikPembinaan: "Kemandirian Belajar Malam, Kejujuran Akademik & Siap Apel Pagi",
       fokusAdabDanKehidupan: "Tanggung jawab pribadi, integritas belajar, dan etos menuntut ilmu",
       alokasiWaktu: "55 Menit (Pembinaan Sore Pra-Belajar Malam)",
@@ -231,8 +254,21 @@ export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
     targetRhk: "2",
     label: "Kemandirian Kamar, Adab Makan & Kebersihan Sehari-Hari",
     ringkasan: "Membiasakan pola makan secukupnya tanpa sisa, antre tertib, merapikan kasur, mencuci peralatan makan, dan merawat barang pribadi.",
+    sumberReferensi: "Kemenkes RI Pedoman PHBS Asrama & Standar Pengasuhan Anak Kemensos RI",
+    pendekatanPembinaan: "Praktik Langsung & Simulasi",
     data: {
       presetId: "rpp_kemandirian_kebersihan_hidup",
+      targetRhk: "2",
+      sumberReferensi: "Kemenkes RI Pedoman PHBS Asrama & Standar Pengasuhan Anak Kemensos RI",
+      pendekatanPembinaan: "Praktik Langsung & Simulasi",
+      waktuPelaksanaan: "Akhir Pekan (Sabtu / Minggu)",
+      metodeEvaluasi: "Unjuk Praktik Langsung di Tempat",
+      gayaBahasaRpp: "Hangat & Kekeluargaan",
+      durasiMenit: 60,
+      tampilkanSkema: true,
+      tampilkanBrainstorming: true,
+      tampilkanGame: true,
+      variabelKustom: [],
       topikPembinaan: "Bina Diri Asrama: Adab Ruang Makan, Kerapian Kamar & PHBS",
       fokusAdabDanKehidupan: "Kemandirian hidup harian, kebersihan diri, dan tanggung jawab fasilitas bersama",
       alokasiWaktu: "60 Menit (Sesi Akhir Pekan / Sore Asrama)",
@@ -326,8 +362,21 @@ export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
     targetRhk: "4",
     label: "Mengelola Amarah, Empati Sosial & Anti-Perundungan",
     ringkasan: "Membekali anak cara meredakan marah tanpa memukul, membangun empati, dan menghentikan ejekan antar teman.",
+    sumberReferensi: "Permendikbudristek No. 46 Tahun 2023 (PPKSP) & Daniel Goleman - Kecerdasan Emosional",
+    pendekatanPembinaan: "Pendekatan Humanis & Pemulihan",
     data: {
       presetId: "rpp_emosi_empati_pergaulan",
+      targetRhk: "4",
+      sumberReferensi: "Permendikbudristek No. 46 Tahun 2023 (PPKSP) & Daniel Goleman - Kecerdasan Emosional",
+      pendekatanPembinaan: "Pendekatan Humanis & Pemulihan",
+      waktuPelaksanaan: "Sore di Aula / Lapangan",
+      metodeEvaluasi: "Refleksi Teman Sebaya & Jurnal Harian",
+      gayaBahasaRpp: "Hangat & Kekeluargaan",
+      durasiMenit: 60,
+      tampilkanSkema: true,
+      tampilkanBrainstorming: true,
+      tampilkanGame: true,
+      variabelKustom: [],
       topikPembinaan: "Pengelolaan Emosi Sehat, Empati Sebaya & Pergaulan Inklusif",
       fokusAdabDanKehidupan: "Kecerdasan emosional, kesabaran, pengendalian lisan, dan persahabatan sehat",
       alokasiWaktu: "60 Menit (Lingkar Refleksi Sore Asrama)",
@@ -421,8 +470,21 @@ export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
     targetRhk: "5",
     label: "Keselamatan Diri, Anti-Minggat, Anti-Rokok & Aturan Gawai",
     ringkasan: "Membina kesadaran menjaga keamanan diri, menjauhi rokok serta kabur dari asrama, dan etika keselamatan lingkungan.",
+    sumberReferensi: "UNICEF Life Skills Education & Pedoman Sekolah Ramah Anak KemenPPPA",
+    pendekatanPembinaan: "Lingkar Dialog & Refleksi",
     data: {
       presetId: "rpp_keamanan_tata_tertib",
+      targetRhk: "5",
+      sumberReferensi: "UNICEF Life Skills Education & Pedoman Sekolah Ramah Anak KemenPPPA",
+      pendekatanPembinaan: "Lingkar Dialog & Refleksi",
+      waktuPelaksanaan: "Malam Sebelum Belajar Mandiri",
+      metodeEvaluasi: "Observasi Kebiasaan Harian (3 Hari)",
+      gayaBahasaRpp: "Lugas & Operasional",
+      durasiMenit: 55,
+      tampilkanSkema: true,
+      tampilkanBrainstorming: true,
+      tampilkanGame: true,
+      variabelKustom: [],
       topikPembinaan: "Kesadaran Keselamatan Diri, Taat Aturan & Berani Berkata Tidak",
       fokusAdabDanKehidupan: "Perlindungan diri, disiplin batasan aman, dan integritas menjaga amanah",
       alokasiWaktu: "55 Menit (Pembinaan Malam Keamanan Terpadu)",
@@ -515,8 +577,21 @@ export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
     targetRhk: "6",
     label: "Kepemimpinan Harian, Etika Tugas Khusus & Keterampilan Hidup",
     ringkasan: "Melatih kemampuan memimpin barisan kamar, menjaga etika saat kegiatan luar/penugasan khusus, dan komunikasi laporan rapi.",
+    sumberReferensi: "SOP Penugasan Kepala Sekolah Sentra Budi Perkasa & Modul Kepemimpinan Pelajar",
+    pendekatanPembinaan: "Kepemimpinan & Proyek Lapangan",
     data: {
       presetId: "rpp_kepemimpinan_tugas_khusus",
+      targetRhk: "6",
+      sumberReferensi: "SOP Penugasan Kepala Sekolah Sentra Budi Perkasa & Modul Kepemimpinan Pelajar",
+      pendekatanPembinaan: "Kepemimpinan & Proyek Lapangan",
+      waktuPelaksanaan: "Pagi Sebelum Apel Sekolah",
+      metodeEvaluasi: "Laporan Serah Terima Ketua Kamar",
+      gayaBahasaRpp: "Semi-Formal Kedinasan",
+      durasiMenit: 60,
+      tampilkanSkema: true,
+      tampilkanBrainstorming: true,
+      tampilkanGame: true,
+      variabelKustom: [],
       topikPembinaan: "Kepemimpinan Amanah, Ketelitian Tugas & Kecakapan Hidup Modern",
       fokusAdabDanKehidupan: "Tanggung jawab kepemimpinan, keselamatan kerja lapangan, dan kerja sama tim",
       alokasiWaktu: "60 Menit (Sesi Penguatan Karakter & Keterampilan)",
@@ -607,14 +682,37 @@ export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
   }
 ];
 
-function cloneRppData(source: RppHarianData): RppHarianData {
+export const RPP_HARIAN_PRESETS: RppHarianPresetItem[] = [
+  ...FLAGSHIP_RPP_PRESETS.map((preset) => ({
+    ...preset,
+    data: {
+      ...preset.data,
+      tampilkanMateri: preset.data.tampilkanMateri ?? true,
+      materiAjar: preset.data.materiAjar || buildMateriFromRpp(preset.data),
+    },
+  })),
+  ...RPP_CATALOG_RHK_1_TO_3.map(buildRppPresetFromSpec),
+  ...RPP_CATALOG_RHK_4_TO_6.map(buildRppPresetFromSpec),
+];
+
+export function cloneRppData(source: RppHarianData): RppHarianData {
+  const mat = source.materiAjar || buildMateriFromRpp(source);
   return {
     ...source,
+    tampilkanMateri: source.tampilkanMateri ?? true,
     skemaTahapan: source.skemaTahapan.map((s) => ({ ...s })),
     langkahKegiatan: source.langkahKegiatan.map((l) => ({ ...l })),
     brainstormingPemantik: [...source.brainstormingPemantik],
     brainstormingPoinNilai: [...source.brainstormingPoinNilai],
-    gameAturanLangkah: [...source.gameAturanLangkah]
+    gameAturanLangkah: [...source.gameAturanLangkah],
+    variabelKustom: Array.isArray(source.variabelKustom)
+      ? source.variabelKustom.map((v) => ({ ...v }))
+      : [],
+    materiAjar: {
+      ...mat,
+      poinIntiMateri: [...mat.poinIntiMateri],
+      contohNyataDialog: mat.contohNyataDialog.map((c) => ({ ...c })),
+    },
   };
 }
 
@@ -623,8 +721,35 @@ export function buildDefaultRppHarian(rhk: string, subtitle?: string): RppHarian
     RPP_HARIAN_PRESETS.find((item) => item.targetRhk === rhk) || RPP_HARIAN_PRESETS[0];
   const cloned = cloneRppData(matched.data);
   if (subtitle && subtitle.trim().length > 4) {
-    const cleanSubtitle = subtitle.replace(/^Opsi\s+\d+:\s*/i, "").trim();
+    const cleanSubtitle = subtitle.replace(/^Opsi\s+\d+:\s*/i, '').trim();
     cloned.topikPembinaan = `${matched.data.topikPembinaan} — Konteks: ${cleanSubtitle}`;
+    cloned.materiAjar = buildMateriFromRpp(cloned);
   }
   return cloned;
+}
+
+export function getRandomRppPreset(rhk?: string, excludeId?: string): RppHarianPresetItem {
+  const pool =
+    rhk && rhk !== 'all' && rhk !== 'custom'
+      ? RPP_HARIAN_PRESETS.filter((item) => item.targetRhk === rhk)
+      : RPP_HARIAN_PRESETS;
+  const activePool = pool.length > 0 ? pool : RPP_HARIAN_PRESETS;
+  const filtered =
+    excludeId && activePool.length > 1
+      ? activePool.filter((item) => item.id !== excludeId)
+      : activePool;
+  return filtered[Math.floor(Math.random() * filtered.length)] || activePool[0];
+}
+
+export function applyRppVariablePresetForRhk(cur: RppHarianData, rhk: string): RppHarianData {
+  const rec = RPP_VARIABEL_PRESET_BY_RHK[rhk] || RPP_VARIABEL_PRESET_BY_RHK['1'];
+  const scaled = scaleRppDuration(cur, rec.durasiMenit, rec.waktu);
+  return {
+    ...scaled,
+    targetRhk: rhk,
+    pendekatanPembinaan: rec.pendekatan,
+    metodeEvaluasi: rec.metodeEvaluasi,
+    sasaranPeserta: rec.sasaran,
+    sumberReferensi: cur.sumberReferensi || rec.referensiUtama,
+  };
 }

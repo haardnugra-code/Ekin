@@ -1420,7 +1420,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             RPP Harian Pengasuhan (Skema &amp; Adab)
                           </span>
                           <span className="block text-[10px] text-slate-500">
-                            Terpisah dari lampiran · Brainstorming, Game &amp; Kepsek
+                            100 Variasi RPP per RHK · Variabel Fleksibel &amp; Kepsek
                           </span>
                         </div>
                         <button
@@ -1440,7 +1440,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onClick={() => setShowRppModal(true)}
                         className="w-full py-1.5 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold cursor-pointer"
                       >
-                        Atur Skema, Game Adab &amp; Persetujuan Kepsek →
+                        Pustaka 100 RPP, Variabel &amp; Kepsek →
                       </button>
                     </div>
 

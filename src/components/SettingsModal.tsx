@@ -30,6 +30,7 @@ import {
   ImagePlus,
   Plus,
   Trash2,
+  Shuffle,
 } from 'lucide-react';
 import { ReportInputs, LaporanKegiatanTambahanRow } from '../types';
 import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES, DAILY_PRESETS } from '../data/presets';
@@ -41,7 +42,15 @@ import {
   getPresetsForRhk,
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
-import { RPP_HARIAN_PRESETS, buildDefaultRppHarian } from '../data/rppHarianPresets';
+import {
+  RPP_HARIAN_PRESETS,
+  buildDefaultRppHarian,
+  cloneRppData,
+  getRandomRppPreset,
+  RPP_PENDEKATAN_OPTIONS,
+  RPP_DURASI_OPTIONS,
+  scaleRppDuration,
+} from '../data/rppHarianPresets';
 import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
 import {
   LandingPagePluginConfig,
@@ -2023,35 +2032,116 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {inputs.aktifFiturRppHarian && (
                 <div className="p-3.5 pt-2 border-t border-indigo-200/80 space-y-3 text-xs bg-white/85">
-                  <div>
-                    <span className="block text-[10.5px] font-bold text-indigo-950 mb-1.5">
-                      Pilih Paket RPP Harian Adab &amp; Pengasuhan:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {RPP_HARIAN_PRESETS.map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => {
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-bold text-indigo-950">
+                        Pustaka {RPP_HARIAN_PRESETS.length} RPP Harian Berdasarkan RHK:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const picked = getRandomRppPreset(inputs.rhk, inputs.rppHarianData?.presetId);
+                          setInputs((prev) => ({
+                            ...prev,
+                            aktifFiturRppHarian: true,
+                            rppHarianData: cloneRppData(picked.data),
+                          }));
+                          onShowToast(`RPP acak RHK ${picked.targetRhk}: "${picked.label}" diterapkan.`, 'success');
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-semibold cursor-pointer"
+                      >
+                        <Shuffle className="w-3 h-3" />
+                        <span>Acak dari 100 RPP</span>
+                      </button>
+                    </div>
+
+                    <select
+                      value={inputs.rppHarianData?.presetId || ''}
+                      onChange={(e) => {
+                        const found = RPP_HARIAN_PRESETS.find((item) => item.id === e.target.value);
+                        if (!found) return;
+                        setInputs((prev) => ({
+                          ...prev,
+                          aktifFiturRppHarian: true,
+                          rppHarianData: cloneRppData(found.data),
+                        }));
+                        onShowToast(`Paket RPP "${found.label}" diterapkan.`, 'success');
+                      }}
+                      className="w-full p-2 text-xs border border-indigo-200 rounded-lg bg-white text-indigo-950 font-medium cursor-pointer"
+                    >
+                      <option value="">— Pilih dari {RPP_HARIAN_PRESETS.length} RPP Harian (RHK 1–6) —</option>
+                      {['1', '2', '3', '4', '5', '6'].map((rhkNum) => (
+                        <optgroup key={rhkNum} label={`RHK ${rhkNum}`}>
+                          {RPP_HARIAN_PRESETS.filter((p) => p.targetRhk === rhkNum).map((preset) => (
+                            <option key={preset.id} value={preset.id}>
+                              [RHK {preset.targetRhk}] {preset.label} ({preset.pendekatanPembinaan})
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+
+                    {/* Variabel Fleksibel Cepat */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      <div>
+                        <span className="block text-[10px] font-bold text-gray-700 mb-1">
+                          Variabel Durasi Sesi
+                        </span>
+                        <div className="flex flex-wrap gap-1">
+                          {RPP_DURASI_OPTIONS.map((opt) => {
+                            const activeDur = (inputs.rppHarianData?.durasiMenit || 60) === opt.menit;
+                            return (
+                              <button
+                                key={opt.menit}
+                                type="button"
+                                onClick={() => {
+                                  const base =
+                                    inputs.rppHarianData ||
+                                    buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
+                                  setInputs((prev) => ({
+                                    ...prev,
+                                    aktifFiturRppHarian: true,
+                                    rppHarianData: scaleRppDuration(base, opt.menit),
+                                  }));
+                                  onShowToast(`Durasi RPP disesuaikan menjadi ${opt.menit} menit.`, 'info');
+                                }}
+                                className={`px-2 py-1 rounded-md text-[10.5px] font-semibold border cursor-pointer ${
+                                  activeDur
+                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    : 'bg-indigo-50 text-indigo-950 border-indigo-200 hover:bg-indigo-100'
+                                }`}
+                              >
+                                {opt.menit} Menit
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-gray-700 mb-1">
+                          Variabel Pendekatan Pembinaan
+                        </label>
+                        <select
+                          value={inputs.rppHarianData?.pendekatanPembinaan || RPP_PENDEKATAN_OPTIONS[0]}
+                          onChange={(e) => {
+                            const base =
+                              inputs.rppHarianData ||
+                              buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
                             setInputs((prev) => ({
                               ...prev,
                               aktifFiturRppHarian: true,
-                              rppHarianData: {
-                                ...preset.data,
-                                skemaTahapan: preset.data.skemaTahapan.map((s) => ({ ...s })),
-                                langkahKegiatan: preset.data.langkahKegiatan.map((l) => ({ ...l })),
-                                brainstormingPemantik: [...preset.data.brainstormingPemantik],
-                                brainstormingPoinNilai: [...preset.data.brainstormingPoinNilai],
-                                gameAturanLangkah: [...preset.data.gameAturanLangkah],
-                              },
+                              rppHarianData: { ...base, pendekatanPembinaan: e.target.value },
                             }));
-                            onShowToast(`Paket RPP "${preset.label}" diterapkan.`, 'success');
                           }}
-                          className="text-left px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[10.5px] font-semibold text-indigo-950 transition-colors cursor-pointer"
+                          className="w-full p-1.5 text-[11px] border border-gray-300 rounded-lg bg-white cursor-pointer"
                         >
-                          RHK {preset.targetRhk}: {preset.label}
-                        </button>
-                      ))}
+                          {RPP_PENDEKATAN_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   </div>
 

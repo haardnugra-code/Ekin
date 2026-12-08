@@ -20,7 +20,10 @@ import {
   Lightbulb,
   Gamepad2,
   UserCheck,
-  ArrowRight
+  ArrowRight,
+  Shuffle,
+  FileText,
+  RefreshCw
 } from 'lucide-react';
 import {
   ReportInputs,
@@ -29,10 +32,21 @@ import {
   LaporanKegiatanTambahanRow,
   FotoDokumentasiItem,
   RppHarianData,
-  RppStepItem
+  RppStepItem,
+  RppMateriAjar,
+  RppMateriContoh
 } from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST, RHK_DATA } from '../data/presets';
-import { RPP_HARIAN_PRESETS, buildDefaultRppHarian } from '../data/rppHarianPresets';
+import {
+  RPP_HARIAN_PRESETS,
+  buildDefaultRppHarian,
+  cloneRppData,
+  getRandomRppPreset,
+  RPP_DURASI_OPTIONS,
+  RPP_PENDEKATAN_OPTIONS,
+  scaleRppDuration,
+  buildMateriFromRpp
+} from '../data/rppHarianPresets';
 import { getRecommendationVariations, generateDynamicRecommendation } from '../utils/recommendationGenerator';
 import {
   buildSpecialReportFromProblem,
@@ -378,6 +392,11 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
     return buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
   }, [inputs.rppHarianData, inputs.rhk, inputs.dailyPreset, inputs.skenario, inputs.permasalahan, inputs.subJudulPermasalahan]);
 
+  const activeMateri: RppMateriAjar = React.useMemo(
+    () => activeRppData.materiAjar || buildMateriFromRpp(activeRppData),
+    [activeRppData]
+  );
+
   const handleToggleRppHarian = () => {
     setInputs((prev) => {
       const nextVal = !Boolean(prev.aktifFiturRppHarian);
@@ -399,6 +418,48 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       return {
         ...prev,
         rppHarianData: { ...cur, [key]: value }
+      };
+    });
+  };
+
+  const handleUpdateRppMateriField = <K extends keyof RppMateriAjar>(
+    key: K,
+    value: RppMateriAjar[K]
+  ) => {
+    setInputs((prev) => {
+      const cur =
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      const curMat = cur.materiAjar || buildMateriFromRpp(cur);
+      return {
+        ...prev,
+        rppHarianData: {
+          ...cur,
+          materiAjar: { ...curMat, [key]: value }
+        }
+      };
+    });
+  };
+
+  const handleUpdateRppMateriContoh = (
+    idx: number,
+    field: keyof RppMateriContoh,
+    value: string
+  ) => {
+    setInputs((prev) => {
+      const cur =
+        prev.rppHarianData ||
+        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      const curMat = cur.materiAjar || buildMateriFromRpp(cur);
+      const nextExamples = curMat.contohNyataDialog.map((item, i) =>
+        i === idx ? { ...item, [field]: value } : item
+      );
+      return {
+        ...prev,
+        rppHarianData: {
+          ...cur,
+          materiAjar: { ...curMat, contohNyataDialog: nextExamples }
+        }
       };
     });
   };
@@ -776,12 +837,12 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       style={{ fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
     >
       <div className="flex flex-col items-start w-full sm:w-auto sm:min-w-[14rem]">
-        <table className="font-normal mb-0.5" style={{ fontSize: activeSizeIsi }}>
+        <table className="font-normal mb-0.5 w-auto border-collapse" style={{ fontSize: activeSizeIsi }}>
           <tbody>
             <tr>
-              <td className="pr-2 whitespace-nowrap">Dibuat di</td>
-              <td className="pr-1">:</td>
-              <td>
+              <td className="pr-2 py-0.5 whitespace-nowrap align-top">Dibuat di</td>
+              <td className="pr-1.5 py-0.5 align-top">:</td>
+              <td className="py-0.5 align-top">
                 <Editable
                   html={outputs.tempat || inputs.tempat}
                   onChange={(v) => handleContentEdit('tempat', v)}
@@ -790,9 +851,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </td>
             </tr>
             <tr>
-              <td className="pr-2 whitespace-nowrap">Pada Tanggal</td>
-              <td className="pr-1">:</td>
-              <td>
+              <td className="pr-2 py-0.5 whitespace-nowrap align-top">Pada Tanggal</td>
+              <td className="pr-1.5 py-0.5 align-top">:</td>
+              <td className="py-0.5 align-top">
                 <Editable
                   html={outputs.tanggal || inputs.tanggal}
                   onChange={(v) => handleContentEdit('tanggal', v)}
@@ -1362,12 +1423,17 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 DISUSUN OLEH:
               </p>
               <div className="w-full border border-black p-2.5 sm:p-3.5 text-left text-[9.5pt] sm:text-[11pt]">
-                <table className="w-full">
+                <table className="cover-identity-table w-full">
+                  <colgroup>
+                    <col className="w-[38%] sm:w-[34%]" />
+                    <col className="w-[4%]" />
+                    <col className="w-[58%] sm:w-[62%]" />
+                  </colgroup>
                   <tbody>
                     <tr>
-                      <td className="font-bold py-0.5 w-28 sm:w-36">Nama Penyusun</td>
-                      <td className="w-3">:</td>
-                      <td className="font-bold uppercase underline">
+                      <td className="font-bold py-1 pr-1.5 align-top">Nama Penyusun</td>
+                      <td className="py-1 align-top">:</td>
+                      <td className="font-bold uppercase underline py-1 align-top">
                         <Editable
                           html={outputs.nama || inputs.nama}
                           onChange={(v) => handleContentEdit('nama', v)}
@@ -1375,9 +1441,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       </td>
                     </tr>
                     <tr>
-                      <td className="font-bold py-0.5">NIP / NI PPPK</td>
-                      <td>:</td>
-                      <td>
+                      <td className="font-bold py-1 pr-1.5 align-top">NIP / NI PPPK</td>
+                      <td className="py-1 align-top">:</td>
+                      <td className="py-1 align-top tabular-nums">
                         <Editable
                           html={outputs.nip || inputs.nip}
                           onChange={(v) => handleContentEdit('nip', v)}
@@ -1385,14 +1451,14 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                       </td>
                     </tr>
                     <tr>
-                      <td className="font-bold py-0.5">Jabatan</td>
-                      <td>:</td>
-                      <td>Wali Asuh / Pekerja Sosial</td>
+                      <td className="font-bold py-1 pr-1.5 align-top">Jabatan</td>
+                      <td className="py-1 align-top">:</td>
+                      <td className="py-1 align-top">Wali Asuh / Pekerja Sosial</td>
                     </tr>
                     <tr>
-                      <td className="font-bold py-0.5">Tempat, Tanggal</td>
-                      <td>:</td>
-                      <td>
+                      <td className="font-bold py-1 pr-1.5 align-top">Tempat, Tanggal</td>
+                      <td className="py-1 align-top">:</td>
+                      <td className="py-1 align-top">
                         {outputs.tempat || inputs.tempat}, {outputs.tanggal || inputs.tanggal}
                       </td>
                     </tr>
@@ -1932,85 +1998,104 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </ol>
 
               {/* TABEL MATRIKS PELAKSANAAN KEGIATAN */}
-              <div className="mt-5 pt-2 avoid-break">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h3 className="font-bold text-[10pt] sm:text-[11.5pt] uppercase">
+              <div className="mt-5 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 avoid-break">
+                  <h3 className="font-bold text-[10pt] sm:text-[11pt] uppercase tracking-tight">
                     TABEL REKAPITULASI PELAKSANAAN KEGIATAN (RHK {inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk})
                   </h3>
-                  <button
-                    type="button"
-                    onClick={handleAddTableRow}
-                    className="no-print px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Tambah Baris</span>
-                  </button>
+                  {!focusActive && (
+                    <button
+                      type="button"
+                      onClick={handleAddTableRow}
+                      className="no-print px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Tambah Baris</span>
+                    </button>
+                  )}
                 </div>
 
-                <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible">
-                  <table className="w-full min-w-[540px] border-collapse border border-black text-[9pt] sm:text-[10pt]">
+                <div className="w-full print:overflow-visible">
+                  <table className="report-data-table w-full border-collapse border border-black text-[9pt] sm:text-[9.5pt]">
+                    <colgroup>
+                      <col className="w-[5%]" />
+                      <col className="w-[14%]" />
+                      <col className={focusActive ? 'w-[19%]' : 'w-[18%]'} />
+                      <col className={focusActive ? 'w-[24%]' : 'w-[23%]'} />
+                      <col className={focusActive ? 'w-[19%]' : 'w-[17%]'} />
+                      <col className={focusActive ? 'w-[19%]' : 'w-[17%]'} />
+                      {!focusActive && <col className="w-[6%] no-print" />}
+                    </colgroup>
                     <thead>
                       <tr className="bg-slate-100 text-center font-bold">
-                        <th className="border border-black p-1.5 w-8">No</th>
-                        <th className="border border-black p-1.5 w-24">Tanggal Kegiatan</th>
-                        <th className="border border-black p-1.5 w-36">Nama Kegiatan</th>
-                        <th className="border border-black p-1.5">Hasil Kegiatan</th>
-                        <th className="border border-black p-1.5 w-32">Kendala</th>
-                        <th className="border border-black p-1.5 w-32">Saran</th>
-                        <th className="border border-black p-1 w-7 no-print">Aksi</th>
+                        <th className="border border-black">No</th>
+                        <th className="border border-black">Tanggal Kegiatan</th>
+                        <th className="border border-black">Nama Kegiatan</th>
+                        <th className="border border-black">Hasil Kegiatan</th>
+                        <th className="border border-black">Kendala</th>
+                        <th className="border border-black">Saran</th>
+                        {!focusActive && <th className="border border-black no-print">Aksi</th>}
                       </tr>
                     </thead>
                     <tbody>
                       {tableRows.map((row, rIdx) => (
-                        <tr key={row.id || rIdx} className="align-top">
-                          <td className="border border-black p-1.5 text-center font-bold tabular-nums">
+                        <tr key={row.id || rIdx} className="align-top avoid-break">
+                          <td
+                            data-label="No"
+                            className="report-cell-no border border-black text-center font-bold tabular-nums"
+                          >
                             {rIdx + 1}
                           </td>
-                          <td className="border border-black p-1.5">
+                          <td data-label="Tanggal Kegiatan" className="border border-black text-left tabular-nums">
                             <Editable
                               html={row.tanggal}
                               onChange={(v) => handleUpdateTableRow(rIdx, 'tanggal', v)}
                               className="block"
                             />
                           </td>
-                          <td className="border border-black p-1.5 font-semibold">
+                          <td data-label="Nama Kegiatan" className="border border-black text-left font-semibold">
                             <Editable
                               html={row.namaKegiatan}
                               onChange={(v) => handleUpdateTableRow(rIdx, 'namaKegiatan', v)}
                               className="block"
                             />
                           </td>
-                          <td className="border border-black p-1.5">
+                          <td data-label="Hasil Kegiatan" className="border border-black text-left leading-relaxed">
                             <Editable
                               html={row.hasilKegiatan}
                               onChange={(v) => handleUpdateTableRow(rIdx, 'hasilKegiatan', v)}
                               className="block"
                             />
                           </td>
-                          <td className="border border-black p-1.5">
+                          <td data-label="Kendala" className="border border-black text-left leading-relaxed">
                             <Editable
                               html={row.kendala}
                               onChange={(v) => handleUpdateTableRow(rIdx, 'kendala', v)}
                               className="block"
                             />
                           </td>
-                          <td className="border border-black p-1.5">
+                          <td data-label="Saran" className="border border-black text-left leading-relaxed">
                             <Editable
                               html={row.saran}
                               onChange={(v) => handleUpdateTableRow(rIdx, 'saran', v)}
                               className="block"
                             />
                           </td>
-                          <td className="border border-black p-1 text-center no-print">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTableRow(rIdx)}
-                              className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
-                              title="Hapus Baris"
+                          {!focusActive && (
+                            <td
+                              data-label="Hapus Baris"
+                              className="report-cell-aksi border border-black text-center no-print"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTableRow(rIdx)}
+                                className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer inline-flex items-center justify-center"
+                                title="Hapus Baris"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -2569,15 +2654,22 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           )}
 
           {/* Tabel Laporan Kegiatan: No | Nama Kegiatan | Foto (Unlimited) | Keterangan Kegiatan */}
-          <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible flex-grow">
-            <table className="w-full min-w-[520px] border-collapse border border-black text-[9.5pt] sm:text-[10.5pt]">
+          <div className="w-full print:overflow-visible flex-grow">
+            <table className="report-data-table w-full border-collapse border border-black text-[9.5pt] sm:text-[10pt]">
+              <colgroup>
+                <col className="w-[6%]" />
+                <col className={focusActive ? 'w-[24%]' : 'w-[23%]'} />
+                <col className={focusActive ? 'w-[35%]' : 'w-[33%]'} />
+                <col className={focusActive ? 'w-[35%]' : 'w-[32%]'} />
+                {!focusActive && <col className="w-[6%] no-print" />}
+              </colgroup>
               <thead>
                 <tr className="bg-slate-100 text-center font-bold">
-                  <th className="border border-black p-2 w-10">No</th>
-                  <th className="border border-black p-2 w-[26%]">Nama Kegiatan</th>
-                  <th className="border border-black p-2 w-[34%]">Foto</th>
-                  <th className="border border-black p-2">Keterangan Kegiatan</th>
-                  <th className="border border-black p-1.5 w-9 no-print">Aksi</th>
+                  <th className="border border-black">No</th>
+                  <th className="border border-black">Nama Kegiatan</th>
+                  <th className="border border-black">Foto</th>
+                  <th className="border border-black">Keterangan Kegiatan</th>
+                  {!focusActive && <th className="border border-black no-print">Aksi</th>}
                 </tr>
               </thead>
               <tbody>
@@ -2587,18 +2679,21 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   const useSingleColGrid =
                     (row.fotos?.length || 0) <= 1 || reportPhotoScale >= 120;
                   return (
-                    <tr key={row.id || rIdx} className="align-top">
-                      <td className="border border-black p-2 text-center font-bold tabular-nums">
+                    <tr key={row.id || rIdx} className="align-top avoid-break">
+                      <td
+                        data-label="No"
+                        className="report-cell-no border border-black text-center font-bold tabular-nums"
+                      >
                         {rIdx + 1}
                       </td>
-                      <td className="border border-black p-2 font-semibold">
+                      <td data-label="Nama Kegiatan" className="border border-black font-semibold text-left">
                         <Editable
                           html={row.namaKegiatan}
                           onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'namaKegiatan', v)}
                           className="block"
                         />
                       </td>
-                      <td className="border border-black p-2">
+                      <td data-label="Foto Dokumentasi" className="border border-black">
                         <div className="space-y-2">
                           {Array.isArray(row.fotos) && row.fotos.length > 0 ? (
                             <div
@@ -2655,23 +2750,28 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                           )}
                         </div>
                       </td>
-                      <td className="border border-black p-2 text-justify">
+                      <td data-label="Keterangan Kegiatan" className="border border-black text-left leading-relaxed">
                         <Editable
                           html={row.keterangan}
                           onChange={(v) => handleUpdateExtraActivityRow(rIdx, 'keterangan', v)}
                           className="block"
                         />
                       </td>
-                      <td className="border border-black p-1.5 text-center no-print">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteExtraActivityRow(rIdx)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
-                          title="Hapus Baris Kegiatan"
+                      {!focusActive && (
+                        <td
+                          data-label="Hapus Baris"
+                          className="report-cell-aksi border border-black text-center no-print"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteExtraActivityRow(rIdx)}
+                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer inline-flex items-center justify-center"
+                            title="Hapus Baris Kegiatan"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
@@ -2698,12 +2798,12 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
         >
           {/* Non-print Quick Action Bar */}
           {!focusActive && (
-            <div className="mb-4 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 no-print flex flex-col gap-2">
+            <div className="mb-4 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 no-print flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-indigo-700" />
                   <span className="text-xs font-bold text-indigo-950">
-                    Dokumen Terpisah — RPP Harian Pengasuhan & Pendidikan Anak
+                    Dokumen Terpisah — RPP Harian ({RPP_HARIAN_PRESETS.length} Variasi RHK 1–6)
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -2713,7 +2813,37 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
                   >
                     <UserCheck className="w-3.5 h-3.5" />
-                    <span>Sunting Lengkap / Kepsek</span>
+                    <span>Pustaka 100 RPP &amp; Variabel</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const picked = getRandomRppPreset(inputs.rhk, activeRppData.presetId);
+                      setInputs((prev) => ({
+                        ...prev,
+                        aktifFiturRppHarian: true,
+                        rppHarianData: cloneRppData(picked.data)
+                      }));
+                    }}
+                    className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                    title="Acak variasi RPP sesuai RHK aktif"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span>Acak RPP</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateRppField('tampilkanMateri', !(activeRppData.tampilkanMateri !== false))
+                    }
+                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer border ${
+                      activeRppData.tampilkanMateri !== false
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-300'
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Materi RPP: {activeRppData.tampilkanMateri !== false ? 'ON' : 'OFF'}</span>
                   </button>
                   <button
                     type="button"
@@ -2725,30 +2855,90 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   </button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {RPP_HARIAN_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() =>
-                      setInputs((prev) => ({
-                        ...prev,
-                        aktifFiturRppHarian: true,
-                        rppHarianData: {
-                          ...preset.data,
-                          skemaTahapan: preset.data.skemaTahapan.map((s) => ({ ...s })),
-                          langkahKegiatan: preset.data.langkahKegiatan.map((l) => ({ ...l })),
-                          brainstormingPemantik: [...preset.data.brainstormingPemantik],
-                          brainstormingPoinNilai: [...preset.data.brainstormingPoinNilai],
-                          gameAturanLangkah: [...preset.data.gameAturanLangkah]
+
+              {/* Baris Variabel Cepat: Durasi & Pendekatan */}
+              <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-indigo-200/70">
+                <span className="text-[10.5px] font-bold text-indigo-900">Durasi:</span>
+                <div className="flex flex-wrap gap-1">
+                  {RPP_DURASI_OPTIONS.map((opt) => {
+                    const isActiveDur = (activeRppData.durasiMenit || 60) === opt.menit;
+                    return (
+                      <button
+                        key={opt.menit}
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            aktifFiturRppHarian: true,
+                            rppHarianData: scaleRppDuration(
+                              prev.rppHarianData || activeRppData,
+                              opt.menit
+                            )
+                          }))
                         }
-                      }))
-                    }
-                    className="px-2 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[10.5px] font-semibold text-indigo-950 transition-colors cursor-pointer text-left"
-                  >
-                    RHK {preset.targetRhk}: {preset.label}
-                  </button>
-                ))}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border cursor-pointer transition-colors ${
+                          isActiveDur
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : 'bg-white text-indigo-900 border-indigo-200 hover:bg-indigo-100'
+                        }`}
+                      >
+                        {opt.menit} mnt
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="text-[10.5px] font-bold text-indigo-900 sm:ml-2">Pendekatan:</span>
+                <select
+                  value={activeRppData.pendekatanPembinaan || RPP_PENDEKATAN_OPTIONS[0]}
+                  onChange={(e) => handleUpdateRppField('pendekatanPembinaan', e.target.value)}
+                  className="px-2 py-0.5 rounded-md border border-indigo-200 bg-white text-[10.5px] font-medium text-indigo-950 cursor-pointer"
+                >
+                  {RPP_PENDEKATAN_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                  {activeRppData.pendekatanPembinaan &&
+                    !RPP_PENDEKATAN_OPTIONS.includes(activeRppData.pendekatanPembinaan as (typeof RPP_PENDEKATAN_OPTIONS)[number]) && (
+                      <option value={activeRppData.pendekatanPembinaan}>
+                        {activeRppData.pendekatanPembinaan}
+                      </option>
+                    )}
+                </select>
+              </div>
+
+              {/* Pilihan Cepat Sesuai RHK Aktif (maks 4 kartu agar ringkas) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10.5px] font-bold text-indigo-900 mr-0.5">
+                  Rekomendasi RHK {inputs.rhk === 'custom' ? 'Semua' : inputs.rhk}:
+                </span>
+                {RPP_HARIAN_PRESETS.filter((p) =>
+                  inputs.rhk && inputs.rhk !== 'custom' ? p.targetRhk === inputs.rhk : true
+                )
+                  .slice(0, 4)
+                  .map((preset) => {
+                    const isSelected = activeRppData.presetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() =>
+                          setInputs((prev) => ({
+                            ...prev,
+                            aktifFiturRppHarian: true,
+                            rppHarianData: cloneRppData(preset.data)
+                          }))
+                        }
+                        className={`px-2 py-1 rounded-lg border text-[10.5px] font-semibold transition-colors cursor-pointer text-left ${
+                          isSelected
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : 'bg-white hover:bg-indigo-600 hover:text-white border-indigo-200 text-indigo-950'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
               </div>
             </div>
           )}
@@ -2773,12 +2963,18 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           </div>
 
           {/* Identitas RPP */}
-          <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible mb-3 avoid-break">
-            <table className="w-full border-collapse border border-black text-[9.5pt] sm:text-[10pt]">
+          <div className="w-full print:overflow-visible mb-3 avoid-break">
+            <table className="rpp-identity-table w-full border-collapse border border-black text-[9.5pt] sm:text-[10pt]">
+              <colgroup>
+                <col className="w-[24%]" />
+                <col className="w-[28%]" />
+                <col className="w-[20%]" />
+                <col className="w-[28%]" />
+              </colgroup>
               <tbody>
                 <tr>
-                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50 w-[26%]">Topik Pembinaan</td>
-                  <td className="border border-black px-2 py-1.5" colSpan={3}>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Topik Pembinaan</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top" colSpan={3}>
                     <Editable
                       html={activeRppData.topikPembinaan}
                       onChange={(v) => handleUpdateRppField('topikPembinaan', v)}
@@ -2787,8 +2983,8 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   </td>
                 </tr>
                 <tr>
-                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50">Fokus Adab & Kehidupan</td>
-                  <td className="border border-black px-2 py-1.5" colSpan={3}>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Fokus Adab & Kehidupan</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top" colSpan={3}>
                     <Editable
                       html={activeRppData.fokusAdabDanKehidupan}
                       onChange={(v) => handleUpdateRppField('fokusAdabDanKehidupan', v)}
@@ -2797,16 +2993,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   </td>
                 </tr>
                 <tr>
-                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50">Alokasi Waktu</td>
-                  <td className="border border-black px-2 py-1.5 w-[28%]">
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Alokasi Waktu</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
                     <Editable
                       html={activeRppData.alokasiWaktu}
                       onChange={(v) => handleUpdateRppField('alokasiWaktu', v)}
                       className="block"
                     />
                   </td>
-                  <td className="border border-black px-2 py-1.5 font-bold bg-slate-50 w-[20%]">Sasaran Peserta</td>
-                  <td className="border border-black px-2 py-1.5">
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Sasaran Peserta</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top">
                     <Editable
                       html={activeRppData.sasaranPeserta}
                       onChange={(v) => handleUpdateRppField('sasaranPeserta', v)}
@@ -2814,6 +3010,51 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     />
                   </td>
                 </tr>
+                {(activeRppData.pendekatanPembinaan || activeRppData.metodeEvaluasi) && (
+                  <tr>
+                    <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Pendekatan</td>
+                    <td className="border border-black px-2.5 py-1.5 align-top">
+                      <Editable
+                        html={activeRppData.pendekatanPembinaan || '-'}
+                        onChange={(v) => handleUpdateRppField('pendekatanPembinaan', v)}
+                        className="block"
+                      />
+                    </td>
+                    <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Metode Evaluasi</td>
+                    <td className="border border-black px-2.5 py-1.5 align-top">
+                      <Editable
+                        html={activeRppData.metodeEvaluasi || '-'}
+                        onChange={(v) => handleUpdateRppField('metodeEvaluasi', v)}
+                        className="block"
+                      />
+                    </td>
+                  </tr>
+                )}
+                {activeRppData.sumberReferensi && (
+                  <tr>
+                    <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Rujukan / Referensi</td>
+                    <td className="border border-black px-2.5 py-1.5 align-top" colSpan={3}>
+                      <Editable
+                        html={activeRppData.sumberReferensi}
+                        onChange={(v) => handleUpdateRppField('sumberReferensi', v)}
+                        className="block italic"
+                      />
+                    </td>
+                  </tr>
+                )}
+                {Array.isArray(activeRppData.variabelKustom) &&
+                  activeRppData.variabelKustom
+                    .filter((v) => v.label.trim() || v.nilai.trim())
+                    .map((customVar) => (
+                      <tr key={customVar.id}>
+                        <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
+                          {customVar.label || 'Catatan Tambahan'}
+                        </td>
+                        <td className="border border-black px-2.5 py-1.5 align-top" colSpan={3}>
+                          {customVar.nilai || '-'}
+                        </td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>
@@ -2844,65 +3085,78 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           </div>
 
           {/* C. Skema & Tahap-Tahap Pelaksanaan */}
-          <div className="mb-3 avoid-break">
-            <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase mb-1.5">
-              <GitMerge className="w-3.5 h-3.5 shrink-0" />
-              <span>C. Skema & Tahap-Tahap Pelaksanaan RPP Harian</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 print:grid-cols-5 gap-1.5">
-              {activeRppData.skemaTahapan.map((stage, idx) => (
-                <div
-                  key={idx}
-                  className="border border-black p-2 bg-white flex flex-col justify-between relative"
-                >
-                  <div>
-                    <div className="text-[8.5pt] font-bold uppercase text-slate-700 border-b border-slate-300 pb-0.5 mb-1 flex items-center justify-between">
-                      <span>{stage.nomor}</span>
-                      {idx < activeRppData.skemaTahapan.length - 1 && (
-                        <ArrowRight className="w-3 h-3 text-slate-600 hidden md:inline print:inline" />
-                      )}
-                    </div>
-                    <div className="text-[9pt] font-bold text-black leading-tight mb-0.5">
-                      {stage.judul}
-                    </div>
-                    {stage.durasi && (
-                      <div className="text-[7.5pt] font-semibold text-slate-600 mb-1 tabular-nums">
-                        {stage.durasi}
+          {activeRppData.tampilkanSkema !== false && (
+            <div className="mb-3 avoid-break">
+              <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase mb-1.5">
+                <GitMerge className="w-3.5 h-3.5 shrink-0" />
+                <span>C. Skema & Tahap-Tahap Pelaksanaan RPP Harian</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 print:grid-cols-5 gap-1.5">
+                {activeRppData.skemaTahapan.map((stage, idx) => (
+                  <div
+                    key={idx}
+                    className="border border-black p-2 bg-white flex flex-col justify-between relative"
+                  >
+                    <div>
+                      <div className="text-[8.5pt] font-bold uppercase text-slate-700 border-b border-slate-300 pb-0.5 mb-1 flex items-center justify-between">
+                        <span>{stage.nomor}</span>
+                        {idx < activeRppData.skemaTahapan.length - 1 && (
+                          <ArrowRight className="w-3 h-3 text-slate-600 hidden md:inline print:inline" />
+                        )}
                       </div>
-                    )}
-                    <div className="text-[8.5pt] text-slate-800 leading-snug">
-                      {stage.ringkasan}
+                      <div className="text-[9pt] font-bold text-black leading-tight mb-0.5">
+                        {stage.judul}
+                      </div>
+                      {stage.durasi && (
+                        <div className="text-[7.5pt] font-semibold text-slate-600 mb-1 tabular-nums">
+                          {stage.durasi}
+                        </div>
+                      )}
+                      <div className="text-[8.5pt] text-slate-800 leading-snug">
+                        {stage.ringkasan}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* D. Langkah-Langkah Kegiatan Belajar Terukur */}
           <div className="mb-3">
             <div className="text-[9.5pt] font-bold uppercase mb-1.5">
               D. Langkah-Langkah Kegiatan Terstruktur & Indikator Terukur
             </div>
-            <div className="w-full overflow-x-auto -mx-1 px-1 print:mx-0 print:px-0 print:overflow-visible">
-              <table className="w-full min-w-[560px] border-collapse border border-black text-[8.5pt] sm:text-[9.5pt]">
+            <div className="w-full print:overflow-visible">
+              <table className="report-data-table w-full border-collapse border border-black text-[8.5pt] sm:text-[9.25pt]">
+                <colgroup>
+                  <col className={focusActive ? 'w-[6%]' : 'w-[5%]'} />
+                  <col className={focusActive ? 'w-[20%]' : 'w-[19%]'} />
+                  <col className={focusActive ? 'w-[26%]' : 'w-[25%]'} />
+                  <col className={focusActive ? 'w-[24%]' : 'w-[23%]'} />
+                  <col className={focusActive ? 'w-[24%]' : 'w-[22%]'} />
+                  {!focusActive && <col className="w-[6%] no-print" />}
+                </colgroup>
                 <thead>
                   <tr className="bg-slate-100 text-center font-bold">
-                    <th className="border border-black p-1.5 w-8">No</th>
-                    <th className="border border-black p-1.5 w-[20%]">Tahap & Waktu</th>
-                    <th className="border border-black p-1.5 w-[26%]">Kegiatan Wali Asuh</th>
-                    <th className="border border-black p-1.5 w-[25%]">Kegiatan Siswa</th>
-                    <th className="border border-black p-1.5">Indikator Terukur</th>
-                    {!focusActive && <th className="border border-black p-1 w-8 no-print">Aksi</th>}
+                    <th className="border border-black">No</th>
+                    <th className="border border-black">Tahap & Waktu</th>
+                    <th className="border border-black">Kegiatan Wali Asuh</th>
+                    <th className="border border-black">Kegiatan Siswa</th>
+                    <th className="border border-black">Indikator Terukur</th>
+                    {!focusActive && <th className="border border-black no-print">Aksi</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {activeRppData.langkahKegiatan.map((step, sIdx) => (
                     <tr key={sIdx} className="align-top avoid-break">
-                      <td className="border border-black p-1.5 text-center font-bold tabular-nums">
+                      <td
+                        data-label="No"
+                        className="report-cell-no border border-black text-center font-bold tabular-nums"
+                      >
                         {sIdx + 1}
                       </td>
-                      <td className="border border-black p-1.5">
+                      <td data-label="Tahap & Waktu" className="border border-black text-left">
                         <Editable
                           html={step.tahap}
                           onChange={(v) => handleUpdateRppLangkah(sIdx, 'tahap', v)}
@@ -2917,21 +3171,21 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                           ({step.durasi})
                         </div>
                       </td>
-                      <td className="border border-black p-1.5 text-justify">
+                      <td data-label="Kegiatan Wali Asuh" className="border border-black text-left leading-relaxed">
                         <Editable
                           html={step.kegiatanWaliAsuh}
                           onChange={(v) => handleUpdateRppLangkah(sIdx, 'kegiatanWaliAsuh', v)}
                           className="block"
                         />
                       </td>
-                      <td className="border border-black p-1.5 text-justify">
+                      <td data-label="Kegiatan Siswa" className="border border-black text-left leading-relaxed">
                         <Editable
                           html={step.kegiatanSiswa}
                           onChange={(v) => handleUpdateRppLangkah(sIdx, 'kegiatanSiswa', v)}
                           className="block"
                         />
                       </td>
-                      <td className="border border-black p-1.5 text-justify font-medium">
+                      <td data-label="Indikator Terukur" className="border border-black text-left leading-relaxed font-medium">
                         <Editable
                           html={step.indikatorTerukur}
                           onChange={(v) => handleUpdateRppLangkah(sIdx, 'indikatorTerukur', v)}
@@ -2939,11 +3193,14 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                         />
                       </td>
                       {!focusActive && (
-                        <td className="border border-black p-1 text-center no-print">
+                        <td
+                          data-label="Hapus Langkah"
+                          className="report-cell-aksi border border-black text-center no-print"
+                        >
                           <button
                             type="button"
                             onClick={() => handleDeleteRppLangkah(sIdx)}
-                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer inline-flex items-center justify-center"
                             title="Hapus langkah"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2958,51 +3215,63 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           </div>
 
           {/* E. Brainstorming & F. Permainan Edukatif (Sopan Santun, Adab/Manner & Kecakapan Hidup) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-2.5 mb-3 avoid-break">
-            <div className="border border-black p-2.5">
-              <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
-                <Lightbulb className="w-3.5 h-3.5 shrink-0" />
-                <span>E. Brainstorming Adab & Kehidupan</span>
-              </div>
-              <div className="text-[9pt] font-bold mb-1">
-                Tema: {activeRppData.brainstormingTopik}
-              </div>
-              <div className="text-[8.5pt] font-semibold mb-0.5">Pertanyaan Pemantik:</div>
-              <ul className="list-disc pl-4 text-[8.5pt] space-y-0.5 mb-2">
-                {activeRppData.brainstormingPemantik.map((q, idx) => (
-                  <li key={idx}>{q}</li>
-                ))}
-              </ul>
-              <div className="text-[8.5pt] font-semibold mb-0.5">Nilai Sopan Santun & Adab:</div>
-              <ul className="list-disc pl-4 text-[8.5pt] space-y-0.5">
-                {activeRppData.brainstormingPoinNilai.map((v, idx) => (
-                  <li key={idx}>{v}</li>
-                ))}
-              </ul>
-            </div>
+          {(activeRppData.tampilkanBrainstorming !== false || activeRppData.tampilkanGame !== false) && (
+            <div
+              className={`grid grid-cols-1 ${
+                activeRppData.tampilkanBrainstorming !== false && activeRppData.tampilkanGame !== false
+                  ? 'md:grid-cols-2 print:grid-cols-2'
+                  : ''
+              } gap-2.5 mb-3 avoid-break`}
+            >
+              {activeRppData.tampilkanBrainstorming !== false && (
+                <div className="border border-black p-2.5">
+                  <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
+                    <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                    <span>E. Brainstorming Adab & Kehidupan</span>
+                  </div>
+                  <div className="text-[9pt] font-bold mb-1">
+                    Tema: {activeRppData.brainstormingTopik}
+                  </div>
+                  <div className="text-[8.5pt] font-semibold mb-0.5">Pertanyaan Pemantik:</div>
+                  <ul className="list-disc pl-4 text-[8.5pt] space-y-0.5 mb-2">
+                    {activeRppData.brainstormingPemantik.map((q, idx) => (
+                      <li key={idx}>{q}</li>
+                    ))}
+                  </ul>
+                  <div className="text-[8.5pt] font-semibold mb-0.5">Nilai Sopan Santun & Adab:</div>
+                  <ul className="list-disc pl-4 text-[8.5pt] space-y-0.5">
+                    {activeRppData.brainstormingPoinNilai.map((v, idx) => (
+                      <li key={idx}>{v}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-            <div className="border border-black p-2.5">
-              <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
-                <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
-                <span>F. Game Edukatif Sopan Santun & Manner</span>
-              </div>
-              <div className="text-[9pt] font-bold mb-1">
-                {activeRppData.gameNama}
-              </div>
-              <div className="text-[8.5pt] mb-1">
-                <span className="font-semibold">Tujuan:</span> {activeRppData.gameTujuan}
-              </div>
-              <div className="text-[8.5pt] mb-1.5">
-                <span className="font-semibold">Alat & Media:</span> {activeRppData.gameAlat}
-              </div>
-              <div className="text-[8.5pt] font-semibold mb-0.5">Tahapan Bermain:</div>
-              <ol className="list-decimal pl-4 text-[8.5pt] space-y-0.5">
-                {activeRppData.gameAturanLangkah.map((step, idx) => (
-                  <li key={idx}>{step}</li>
-                ))}
-              </ol>
+              {activeRppData.tampilkanGame !== false && (
+                <div className="border border-black p-2.5">
+                  <div className="flex items-center gap-1.5 text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
+                    <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>F. Game Edukatif Sopan Santun & Manner</span>
+                  </div>
+                  <div className="text-[9pt] font-bold mb-1">
+                    {activeRppData.gameNama}
+                  </div>
+                  <div className="text-[8.5pt] mb-1">
+                    <span className="font-semibold">Tujuan:</span> {activeRppData.gameTujuan}
+                  </div>
+                  <div className="text-[8.5pt] mb-1.5">
+                    <span className="font-semibold">Alat & Media:</span> {activeRppData.gameAlat}
+                  </div>
+                  <div className="text-[8.5pt] font-semibold mb-0.5">Tahapan Bermain:</div>
+                  <ol className="list-decimal pl-4 text-[8.5pt] space-y-0.5">
+                    {activeRppData.gameAturanLangkah.map((step, idx) => (
+                      <li key={idx}>{step}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
           {/* G. Evaluasi Terukur & Catatan Pengesahan */}
           <div className="border border-black p-2.5 mb-4 avoid-break bg-slate-50/40">
@@ -3099,6 +3368,208 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           {inputs.tampilkanNomorHalaman && (
             <div className="mt-auto pt-5 w-full flex items-center justify-center text-[9pt] text-gray-500 print:text-black border-t border-gray-100 print:border-none avoid-break shrink-0">
               {getPageNumberText(showResearchCover ? 4 : 2, showResearchCover ? 5 : 3)}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* BAGIAN TERPISAH: MATERI AJAR & BAHAN PEMBINAAN SESUAI RPP */}
+      {isRppActive && activeRppData.tampilkanMateri !== false && (
+        <div
+          className={`${paperClass} page-break-before flex flex-col relative`}
+          style={{ ...paperStyle, fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
+        >
+          {!focusActive && (
+            <div className="mb-4 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 no-print flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-emerald-700" />
+                <span className="text-xs font-bold text-emerald-950">
+                  Lampiran Materi Ajar &amp; Bahan Pembinaan Sesuai RPP Harian
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleUpdateRppField('materiAjar', buildMateriFromRpp(activeRppData))}
+                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Selaraskan dengan RPP</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsRppModalOpen(true)}
+                  className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg cursor-pointer"
+                >
+                  Sunting Materi
+                </button>
+              </div>
+            </div>
+          )}
+
+          {renderKopSurat()}
+
+          <div className="text-center mb-3 avoid-break">
+            <h2
+              className="font-bold uppercase tracking-tight"
+              style={{ fontFamily: activeFontJudul, fontSize: activeSizeJudul }}
+            >
+              MATERI AJAR &amp; BAHAN PEMBINAAN HARIAN
+            </h2>
+            <p className="text-[10.5pt] font-bold text-slate-900 mt-0.5">
+              <Editable
+                html={activeMateri.judulMateri}
+                onChange={(v) => handleUpdateRppMateriField('judulMateri', v)}
+                className="inline"
+              />
+            </p>
+            <p className="text-[9.5pt] italic text-slate-700 mt-0.5">
+              Pendamping RPP Harian · Sasaran: {activeRppData.sasaranPeserta} · RHK {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk}
+            </p>
+          </div>
+
+          {/* I. Konsep Dasar */}
+          <div className="border border-black p-2.5 mb-3 bg-slate-50/40 avoid-break">
+            <div className="text-[9.5pt] font-bold uppercase border-b border-black pb-1 mb-1.5">
+              I. Konsep Dasar &amp; Pengantar Pemahaman
+            </div>
+            <Editable
+              html={activeMateri.ringkasanKonsep}
+              onChange={(v) => handleUpdateRppMateriField('ringkasanKonsep', v)}
+              className="text-[9.5pt] leading-relaxed text-justify block"
+            />
+          </div>
+
+          {/* II. Pokok-Pokok Materi */}
+          <div className="mb-3 avoid-break">
+            <div className="text-[9.5pt] font-bold uppercase mb-1.5">
+              II. Pokok-Pokok Materi &amp; Pedoman Sikap Harian
+            </div>
+            <div className="w-full print:overflow-visible">
+              <table className="report-data-table w-full border-collapse border border-black text-[9pt] sm:text-[9.5pt]">
+                <colgroup>
+                  <col className="w-[7%]" />
+                  <col className="w-[93%]" />
+                </colgroup>
+                <thead>
+                  <tr className="bg-slate-100 font-bold text-center">
+                    <th className="border border-black">No</th>
+                    <th className="border border-black text-left">Uraian Materi &amp; Sikap yang Dibiasakan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeMateri.poinIntiMateri.map((poin, idx) => (
+                    <tr key={idx} className="align-top">
+                      <td data-label="No" className="report-cell-no border border-black text-center font-bold tabular-nums">
+                        {idx + 1}
+                      </td>
+                      <td data-label="Pokok Materi" className="border border-black text-left leading-relaxed">
+                        <Editable
+                          html={poin}
+                          onChange={(v) => {
+                            const nextPoints = activeMateri.poinIntiMateri.map((item, i) =>
+                              i === idx ? v : item
+                            );
+                            handleUpdateRppMateriField('poinIntiMateri', nextPoints);
+                          }}
+                          className="block"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* III. Contoh Kasus Nyata & Praktik Tepat */}
+          <div className="mb-3 avoid-break">
+            <div className="text-[9.5pt] font-bold uppercase mb-1.5">
+              III. Contoh Kasus Nyata &amp; Praktik Ucapan / Tindakan Tepat
+            </div>
+            <div className="w-full print:overflow-visible">
+              <table className="report-data-table w-full border-collapse border border-black text-[8.75pt] sm:text-[9.25pt]">
+                <colgroup>
+                  <col className="w-[7%]" />
+                  <col className="w-[43%]" />
+                  <col className="w-[50%]" />
+                </colgroup>
+                <thead>
+                  <tr className="bg-slate-100 font-bold text-center">
+                    <th className="border border-black">No</th>
+                    <th className="border border-black">Situasi Nyata di Asrama / Sekolah</th>
+                    <th className="border border-black">Contoh Ucapan &amp; Sikap yang Diharapkan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeMateri.contohNyataDialog.map((contoh, idx) => (
+                    <tr key={idx} className="align-top">
+                      <td data-label="No" className="report-cell-no border border-black text-center font-bold tabular-nums">
+                        {idx + 1}
+                      </td>
+                      <td data-label="Situasi Nyata" className="border border-black text-left leading-relaxed">
+                        <Editable
+                          html={contoh.situasi}
+                          onChange={(v) => handleUpdateRppMateriContoh(idx, 'situasi', v)}
+                          className="block"
+                        />
+                      </td>
+                      <td data-label="Praktik Tepat" className="border border-black text-left leading-relaxed font-medium">
+                        <Editable
+                          html={contoh.praktikTepat}
+                          onChange={(v) => handleUpdateRppMateriContoh(idx, 'praktikTepat', v)}
+                          className="block"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* IV. Lembar Aktivitas Siswa, Media & Pesan Kunci */}
+          <div className="border border-black p-2.5 mb-3 avoid-break space-y-2">
+            <div className="text-[9.5pt] font-bold uppercase border-b border-black pb-1">
+              IV. Media, Aktivitas Praktik Siswa &amp; Pesan Kunci
+            </div>
+            <div className="text-[9pt]">
+              <span className="font-bold">Media &amp; Alat Bahan:</span>{' '}
+              <Editable
+                html={activeMateri.mediaAlatBahan}
+                onChange={(v) => handleUpdateRppMateriField('mediaAlatBahan', v)}
+                className="inline"
+              />
+            </div>
+            <div className="text-[9pt]">
+              <span className="font-bold">Aktivitas ({activeMateri.aktivitasJudul}):</span>{' '}
+              <Editable
+                html={activeMateri.aktivitasTugas}
+                onChange={(v) => handleUpdateRppMateriField('aktivitasTugas', v)}
+                className="inline"
+              />
+            </div>
+            <div className="text-[9pt]">
+              <span className="font-bold">Target Bukti Capaian:</span>{' '}
+              <Editable
+                html={activeMateri.aktivitasTarget}
+                onChange={(v) => handleUpdateRppMateriField('aktivitasTarget', v)}
+                className="inline"
+              />
+            </div>
+            <div className="border-t border-slate-300 pt-1.5 text-[9pt] italic text-slate-900">
+              <span className="font-bold not-italic">Pesan Kunci Wali Asuh:</span>{' '}
+              <Editable
+                html={activeMateri.pesanKunciWaliAsuh}
+                onChange={(v) => handleUpdateRppMateriField('pesanKunciWaliAsuh', v)}
+                className="inline"
+              />
+            </div>
+          </div>
+
+          {inputs.tampilkanNomorHalaman && (
+            <div className="mt-auto pt-5 w-full flex items-center justify-center text-[9pt] text-gray-500 print:text-black border-t border-gray-100 print:border-none avoid-break shrink-0">
+              {getPageNumberText(showResearchCover ? 5 : 3, showResearchCover ? 6 : 4)}
             </div>
           )}
         </div>
