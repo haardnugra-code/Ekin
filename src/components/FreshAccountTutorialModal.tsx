@@ -18,6 +18,11 @@ import {
 import { ReportInputs } from '../types';
 import { TokenAccountJsonData, downloadAccountJsonFile } from '../utils/accountJsonStore';
 import { buildDefaultLaporanKegiatanRows } from '../utils/laporanKegiatanTambahan';
+import {
+  findSavedProfileByName,
+  getSavedWaliProfiles,
+  isValidNip,
+} from '../utils/waliAsuhProfiles';
 
 interface FreshAccountTutorialModalProps {
   isOpen: boolean;
@@ -162,10 +167,27 @@ export const FreshAccountTutorialModal: React.FC<FreshAccountTutorialModalProps>
                   <label className="block text-xs font-bold text-[#1E2025] mb-1">
                     Nama Lengkap Wali Asuh / Pekerja Sosial (Beserta Gelar) *
                   </label>
+                  <datalist id="tutorial-wali-nama-datalist">
+                    {getSavedWaliProfiles().map((p) => (
+                      <option key={p.id} value={p.nama}>
+                        {p.nip ? `NIP. ${p.nip}` : ''}
+                      </option>
+                    ))}
+                  </datalist>
                   <input
                     type="text"
+                    list="tutorial-wali-nama-datalist"
                     value={inputs.nama}
-                    onChange={(e) => setInputs((prev) => ({ ...prev, nama: e.target.value }))}
+                    onChange={(e) => {
+                      const nextNama = e.target.value;
+                      const matched = findSavedProfileByName(nextNama);
+                      setInputs((prev) => ({
+                        ...prev,
+                        nama: nextNama,
+                        ...(matched && isValidNip(matched.nip) ? { nip: matched.nip } : {}),
+                        ...(matched?.tempat && !prev.tempat ? { tempat: matched.tempat } : {}),
+                      }));
+                    }}
                     placeholder="Contoh: Budi Santoso, S.Tr.Sos"
                     className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5EE] rounded-xl text-xs text-[#1E2025] focus:outline-none focus:border-[#3B58A6]"
                   />

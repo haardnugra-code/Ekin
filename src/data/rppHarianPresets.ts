@@ -16,6 +16,7 @@ import {
 import { RPP_CATALOG_RHK_1_TO_3 } from './rppHarianCatalogA';
 import { RPP_CATALOG_RHK_4_TO_6 } from './rppHarianCatalogB';
 import { buildMateriFromRpp } from './rppMateriGenerator';
+import { getOfficialRhkTitle } from './thousandCasesMatrix';
 
 export type { RppHarianPresetItem };
 export {
@@ -716,16 +717,109 @@ export function cloneRppData(source: RppHarianData): RppHarianData {
   };
 }
 
-export function buildDefaultRppHarian(rhk: string, subtitle?: string): RppHarianData {
-  const matched =
-    RPP_HARIAN_PRESETS.find((item) => item.targetRhk === rhk) || RPP_HARIAN_PRESETS[0];
-  const cloned = cloneRppData(matched.data);
-  if (subtitle && subtitle.trim().length > 4) {
-    const cleanSubtitle = subtitle.replace(/^Opsi\s+\d+:\s*/i, '').trim();
-    cloned.topikPembinaan = `${matched.data.topikPembinaan} — Konteks: ${cleanSubtitle}`;
-    cloned.materiAjar = buildMateriFromRpp(cloned);
+export function pickBestRppPresetForRhk(
+  rhk: string,
+  subtitle?: string,
+  customTitle?: string
+): RppHarianPresetItem {
+  const pool =
+    rhk && rhk !== 'custom' && rhk !== 'all'
+      ? RPP_HARIAN_PRESETS.filter((item) => item.targetRhk === rhk)
+      : RPP_HARIAN_PRESETS;
+  const activePool = pool.length > 0 ? pool : RPP_HARIAN_PRESETS;
+
+  const queryText = `${subtitle || ''} ${customTitle || ''}`
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ');
+  const tokens = queryText
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !['siswa', 'anak', 'peserta', 'didik', 'asrama', 'tidak', 'dengan', 'untuk', 'dalam'].includes(w));
+
+  if (tokens.length === 0) {
+    return activePool[0];
   }
+
+  let bestPreset = activePool[0];
+  let bestScore = -1;
+  for (const item of activePool) {
+    const haystack = `${item.label} ${item.ringkasan} ${item.data.fokusAdabDanKehidupan} ${item.data.brainstormingTopik}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (haystack.includes(tok)) {
+        score += 1;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestPreset = item;
+    }
+  }
+  return bestPreset;
+}
+
+export function buildDefaultRppHarian(
+  rhk: string,
+  subtitle?: string,
+  customOrJudul?: string
+): RppHarianData {
+  const safeRhk = rhk || '1';
+  const officialRhkJudul = getOfficialRhkTitle(safeRhk, customOrJudul);
+  const matched = pickBestRppPresetForRhk(safeRhk, subtitle, customOrJudul);
+  const cloned = cloneRppData(matched.data);
+  const cleanSubtitle = subtitle
+    ? subtitle.replace(/^Opsi\s+\d+:\s*/i, '').trim()
+    : '';
+
+  cloned.targetRhk = safeRhk;
+  cloned.judulRhk = officialRhkJudul;
+
+  if (safeRhk === 'custom' && customOrJudul && customOrJudul.trim().length > 2) {
+    cloned.topikPembinaan =
+      cleanSubtitle && cleanSubtitle.length > 4
+        ? `${customOrJudul.trim()} — ${cleanSubtitle}`
+        : customOrJudul.trim();
+  } else if (cleanSubtitle && cleanSubtitle.length > 4) {
+    cloned.topikPembinaan = `${matched.label} — ${cleanSubtitle}`;
+  } else {
+    cloned.topikPembinaan = `${matched.label} (${officialRhkJudul})`;
+  }
+
+  cloned.materiAjar = buildMateriFromRpp(cloned);
   return cloned;
+}
+
+export function syncRppWithInputs(
+  currentRpp: RppHarianData | undefined,
+  rhk: string,
+  customOrJudul?: string,
+  subtitle?: string,
+  forceRebuild: boolean = false
+): RppHarianData {
+  const safeRhk = rhk || '1';
+  const officialRhkJudul = getOfficialRhkTitle(safeRhk, customOrJudul);
+
+  if (!currentRpp || forceRebuild || (safeRhk !== 'custom' && currentRpp.targetRhk !== safeRhk)) {
+    return buildDefaultRppHarian(safeRhk, subtitle, customOrJudul);
+  }
+
+  const next = cloneRppData(currentRpp);
+  next.targetRhk = safeRhk;
+
+  if (safeRhk === 'custom' && next.judulRhk !== officialRhkJudul) {
+    const cleanSubtitle = subtitle
+      ? subtitle.replace(/^Opsi\s+\d+:\s*/i, '').trim()
+      : '';
+    next.judulRhk = officialRhkJudul;
+    next.topikPembinaan =
+      cleanSubtitle && cleanSubtitle.length > 4
+        ? `${officialRhkJudul} — ${cleanSubtitle}`
+        : officialRhkJudul;
+    next.materiAjar = buildMateriFromRpp(next);
+  } else {
+    next.judulRhk = officialRhkJudul;
+  }
+
+  return next;
 }
 
 export function getRandomRppPreset(rhk?: string, excludeId?: string): RppHarianPresetItem {
@@ -747,6 +841,7 @@ export function applyRppVariablePresetForRhk(cur: RppHarianData, rhk: string): R
   return {
     ...scaled,
     targetRhk: rhk,
+    judulRhk: getOfficialRhkTitle(rhk, cur.judulRhk),
     pendekatanPembinaan: rec.pendekatan,
     metodeEvaluasi: rec.metodeEvaluasi,
     sasaranPeserta: rec.sasaran,

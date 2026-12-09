@@ -27,7 +27,8 @@ import {
   getSelectedProblemSubtitle,
   buildDefaultLaporanKegiatanRows
 } from './laporanKegiatanTambahan';
-import { buildDefaultRppHarian, buildMateriFromRpp } from '../data/rppHarianPresets';
+import { syncRppWithInputs, buildMateriFromRpp } from '../data/rppHarianPresets';
+import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import { buildDefaultIceBreaking } from '../data/iceBreakingData';
 
 /**
@@ -1813,9 +1814,16 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
 
   // 5b. Dedicated Standalone Section: RPP HARIAN TERARAH UNTUK PENGASUHAN DAN PENDIDIKAN ANAK
   if (inputs.aktifFiturRppHarian) {
-    const rppData =
-      inputs.rppHarianData ||
-      buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
+    const activeRhkTitleForRpp = getOfficialRhkTitle(
+      inputs.rhk || '1',
+      inputs.customTitle || outputs.judul || inputs.judul
+    );
+    const rppData = syncRppWithInputs(
+      inputs.rppHarianData,
+      inputs.rhk || '1',
+      inputs.customTitle || outputs.judul || inputs.judul,
+      getSelectedProblemSubtitle(inputs)
+    );
     const cellBorder = {
       top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
       bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
@@ -1828,6 +1836,22 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     const stageWidthPct = rppStagesCols.length > 0 ? Math.floor(100 / rppStagesCols.length) : 100;
 
     const rppIdentityRows: TableRow[] = [
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Rujukan RHK / SKP', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 76, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, columnSpan: 3, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: `RHK ${inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk} — ${rppData.judulRhk || activeRhkTitleForRpp}`, bold: true, size: 20 })] })] }),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Penyusun / Wali Asuh', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: outputs.nama || inputs.nama, bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, shading: { fill: 'F8FAFC' }, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'NIP / NI PPPK', bold: true, size: 20 })] })] }),
+          new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.TOP, borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: outputs.nip || inputs.nip || '-', size: 20 })] })] }),
+        ],
+      }),
       new TableRow({
         cantSplit: true,
         children: [
@@ -2158,9 +2182,20 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
         spacing: { after: 40 },
         children: [
           new TextRun({
-            text: `PENGASUHAN DAN PENDIDIKAN ANAK (${(inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG').toUpperCase()})`,
+            text: `RHK ${inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk}: ${(rppData.judulRhk || activeRhkTitleForRpp).toUpperCase()}`,
             bold: true,
             size: 21,
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 40 },
+        children: [
+          new TextRun({
+            text: `PENGASUHAN DAN PENDIDIKAN ANAK (${(inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG').toUpperCase()})`,
+            bold: true,
+            size: 20,
           }),
         ],
       }),
@@ -2169,7 +2204,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
         spacing: { after: 160 },
         children: [
           new TextRun({
-            text: `Dokumen Panduan Operasional Terpisah dari Lampiran Foto · Selaras RHK ${inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk}: ${getSelectedProblemSubtitle(inputs)}`,
+            text: `Dokumen Panduan Operasional Terpisah dari Lampiran Foto · Konteks: ${getSelectedProblemSubtitle(inputs)}`,
             italics: true,
             size: 19,
           }),

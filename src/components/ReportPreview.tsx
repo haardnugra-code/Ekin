@@ -39,9 +39,11 @@ import {
   IceBreakingData
 } from '../types';
 import { DASAR_HUKUM_LIST, DASAR_PELAKSANAAN_LIST, RHK_DATA } from '../data/presets';
+import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import {
   RPP_HARIAN_PRESETS,
   buildDefaultRppHarian,
+  syncRppWithInputs,
   cloneRppData,
   getRandomRppPreset,
   RPP_DURASI_OPTIONS,
@@ -69,7 +71,12 @@ import {
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
 import { RppHarianEditorModal } from './RppHarianEditorModal';
-import { stripHtmlPlain } from '../utils/waliAsuhProfiles';
+import {
+  findSavedKepsekByName,
+  findSavedProfileByName,
+  isValidNip,
+  stripHtmlPlain,
+} from '../utils/waliAsuhProfiles';
 
 interface ReportPreviewProps {
   inputs: ReportInputs;
@@ -397,10 +404,18 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
 
   const [isRppModalOpen, setIsRppModalOpen] = useState(false);
   const isRppActive = Boolean(inputs.aktifFiturRppHarian);
+  const activeRhkJudul = React.useMemo(
+    () => getOfficialRhkTitle(inputs.rhk || '1', inputs.customTitle || inputs.judul),
+    [inputs.rhk, inputs.customTitle, inputs.judul]
+  );
   const activeRppData: RppHarianData = React.useMemo(() => {
-    if (inputs.rppHarianData) return inputs.rppHarianData;
-    return buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
-  }, [inputs.rppHarianData, inputs.rhk, inputs.dailyPreset, inputs.skenario, inputs.permasalahan, inputs.subJudulPermasalahan]);
+    return syncRppWithInputs(
+      inputs.rppHarianData,
+      inputs.rhk || '1',
+      inputs.customTitle || inputs.judul,
+      getSelectedProblemSubtitle(inputs)
+    );
+  }, [inputs.rppHarianData, inputs.rhk, inputs.customTitle, inputs.judul, inputs.dailyPreset, inputs.skenario, inputs.permasalahan, inputs.subJudulPermasalahan]);
 
   const activeMateri: RppMateriAjar = React.useMemo(
     () => activeRppData.materiAjar || buildMateriFromRpp(activeRppData),
@@ -413,9 +428,12 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       return {
         ...prev,
         aktifFiturRppHarian: nextVal,
-        rppHarianData:
-          prev.rppHarianData ||
-          buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev))
+        rppHarianData: syncRppWithInputs(
+          prev.rppHarianData,
+          prev.rhk || '1',
+          prev.customTitle || prev.judul,
+          getSelectedProblemSubtitle(prev)
+        )
       };
     });
   };
@@ -730,13 +748,25 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   );
 
   const handleContentEdit = (field: keyof ReportOutputs, value: string) => {
+    const plain = stripHtmlPlain(value);
+    const matchedProfile = field === 'nama' ? findSavedProfileByName(plain) : null;
+    const autoNip =
+      matchedProfile && isValidNip(matchedProfile.nip) ? matchedProfile.nip : null;
+
     setOutputs((prev) => ({
       ...prev,
       [field]: value,
+      ...(autoNip ? { nip: autoNip } : {}),
     }));
     if (field === 'nama' || field === 'nip' || field === 'tempat' || field === 'tanggal') {
-      const plain = stripHtmlPlain(value);
-      setInputs((prev) => (prev[field] === plain ? prev : { ...prev, [field]: plain }));
+      setInputs((prev) => {
+        if (prev[field] === plain && (!autoNip || prev.nip === autoNip)) return prev;
+        return {
+          ...prev,
+          [field]: plain,
+          ...(autoNip ? { nip: autoNip } : {}),
+        };
+      });
     }
   };
 
@@ -934,7 +964,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             <div className="font-bold underline uppercase text-left">
               <Editable
                 html={inputs.kepsekNama || '(Nama Kepala Sekolah)'}
-                onChange={(v) => setInputs((prev) => ({ ...prev, kepsekNama: v }))}
+                onChange={(v) => {
+                  const matchedKepsek = findSavedKepsekByName(v);
+                  setInputs((prev) => ({
+                    ...prev,
+                    kepsekNama: v,
+                    ...(matchedKepsek && isValidNip(matchedKepsek.nip)
+                      ? { kepsekNip: matchedKepsek.nip }
+                      : {}),
+                  }));
+                }}
               />
             </div>
             <div className="text-left">
@@ -3142,10 +3181,13 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               RENCANA PELAKSANAAN PEMBELAJARAN (RPP) HARIAN TERARAH
             </h2>
             <p className="text-[10.5pt] font-bold uppercase text-slate-900 mt-0.5">
+              RHK {inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk}: {activeRhkJudul}
+            </p>
+            <p className="text-[9.5pt] font-semibold uppercase text-slate-800 mt-0.5">
               PENGASUHAN DAN PENDIDIKAN ANAK ({inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG'})
             </p>
-            <p className="text-[9.5pt] italic text-slate-700 mt-0.5">
-              Dokumen Panduan Operasional Terpisah dari Lampiran Foto · Selaras RHK {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk}: {getSelectedProblemSubtitle(inputs)}
+            <p className="text-[9pt] italic text-slate-700 mt-0.5">
+              Dokumen Panduan Operasional Terpisah dari Lampiran Foto · Konteks: {getSelectedProblemSubtitle(inputs)}
             </p>
           </div>
 
@@ -3159,6 +3201,30 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 <col className="w-[28%]" />
               </colgroup>
               <tbody>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Rujukan RHK / SKP</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top font-bold uppercase" colSpan={3}>
+                    RHK {inputs.rhk === 'custom' ? 'KHUSUS' : inputs.rhk} — {activeRppData.judulRhk || activeRhkJudul}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Penyusun / Wali Asuh</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top font-semibold">
+                    <Editable
+                      html={outputs.nama || inputs.nama}
+                      onChange={(v) => handleContentEdit('nama', v)}
+                      className="block"
+                    />
+                  </td>
+                  <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">NIP / NI PPPK</td>
+                  <td className="border border-black px-2.5 py-1.5 align-top tabular-nums">
+                    <Editable
+                      html={outputs.nip || inputs.nip || '-'}
+                      onChange={(v) => handleContentEdit('nip', v)}
+                      className="block"
+                    />
+                  </td>
+                </tr>
                 <tr>
                   <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">Topik Pembinaan</td>
                   <td className="border border-black px-2.5 py-1.5 align-top" colSpan={3}>
@@ -3498,7 +3564,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               <div className="font-bold underline uppercase">
                 <Editable
                   html={inputs.kepsekNama || '...............................................'}
-                  onChange={(v) => setInputs((prev) => ({ ...prev, kepsekNama: v }))}
+                  onChange={(v) => {
+                    const matchedKepsek = findSavedKepsekByName(v);
+                    setInputs((prev) => ({
+                      ...prev,
+                      kepsekNama: v,
+                      ...(matchedKepsek && isValidNip(matchedKepsek.nip)
+                        ? { kepsekNip: matchedKepsek.nip }
+                        : {}),
+                    }));
+                  }}
                   className="px-0.5"
                 />
               </div>

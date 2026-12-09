@@ -47,6 +47,7 @@ import {
 import {
   RPP_HARIAN_PRESETS,
   buildDefaultRppHarian,
+  syncRppWithInputs,
   cloneRppData,
   getRandomRppPreset,
   RPP_PENDEKATAN_OPTIONS,
@@ -61,6 +62,7 @@ import {
   getRandomIceBreakingPreset,
 } from '../data/iceBreakingData';
 import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
+import { findSavedKepsekByName, isValidNip } from '../utils/waliAsuhProfiles';
 import {
   LandingPagePluginConfig,
   LandingThemeStyle,
@@ -160,13 +162,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setInputs((prev) => ({
       ...prev,
       aktifFiturRppHarian: nextVal,
-      rppHarianData:
-        prev.rppHarianData ||
-        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev)),
+      rppHarianData: syncRppWithInputs(
+        prev.rppHarianData,
+        prev.rhk || '1',
+        prev.customTitle || prev.judul,
+        getSelectedProblemSubtitle(prev)
+      ),
     }));
     onShowToast(
       nextVal
-        ? 'RPP Harian Pengasuhan diaktifkan (dokumen terpisah dari lampiran).'
+        ? 'RPP Harian Pengasuhan diaktifkan & disesuaikan dengan Judul RHK aktif.'
         : 'RPP Harian Pengasuhan dinonaktifkan.',
       nextVal ? 'success' : 'info'
     );
@@ -2165,7 +2170,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="text"
                         value={inputs.kepsekNama || ''}
                         placeholder="Drs. Ahmad Subagio, M.Pd."
-                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))}
+                        onChange={(e) => {
+                          const nextKepsek = e.target.value;
+                          const matchedKepsek = findSavedKepsekByName(nextKepsek);
+                          setInputs((prev) => ({
+                            ...prev,
+                            kepsekNama: nextKepsek,
+                            ...(matchedKepsek && isValidNip(matchedKepsek.nip)
+                              ? { kepsekNip: matchedKepsek.nip }
+                              : {}),
+                          }));
+                        }}
                         className="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white"
                       />
                     </div>

@@ -207,6 +207,7 @@ export interface RppMateriAjar {
 export interface RppHarianData {
   presetId?: string;
   targetRhk?: string;
+  judulRhk?: string;
   sumberReferensi?: string;
   pendekatanPembinaan?: string;
   waktuPelaksanaan?: string;

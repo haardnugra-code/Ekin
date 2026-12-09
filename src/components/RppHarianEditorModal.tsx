@@ -36,18 +36,24 @@ import {
   RPP_GAYA_BAHASA_OPTIONS,
   cloneRppData,
   buildDefaultRppHarian,
+  syncRppWithInputs,
   getRandomRppPreset,
   applyRppVariablePresetForRhk,
   scaleRppDuration,
   buildMateriFromRpp,
 } from '../data/rppHarianPresets';
+import { getOfficialRhkTitle } from '../data/thousandCasesMatrix';
 import {
   WaliAsuhProfile,
+  KepsekProfile,
   getSavedWaliProfiles,
+  getSavedKepsekProfiles,
   upsertWaliProfile,
   saveWaliAutoConfig,
   findSavedProfileByName,
+  findSavedKepsekByName,
   isValidWaliName,
+  isValidNip,
 } from '../utils/waliAsuhProfiles';
 import { getSelectedProblemSubtitle } from '../utils/laporanKegiatanTambahan';
 
@@ -83,11 +89,33 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
   const [savedWaliProfiles, setSavedWaliProfiles] = useState<WaliAsuhProfile[]>(() =>
     getSavedWaliProfiles()
   );
+  const [savedKepsekProfiles, setSavedKepsekProfiles] = useState<KepsekProfile[]>(() =>
+    getSavedKepsekProfiles()
+  );
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setRhkFilter(
+        inputs.rhk && ['1', '2', '3', '4', '5', '6'].includes(inputs.rhk) ? inputs.rhk : 'all'
+      );
+      setSavedWaliProfiles(getSavedWaliProfiles());
+      setSavedKepsekProfiles(getSavedKepsekProfiles());
+    }
+  }, [isOpen, inputs.rhk]);
+
+  const activeRhkJudul = useMemo(
+    () => getOfficialRhkTitle(inputs.rhk || '1', inputs.customTitle || inputs.judul),
+    [inputs.rhk, inputs.customTitle, inputs.judul]
+  );
 
   const rpp: RppHarianData = useMemo(
     () =>
-      inputs.rppHarianData ||
-      buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs)),
+      syncRppWithInputs(
+        inputs.rppHarianData,
+        inputs.rhk || '1',
+        inputs.customTitle || inputs.judul,
+        getSelectedProblemSubtitle(inputs)
+      ),
     [inputs]
   );
 
@@ -126,9 +154,12 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
 
   const updateRpp = (updater: (cur: RppHarianData) => RppHarianData) => {
     setInputs((prev) => {
-      const current =
-        prev.rppHarianData ||
-        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev));
+      const current = syncRppWithInputs(
+        prev.rppHarianData,
+        prev.rhk || '1',
+        prev.customTitle || prev.judul,
+        getSelectedProblemSubtitle(prev)
+      );
       return {
         ...prev,
         aktifFiturRppHarian: true,
@@ -140,22 +171,42 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
   const handleApplyPreset = (presetId: string) => {
     const found = RPP_HARIAN_PRESETS.find((p) => p.id === presetId);
     if (!found) return;
-    setInputs((prev) => ({
-      ...prev,
-      aktifFiturRppHarian: true,
-      rppHarianData: cloneRppData(found.data),
-    }));
+    setInputs((prev) => {
+      const cloned = cloneRppData(found.data);
+      const isCustom = prev.rhk === 'custom';
+      return {
+        ...prev,
+        aktifFiturRppHarian: true,
+        rppHarianData: {
+          ...cloned,
+          targetRhk: isCustom ? 'custom' : found.targetRhk,
+          judulRhk: isCustom
+            ? getOfficialRhkTitle('custom', prev.customTitle || prev.judul)
+            : getOfficialRhkTitle(found.targetRhk),
+        },
+      };
+    });
     showToast?.(`RPP RHK ${found.targetRhk}: "${found.label}" berhasil diterapkan.`, 'success');
   };
 
   const handleRandomPick = () => {
     const targetRhk = rhkFilter !== 'all' ? rhkFilter : inputs.rhk || 'all';
     const picked = getRandomRppPreset(targetRhk, rpp.presetId);
-    setInputs((prev) => ({
-      ...prev,
-      aktifFiturRppHarian: true,
-      rppHarianData: cloneRppData(picked.data),
-    }));
+    setInputs((prev) => {
+      const cloned = cloneRppData(picked.data);
+      const isCustom = prev.rhk === 'custom';
+      return {
+        ...prev,
+        aktifFiturRppHarian: true,
+        rppHarianData: {
+          ...cloned,
+          targetRhk: isCustom ? 'custom' : picked.targetRhk,
+          judulRhk: isCustom
+            ? getOfficialRhkTitle('custom', prev.customTitle || prev.judul)
+            : getOfficialRhkTitle(picked.targetRhk),
+        },
+      };
+    });
     showToast?.(`Variasi RPP dipilih: "${picked.label}" (RHK ${picked.targetRhk}).`, 'success');
   };
 
@@ -166,13 +217,17 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
   };
 
   const handleResetToCurrentRhk = () => {
-    const fresh = buildDefaultRppHarian(inputs.rhk || '1', getSelectedProblemSubtitle(inputs));
+    const fresh = buildDefaultRppHarian(
+      inputs.rhk || '1',
+      getSelectedProblemSubtitle(inputs),
+      inputs.customTitle || inputs.judul
+    );
     setInputs((prev) => ({
       ...prev,
       aktifFiturRppHarian: true,
       rppHarianData: fresh,
     }));
-    showToast?.('RPP Harian dikembalikan ke susunan awal sesuai RHK aktif.', 'info');
+    showToast?.('RPP Harian disinkronkan ulang sesuai Judul RHK aktif.', 'info');
   };
 
   const updateSkemaStage = (idx: number, field: keyof RppSkemaStage, val: string) => {
@@ -349,9 +404,12 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                 setInputs((prev) => ({
                   ...prev,
                   aktifFiturRppHarian: !Boolean(prev.aktifFiturRppHarian),
-                  rppHarianData:
-                    prev.rppHarianData ||
-                    buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev)),
+                  rppHarianData: syncRppWithInputs(
+                    prev.rppHarianData,
+                    prev.rhk || '1',
+                    prev.customTitle || prev.judul,
+                    getSelectedProblemSubtitle(prev)
+                  ),
                 }))
               }
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
@@ -407,7 +465,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
               <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="text-[10.5px] font-bold uppercase tracking-wide text-indigo-700">
-                    RPP Aktif Saat Ini {rpp.targetRhk ? `(RHK ${rpp.targetRhk})` : ''}
+                    RPP Aktif Selaras RHK {inputs.rhk === 'custom' ? 'Khusus' : inputs.rhk}: {activeRhkJudul}
                   </div>
                   <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
                     {rpp.topikPembinaan}
@@ -1532,13 +1590,29 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Nama Kepala Sekolah
                       </label>
+                      <datalist id="rpp-kepsek-nama-datalist">
+                        {savedKepsekProfiles.map((k) => (
+                          <option key={`${k.nama}-${k.nip}`} value={k.nama}>
+                            {k.nip ? `NIP. ${k.nip}` : ''}
+                          </option>
+                        ))}
+                      </datalist>
                       <input
                         type="text"
+                        list="rpp-kepsek-nama-datalist"
                         value={inputs.kepsekNama ?? ''}
                         placeholder="Contoh: Drs. Ahmad Subagio, M.Pd."
-                        onChange={(e) =>
-                          setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          const nextKepsek = e.target.value;
+                          const matchedKepsek = findSavedKepsekByName(nextKepsek);
+                          setInputs((prev) => ({
+                            ...prev,
+                            kepsekNama: nextKepsek,
+                            ...(matchedKepsek && isValidNip(matchedKepsek.nip)
+                              ? { kepsekNip: matchedKepsek.nip }
+                              : {}),
+                          }));
+                        }}
                         className="w-full p-2 text-xs border border-slate-300 rounded-lg"
                       />
                     </div>
@@ -1549,7 +1623,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                       <input
                         type="text"
                         value={inputs.kepsekNip ?? ''}
-                        placeholder="197001012005011001"
+                        placeholder="NIP Kepsek terisi otomatis / ketik..."
                         onChange={(e) =>
                           setInputs((prev) => ({ ...prev, kepsekNip: e.target.value }))
                         }
@@ -1602,10 +1676,19 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                               setInputs((prev) => ({
                                 ...prev,
                                 nama: found.nama,
-                                nip: found.nip || prev.nip,
+                                nip: isValidNip(found.nip) ? found.nip : prev.nip,
                                 tempat: found.tempat || prev.tempat,
+                                ...(found.kepsekNama && !prev.kepsekNama
+                                  ? { kepsekNama: found.kepsekNama }
+                                  : {}),
+                                ...(found.kepsekNip && !isValidNip(prev.kepsekNip)
+                                  ? { kepsekNip: found.kepsekNip }
+                                  : {}),
                               }));
-                              showToast?.(`Nama Pengusul otomatis diisi: ${found.nama}`, 'success');
+                              showToast?.(
+                                `Nama & NIP Pengusul otomatis diisi: ${found.nama}${found.nip ? ` (${found.nip})` : ''}`,
+                                'success'
+                              );
                             }
                           }}
                           className="w-full p-1.5 text-[11px] border border-slate-200 rounded-lg bg-slate-50 text-slate-800"
@@ -1623,8 +1706,16 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Nama Pengusul
                       </label>
+                      <datalist id="rpp-wali-nama-datalist">
+                        {savedWaliProfiles.map((p) => (
+                          <option key={p.id} value={p.nama}>
+                            {p.nip ? `NIP. ${p.nip}` : ''}
+                          </option>
+                        ))}
+                      </datalist>
                       <input
                         type="text"
+                        list="rpp-wali-nama-datalist"
                         value={inputs.nama}
                         onChange={(e) => {
                           const nextNama = e.target.value;
@@ -1632,7 +1723,8 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                           setInputs((prev) => ({
                             ...prev,
                             nama: nextNama,
-                            ...(matched?.nip ? { nip: matched.nip } : {}),
+                            ...(matched && isValidNip(matched.nip) ? { nip: matched.nip } : {}),
+                            ...(matched?.tempat && !prev.tempat ? { tempat: matched.tempat } : {}),
                           }));
                         }}
                         className="w-full p-2 text-xs border border-slate-300 rounded-lg"
@@ -1645,6 +1737,7 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                       <input
                         type="text"
                         value={inputs.nip}
+                        placeholder="NIP terisi otomatis / ketik..."
                         onChange={(e) =>
                           setInputs((prev) => ({ ...prev, nip: e.target.value }))
                         }

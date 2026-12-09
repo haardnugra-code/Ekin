@@ -1,5 +1,6 @@
 import { ReportInputs, ReportOutputs, ArchiveItem } from '../types';
 import { ActiveTokenSession, DEMO_ACCOUNT_ID } from './tokenManager';
+import { isValidNip } from './waliAsuhProfiles';
 
 export const ADMIN_ACCOUNT_ID = 'ADMIN-LICENSE92';
 const ACCOUNT_STORAGE_PREFIX = 'peksos_account_json_v1_';
@@ -237,9 +238,23 @@ export function loadAccountJson(
         meta.buyerName.trim() !== 'Pengguna e-Kinerja'
           ? meta.buyerName.trim()
           : '';
+      const rawInNip = parsed.inputs?.nip || '';
+      const fallbackAccountNip =
+        cleanId === DEMO_ACCOUNT_ID
+          ? '199001012026011001'
+          : cleanId === ADMIN_ACCOUNT_ID
+          ? adminDefaultInputs.nip
+          : '';
+      const resolvedInNip = isValidNip(rawInNip)
+        ? rawInNip
+        : isValidNip(parsed.schoolProfile?.nipWaliAsuh)
+        ? parsed.schoolProfile.nipWaliAsuh
+        : fallbackAccountNip;
+
       const mergedInputs: ReportInputs = {
         ...adminDefaultInputs,
         ...parsed.inputs,
+        nip: resolvedInNip,
         ...(parsed.accountType === 'PAID_USER' && !parsed.inputs?.nama && cleanBuyer
           ? { nama: cleanBuyer }
           : {}),
@@ -259,10 +274,7 @@ export function loadAccountJson(
             !rawOutNama || isDottedPlaceholder(rawOutNama)
               ? mergedInputs.nama
               : rawOutNama,
-          nip:
-            !rawOutNip || isDottedPlaceholder(rawOutNip)
-              ? mergedInputs.nip
-              : rawOutNip,
+          nip: isValidNip(rawOutNip) ? rawOutNip : mergedInputs.nip,
           tempat:
             !rawOutTempat || isDottedPlaceholder(rawOutTempat)
               ? mergedInputs.tempat

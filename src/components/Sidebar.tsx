@@ -55,7 +55,7 @@ import {
   getPresetsForRhk,
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
-import { buildDefaultRppHarian } from '../data/rppHarianPresets';
+import { syncRppWithInputs } from '../data/rppHarianPresets';
 import {
   ICE_BREAKING_PRESETS,
   ICE_BREAKING_KATEGORI_LIST,
@@ -65,15 +65,19 @@ import {
 } from '../data/iceBreakingData';
 import {
   WaliAsuhProfile,
+  KepsekProfile,
   WaliAutoConfig,
   getSavedWaliProfiles,
+  getSavedKepsekProfiles,
   getWaliAutoConfig,
   saveWaliAutoConfig,
   upsertWaliProfile,
   deleteWaliProfile,
   getNextRotatedWaliProfile,
   findSavedProfileByName,
-  isValidWaliName
+  findSavedKepsekByName,
+  isValidWaliName,
+  isValidNip
 } from '../utils/waliAsuhProfiles';
 
 const SkpDiagnosisModal = React.lazy(() =>
@@ -261,6 +265,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [showWaliAutoPanel, setShowWaliAutoPanel] = useState<boolean>(false);
   const [waliAutoConfig, setWaliAutoConfig] = useState<WaliAutoConfig>(() => getWaliAutoConfig());
   const [waliProfiles, setWaliProfiles] = useState<WaliAsuhProfile[]>(() => getSavedWaliProfiles());
+  const [kepsekProfiles, setKepsekProfiles] = useState<KepsekProfile[]>(() =>
+    getSavedKepsekProfiles()
+  );
+
+  useEffect(() => {
+    const refreshProfiles = () => {
+      setWaliProfiles(getSavedWaliProfiles());
+      setKepsekProfiles(getSavedKepsekProfiles());
+    };
+    window.addEventListener('peksos_wali_profiles_updated', refreshProfiles);
+    return () => window.removeEventListener('peksos_wali_profiles_updated', refreshProfiles);
+  }, []);
 
   const applyWaliProfile = (profile: WaliAsuhProfile) => {
     saveWaliAutoConfig({ activeProfileId: profile.id });
@@ -268,12 +284,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setInputs((prev) => ({
       ...prev,
       nama: profile.nama,
-      nip: profile.nip || prev.nip,
+      nip: isValidNip(profile.nip) ? profile.nip : prev.nip,
       tempat: profile.tempat || prev.tempat,
       ...(profile.kepsekNama ? { kepsekNama: profile.kepsekNama } : {}),
-      ...(profile.kepsekNip ? { kepsekNip: profile.kepsekNip } : {}),
+      ...(isValidNip(profile.kepsekNip) ? { kepsekNip: profile.kepsekNip } : {}),
     }));
-    showToast?.(`Identitas Wali Asuh otomatis beralih ke ${profile.nama}.`, 'success');
+    showToast?.(
+      `Identitas & NIP Wali Asuh otomatis beralih ke ${profile.nama}${profile.nip ? ` (NIP. ${profile.nip})` : ''}.`,
+      'success'
+    );
   };
 
   const handleSaveCurrentWaliProfile = () => {
@@ -399,6 +418,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         judul: inputs.customTitle ? inputs.customTitle.toUpperCase() : 'BIMBINGAN KHUSUS / CUSTOM'
       };
       nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+      nextInputs.rppHarianData = syncRppWithInputs(
+        inputs.rppHarianData,
+        rhkVal,
+        nextInputs.customTitle || nextInputs.judul,
+        nextInputs.subJudulPermasalahan,
+        true
+      );
       setInputs(nextInputs);
       triggerAutoGenerateIfNotDemo(nextInputs);
     } else if (RHK_DATA[rhkVal]) {
@@ -415,6 +441,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ...(firstScenario ? { permasalahan: firstScenario.p, solusi: firstScenario.s } : {})
       };
       nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+      nextInputs.rppHarianData = syncRppWithInputs(
+        inputs.rppHarianData,
+        rhkVal,
+        nextInputs.judul,
+        nextInputs.subJudulPermasalahan,
+        true
+      );
       setInputs(nextInputs);
       triggerAutoGenerateIfNotDemo(nextInputs);
     }
@@ -447,6 +480,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             : {})
         };
         nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+        nextInputs.rppHarianData = syncRppWithInputs(
+          inputs.rppHarianData,
+          inputs.rhk,
+          nextInputs.judul,
+          nextInputs.subJudulPermasalahan,
+          true
+        );
         setInputs(nextInputs);
         triggerAutoGenerateIfNotDemo(nextInputs);
         return;
@@ -508,6 +548,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
 
     nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+    nextInputs.rppHarianData = syncRppWithInputs(
+      inputs.rppHarianData,
+      preset.targetRhk,
+      officialJudul,
+      nextInputs.subJudulPermasalahan,
+      true
+    );
     setInputs(nextInputs);
     triggerAutoGenerateIfNotDemo(nextInputs);
   };
@@ -533,6 +580,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         next.aktifFiturKunjungan = true;
       }
       next.subJudulPermasalahan = getSelectedProblemSubtitle(next);
+      next.rppHarianData = syncRppWithInputs(
+        prev.rppHarianData,
+        diag.recommendedRhk,
+        officialJudul,
+        next.subJudulPermasalahan,
+        true
+      );
       return next;
     });
 
@@ -773,13 +827,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setInputs((prev) => ({
       ...prev,
       aktifFiturRppHarian: nextVal,
-      rppHarianData:
-        prev.rppHarianData ||
-        buildDefaultRppHarian(prev.rhk || '1', getSelectedProblemSubtitle(prev))
+      rppHarianData: syncRppWithInputs(
+        prev.rppHarianData,
+        prev.rhk || '1',
+        prev.customTitle || prev.judul,
+        getSelectedProblemSubtitle(prev)
+      )
     }));
     if (showToast) {
       showToast(
-        nextVal ? 'RPP Harian Pengasuhan diaktifkan (dokumen terpisah).' : 'RPP Harian Pengasuhan dimatikan.',
+        nextVal ? 'RPP Harian Pengasuhan diaktifkan & disesuaikan dengan RHK aktif.' : 'RPP Harian Pengasuhan dimatikan.',
         nextVal ? 'success' : 'info'
       );
     }
@@ -1138,10 +1195,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     value={inputs.customTitle}
                     onChange={(e) => {
                       const val = e.target.value;
+                      const nextJudul = val.trim().toUpperCase() || 'BIMBINGAN KHUSUS / CUSTOM';
                       setInputs((prev) => ({
                         ...prev,
                         customTitle: val,
-                        judul: val.trim().toUpperCase() || 'BIMBINGAN KHUSUS / CUSTOM'
+                        judul: nextJudul,
+                        rppHarianData: syncRppWithInputs(
+                          prev.rppHarianData,
+                          prev.rhk || 'custom',
+                          nextJudul,
+                          getSelectedProblemSubtitle(prev)
+                        )
                       }));
                     }}
                     className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-blue-600"
@@ -1286,6 +1350,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               dailyPreset: ''
                             };
                             nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
+                            nextInputs.rppHarianData = syncRppWithInputs(
+                              inputs.rppHarianData,
+                              nextInputs.rhk,
+                              nextInputs.judul,
+                              nextInputs.subJudulPermasalahan,
+                              true
+                            );
                             setInputs(nextInputs);
                             triggerAutoGenerateIfNotDemo(nextInputs);
                           }
@@ -2746,12 +2817,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       type="button"
                       onClick={() => {
                         setWaliProfiles(getSavedWaliProfiles());
+                        setKepsekProfiles(getSavedKepsekProfiles());
                         setWaliAutoConfig(getWaliAutoConfig());
                         setShowWaliAutoPanel(!showWaliAutoPanel);
                       }}
                       className="text-[10.5px] font-semibold text-blue-600 hover:underline cursor-pointer"
                     >
-                      {showWaliAutoPanel ? 'Tutup Otomatis' : 'Nama Otomatis'}
+                      {showWaliAutoPanel ? 'Tutup Otomatis' : 'Nama & NIP Otomatis'}
                     </button>
                   </div>
 
@@ -2843,6 +2915,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                   )}
 
+                  <datalist id="wali-asuh-nama-datalist">
+                    {waliProfiles.map((p) => (
+                      <option key={p.id} value={p.nama}>
+                        {p.nip ? `NIP. ${p.nip}` : ''}
+                      </option>
+                    ))}
+                  </datalist>
+
+                  <datalist id="kepsek-nama-datalist">
+                    {kepsekProfiles.map((k) => (
+                      <option key={`${k.nama}-${k.nip}`} value={k.nama}>
+                        {k.nip ? `NIP. ${k.nip}` : ''}
+                      </option>
+                    ))}
+                  </datalist>
+
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -2850,6 +2938,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       </label>
                       <input
                         type="text"
+                        list="wali-asuh-nama-datalist"
                         value={inputs.nama}
                         onChange={(e) => {
                           const nextNama = e.target.value;
@@ -2857,8 +2946,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           setInputs((prev) => ({
                             ...prev,
                             nama: nextNama,
-                            ...(matched?.nip ? { nip: matched.nip } : {}),
+                            ...(matched && isValidNip(matched.nip) ? { nip: matched.nip } : {}),
                             ...(matched?.tempat && !prev.tempat ? { tempat: matched.tempat } : {}),
+                            ...(matched?.kepsekNama && !prev.kepsekNama
+                              ? { kepsekNama: matched.kepsekNama }
+                              : {}),
+                            ...(matched?.kepsekNip && !isValidNip(prev.kepsekNip)
+                              ? { kepsekNip: matched.kepsekNip }
+                              : {}),
                           }));
                         }}
                         placeholder="Isi nama lengkap & gelar..."
@@ -2873,7 +2968,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         type="text"
                         value={inputs.nip}
                         onChange={(e) => setInputs((prev) => ({ ...prev, nip: e.target.value }))}
-                        placeholder="NIP / NI PPPK..."
+                        placeholder="NIP terisi otomatis / ketik..."
                         className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
                       />
                     </div>
@@ -2888,9 +2983,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       </label>
                       <input
                         type="text"
+                        list="kepsek-nama-datalist"
                         value={inputs.kepsekNama || ''}
                         placeholder="Mengetahui Kepsek..."
-                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))}
+                        onChange={(e) => {
+                          const nextKepsek = e.target.value;
+                          const matchedKepsek = findSavedKepsekByName(nextKepsek);
+                          setInputs((prev) => ({
+                            ...prev,
+                            kepsekNama: nextKepsek,
+                            ...(matchedKepsek && isValidNip(matchedKepsek.nip)
+                              ? { kepsekNip: matchedKepsek.nip }
+                              : {}),
+                            ...(matchedKepsek?.jabatan && !prev.kepsekJabatan
+                              ? { kepsekJabatan: matchedKepsek.jabatan }
+                              : {}),
+                          }));
+                        }}
                         className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
                       />
                     </div>
@@ -2901,7 +3010,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <input
                         type="text"
                         value={inputs.kepsekNip || ''}
-                        placeholder="NIP Kepsek..."
+                        placeholder="NIP Kepsek otomatis..."
                         onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNip: e.target.value }))}
                         className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
                       />

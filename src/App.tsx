@@ -30,6 +30,7 @@ import { buildSpecialReportFromProblem } from './utils/specialReportGenerator';
 import { generateParaphrasedFormalReport } from './utils/paraphraseEngine';
 import { incrementAndFormatNomorSurat, downloadReportJsonFile } from './utils/autoNumberAndJson';
 import { getSelectedProblemSubtitle, buildDefaultLaporanKegiatanRows } from './utils/laporanKegiatanTambahan';
+import { syncRppWithInputs } from './data/rppHarianPresets';
 import {
   ADMIN_ACCOUNT_ID,
   TokenAccountJsonData,
@@ -39,9 +40,9 @@ import {
 } from './utils/accountJsonStore';
 import {
   getWaliAutoConfig,
+  isValidNip,
   isValidWaliName,
   resolveAutomaticIdentityPatch,
-  saveLastActiveWaliIdentity,
   syncActiveProfileFromInputs,
 } from './utils/waliAsuhProfiles';
 
@@ -382,14 +383,22 @@ export default function App() {
   // Form Inputs State (Restored from the active account's JSON + automatic Wali Asuh identity resolution)
   const [inputs, setInputs] = useState<ReportInputs>(() => {
     const migrated = applyPermensos8Migration(currentAccountJson.inputs);
-    const autoPatch = resolveAutomaticIdentityPatch(migrated, currentAccountJson.buyerName);
+    const autoPatch = resolveAutomaticIdentityPatch(
+      migrated,
+      currentAccountJson.buyerName,
+      currentAccountJson.schoolProfile?.nipWaliAsuh
+    );
     return { ...migrated, ...autoPatch };
   });
 
   // Report Text Outputs State (Restored from the active account's JSON & synced to active identity)
   const [outputs, setOutputs] = useState<ReportOutputs>(() => {
     const migrated = applyPermensos8Migration(currentAccountJson.inputs);
-    const autoPatch = resolveAutomaticIdentityPatch(migrated, currentAccountJson.buyerName);
+    const autoPatch = resolveAutomaticIdentityPatch(
+      migrated,
+      currentAccountJson.buyerName,
+      currentAccountJson.schoolProfile?.nipWaliAsuh
+    );
     const resolvedInputs = { ...migrated, ...autoPatch };
     return {
       ...DEFAULT_OUTPUTS,
@@ -426,18 +435,27 @@ export default function App() {
         if (isMounted && draft && draft.inputs && draft.outputs) {
           setInputs((prev) => {
             const migrated = applyPermensos8Migration({ ...prev, ...draft.inputs });
-            const autoPatch = resolveAutomaticIdentityPatch(migrated, currentAccountJson.buyerName);
+            const autoPatch = resolveAutomaticIdentityPatch(
+              migrated,
+              currentAccountJson.buyerName,
+              currentAccountJson.schoolProfile?.nipWaliAsuh
+            );
             return { ...migrated, ...autoPatch };
           });
           setOutputs((prev) => {
             const resolvedNama =
               (draft.inputs.nama && isValidWaliName(draft.inputs.nama) ? draft.inputs.nama : '') ||
               prev.nama;
+            const resolvedNip = isValidNip(draft.inputs.nip)
+              ? draft.inputs.nip
+              : isValidNip(prev.nip)
+              ? prev.nip
+              : currentAccountJson.schoolProfile?.nipWaliAsuh || prev.nip;
             return {
               ...prev,
               ...draft.outputs,
               nama: resolvedNama,
-              nip: draft.inputs.nip || prev.nip,
+              nip: resolvedNip,
               tempat: draft.inputs.tempat || prev.tempat,
               tanggal: draft.inputs.tanggal || prev.tanggal,
             };
@@ -479,11 +497,14 @@ export default function App() {
     });
   }, [inputs.nama, inputs.nip, inputs.tempat, inputs.tanggal]);
 
-  // Simpan otomatis identitas Wali Asuh aktif ke penyimpanan lokal agar tetap otomatis saat buka ulang/reset
+  // Simpan & sinkronkan otomatis identitas Wali Asuh + NIP + Kepsek ke profil tersimpan agar otomatis terisi di semua dokumen
   useEffect(() => {
     const timer = setTimeout(() => {
-      saveLastActiveWaliIdentity(inputs);
-    }, 500);
+      syncActiveProfileFromInputs(inputs);
+      try {
+        window.dispatchEvent(new Event('peksos_wali_profiles_updated'));
+      } catch {}
+    }, 450);
     return () => clearTimeout(timer);
   }, [
     inputs.nama,
@@ -833,10 +854,21 @@ export default function App() {
     // 1. Otomatis ganti / naikkan Nomor Surat setiap Generate
     const { nextNomorSurat, nextNomorSuratTugas } = incrementAndFormatNomorSurat(sourceInputs);
     const resolvedSubtitle = getSelectedProblemSubtitle(sourceInputs);
+    const judul =
+      sourceInputs.rhk && sourceInputs.rhk !== 'custom'
+        ? getOfficialRhkTitle(sourceInputs.rhk, sourceInputs.customTitle)
+        : sourceInputs.customTitle?.trim().toUpperCase() || sourceInputs.judul.trim();
     const updatedInputs: ReportInputs = {
       ...sourceInputs,
+      judul,
       subJudulPermasalahan: resolvedSubtitle,
       nomorSurat: nextNomorSurat,
+      rppHarianData: syncRppWithInputs(
+        sourceInputs.rppHarianData,
+        sourceInputs.rhk || '1',
+        sourceInputs.customTitle || judul,
+        resolvedSubtitle
+      ),
       ...(sourceInputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {}),
       ...(sourceInputs.aktifFiturLaporanKegiatanTambahan &&
       (!sourceInputs.laporanKegiatanTambahanRows || sourceInputs.laporanKegiatanTambahanRows.length === 0)
@@ -844,11 +876,6 @@ export default function App() {
         : {})
     };
     setInputs(updatedInputs);
-
-    const judul =
-      updatedInputs.rhk && updatedInputs.rhk !== 'custom'
-        ? getOfficialRhkTitle(updatedInputs.rhk, updatedInputs.customTitle)
-        : updatedInputs.customTitle?.trim().toUpperCase() || updatedInputs.judul.trim();
 
     // Mesin Parafrase & Basis Pengetahuan Kemensos RI (>50.000.000 variasi terstruktur anti-duplikat)
     const paraphrased = generateParaphrasedFormalReport(updatedInputs);
@@ -973,6 +1000,12 @@ export default function App() {
         judul: lockedAiJudul,
         subJudulPermasalahan: resolvedAiSubtitle,
         nomorSurat: nextNomorSurat,
+        rppHarianData: syncRppWithInputs(
+          inputs.rppHarianData,
+          inputs.rhk || '1',
+          inputs.customTitle || lockedAiJudul,
+          resolvedAiSubtitle
+        ),
         ...(inputs.sertakanDetailSuratTugas ? { nomorSuratTugas: nextNomorSuratTugas } : {})
       };
       setInputs(updatedInputs);
@@ -1092,6 +1125,13 @@ export default function App() {
         subJudulPermasalahan: resolvedProblemSubtitle,
         permasalahan: localSpecial.permasalahan,
         solusi: localSpecial.solusi,
+        rppHarianData: syncRppWithInputs(
+          inputs.rppHarianData,
+          localSpecial.recommendedRhk,
+          lockedBaselineJudul,
+          resolvedProblemSubtitle,
+          true
+        ),
         modeLaporanKhusus:
           enableSpecialMode !== undefined ? enableSpecialMode : inputs.modeLaporanKhusus
       };
@@ -1175,6 +1215,13 @@ export default function App() {
           judul: resolvedJudul,
           permasalahan: data.permasalahan || localSpecial.permasalahan,
           solusi: resolvedSolusi,
+          rppHarianData: syncRppWithInputs(
+            baselineInputs.rppHarianData,
+            resolvedRhk,
+            resolvedJudul,
+            resolvedProblemSubtitle,
+            resolvedRhk !== localSpecial.recommendedRhk
+          ),
           modeLaporanKhusus:
             enableSpecialMode !== undefined ? enableSpecialMode : baselineInputs.modeLaporanKhusus
         };
@@ -1730,6 +1777,13 @@ export default function App() {
       dailyPreset: tpl.dailyPreset || ''
     };
     baseNext.subJudulPermasalahan = getSelectedProblemSubtitle(baseNext);
+    baseNext.rppHarianData = syncRppWithInputs(
+      inputs.rppHarianData,
+      tpl.rhk || '1',
+      resolvedJudul,
+      baseNext.subJudulPermasalahan,
+      true
+    );
     setInputs(baseNext);
     if (tokenSession.isDemo) {
       showToast('Template Pustaka RHK dimuat. Klik "Buat Laporan" untuk memakai kuota Demo (1x/IP).', 'info');
@@ -1817,7 +1871,11 @@ export default function App() {
               buyerName: nextSession.buyerName,
             });
             const migratedInputs = applyPermensos8Migration(loadedAcc.inputs);
-            const autoPatch = resolveAutomaticIdentityPatch(migratedInputs, nextSession.buyerName);
+            const autoPatch = resolveAutomaticIdentityPatch(
+              migratedInputs,
+              nextSession.buyerName,
+              loadedAcc.schoolProfile?.nipWaliAsuh
+            );
             const resolvedInputs: ReportInputs = { ...migratedInputs, ...autoPatch };
             setCurrentAccountJson(loadedAcc);
             setInputs(resolvedInputs);
@@ -2186,6 +2244,13 @@ export default function App() {
                   ...(firstSc ? { permasalahan: firstSc.p, solusi: firstSc.s } : {}),
                 };
                 baseNext.subJudulPermasalahan = getSelectedProblemSubtitle(baseNext);
+                baseNext.rppHarianData = syncRppWithInputs(
+                  inputs.rppHarianData,
+                  rhk,
+                  baseNext.judul,
+                  baseNext.subJudulPermasalahan,
+                  true
+                );
                 setInputs(baseNext);
                 if (tokenSession.isDemo) {
                   showToast(`RHK ${rhk} dimuat ke editor. Klik "Buat Laporan" saat siap memakai kuota Demo (1x/IP).`, 'info');
