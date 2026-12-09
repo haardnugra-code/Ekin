@@ -34,13 +34,205 @@ export interface ActiveTokenSession {
   isUnlimited?: boolean;
   isExhausted?: boolean;
   isUnpaid?: boolean;
+  isDemo?: boolean;
+  ipMasked?: string;
 }
 
+export interface DemoStatusInfo {
+  limit: number;
+  usedCount: number;
+  remaining: number;
+  exhausted: boolean;
+  ipMasked: string;
+}
+
+export const DEMO_ACCOUNT_ID = 'DEMO-IP-TRIAL';
 export const ADMIN_LICENSE_PASSWORD = 'License92';
 export const WALI_CONFIRMATION_KEY = '081352264191';
 export const WALI_CONFIRMATION_WA = '6281352264191';
 export const PACKAGE_PRICE_IDR = 25000;
 export const PACKAGE_QUOTA_GENERATES = 25;
+
+// Token bearer demo disimpan hanya di memori runtime (tidak disimpan ke localStorage/sessionStorage)
+let inMemoryDemoToken: string | null = null;
+let inMemoryDemoSession: ActiveTokenSession | null = null;
+
+export function clearDemoSession(): void {
+  inMemoryDemoToken = null;
+  inMemoryDemoSession = null;
+}
+
+export function getDemoAuthToken(): string | null {
+  return inMemoryDemoToken;
+}
+
+export async function fetchDemoStatus(): Promise<DemoStatusInfo> {
+  try {
+    const res = await fetch('/api/demo/status', { method: 'GET' });
+    if (!res.ok) {
+      throw new Error('Status demo tidak tersedia');
+    }
+    const data = await res.json();
+    return {
+      limit: typeof data.limit === 'number' ? data.limit : 1,
+      usedCount: typeof data.usedCount === 'number' ? data.usedCount : 0,
+      remaining: typeof data.remaining === 'number' ? data.remaining : 1,
+      exhausted: Boolean(data.exhausted),
+      ipMasked: typeof data.ipMasked === 'string' ? data.ipMasked : 'IP Anda',
+    };
+  } catch {
+    return {
+      limit: 1,
+      usedCount: 0,
+      remaining: 1,
+      exhausted: false,
+      ipMasked: 'IP Anda',
+    };
+  }
+}
+
+export async function loginAsDemoByIp(): Promise<{
+  valid: boolean;
+  message: string;
+  exhausted?: boolean;
+  status?: DemoStatusInfo;
+}> {
+  try {
+    const res = await fetch('/api/demo/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const data = await res.json();
+    const status: DemoStatusInfo = {
+      limit: typeof data.limit === 'number' ? data.limit : 1,
+      usedCount: typeof data.usedCount === 'number' ? data.usedCount : 0,
+      remaining: typeof data.remaining === 'number' ? data.remaining : 0,
+      exhausted: Boolean(data.exhausted),
+      ipMasked: typeof data.ipMasked === 'string' ? data.ipMasked : 'IP Anda',
+    };
+
+    if (!res.ok || !data.success || !data.token) {
+      clearDemoSession();
+      return {
+        valid: false,
+        exhausted: Boolean(data.exhausted),
+        status,
+        message:
+          data.message ||
+          'Kuota demo (1 laporan per IP Address) untuk jaringan Anda sudah terpakai.',
+      };
+    }
+
+    localStorage.removeItem(ACTIVE_SESSION_TOKEN_KEY);
+    inMemoryDemoToken = String(data.token);
+    inMemoryDemoSession = {
+      isValid: true,
+      code: DEMO_ACCOUNT_ID,
+      invoiceId: 'DEMO-IP-1X',
+      buyerName: `Pengguna Demo (${status.ipMasked})`,
+      label: `Mode Demo Gratis · 1x Laporan / IP (${status.ipMasked})`,
+      expiresAt: data.expiresAt || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      quotaTotal: status.limit,
+      quotaUsed: status.usedCount,
+      quotaRemaining: status.remaining,
+      isUnlimited: false,
+      isExhausted: status.exhausted,
+      isDemo: true,
+      ipMasked: status.ipMasked,
+    };
+
+    return {
+      valid: true,
+      status,
+      message:
+        data.message ||
+        `Berhasil masuk Mode Demo (${status.ipMasked}) — tersedia 1 kuota buat laporan.`,
+    };
+  } catch {
+    return {
+      valid: false,
+      message: 'Gagal terhubung ke server verifikasi IP Demo. Pastikan server aktif.',
+    };
+  }
+}
+
+export async function consumeDemoGenerateQuota(): Promise<{
+  allowed: boolean;
+  remaining: number;
+  total: number;
+  code?: string;
+  isUnlimited?: boolean;
+  isDemo?: boolean;
+  exhausted?: boolean;
+  message?: string;
+}> {
+  if (!inMemoryDemoToken || !inMemoryDemoSession?.isValid) {
+    return {
+      allowed: false,
+      remaining: 0,
+      total: 1,
+      isDemo: true,
+      exhausted: false,
+      message: 'Sesi demo tidak aktif atau halaman baru dimuat ulang. Silakan login demo ulang.',
+    };
+  }
+
+  try {
+    const res = await fetch('/api/demo/consume', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${inMemoryDemoToken}`,
+      },
+    });
+    const data = await res.json();
+    const limit = typeof data.limit === 'number' ? data.limit : 1;
+    const usedCount = typeof data.usedCount === 'number' ? data.usedCount : 1;
+    const remaining = typeof data.remaining === 'number' ? data.remaining : 0;
+    const ipMasked = typeof data.ipMasked === 'string' ? data.ipMasked : inMemoryDemoSession.ipMasked;
+
+    inMemoryDemoSession = {
+      ...inMemoryDemoSession,
+      quotaTotal: limit,
+      quotaUsed: usedCount,
+      quotaRemaining: remaining,
+      isExhausted: remaining <= 0,
+      ipMasked,
+    };
+
+    if (!res.ok || !data.allowed) {
+      return {
+        allowed: false,
+        remaining,
+        total: limit,
+        code: DEMO_ACCOUNT_ID,
+        isDemo: true,
+        exhausted: true,
+        message:
+          data.message ||
+          'Kuota demo 1 laporan untuk IP Address Anda sudah habis! Silakan aktivasi token Rp 25.000 (25 Laporan).',
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining,
+      total: limit,
+      code: DEMO_ACCOUNT_ID,
+      isDemo: true,
+      isUnlimited: false,
+      message: data.message,
+    };
+  } catch {
+    return {
+      allowed: false,
+      remaining: 0,
+      total: 1,
+      isDemo: true,
+      message: 'Tidak dapat memverifikasi kuota demo ke server IP. Pastikan koneksi server aktif.',
+    };
+  }
+}
 
 // Gunakan key v3 agar sesi gratis lama direset dan wajib melalui konfirmasi pembayaran
 const TOKEN_STORAGE_KEY = 'peksos_access_tokens_v3';
@@ -354,6 +546,7 @@ export function loginAsAdmin(password: string): { valid: boolean; message: strin
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
 
+  clearDemoSession();
   localStorage.setItem(
     ACTIVE_SESSION_TOKEN_KEY,
     JSON.stringify({
@@ -454,6 +647,7 @@ export function validateAndUseToken(code: string): {
   });
   saveTokens(updatedTokens);
 
+  clearDemoSession();
   localStorage.setItem(
     ACTIVE_SESSION_TOKEN_KEY,
     JSON.stringify({
@@ -478,7 +672,16 @@ export function validateAndUseToken(code: string): {
 export function checkActiveTokenSession(): ActiveTokenSession {
   try {
     const raw = localStorage.getItem(ACTIVE_SESSION_TOKEN_KEY);
-    if (!raw) return { isValid: false };
+    if (!raw) {
+      if (inMemoryDemoSession && inMemoryDemoSession.isValid && inMemoryDemoToken) {
+        const exp = inMemoryDemoSession.expiresAt ? new Date(inMemoryDemoSession.expiresAt) : null;
+        if (!exp || new Date() <= exp) {
+          return inMemoryDemoSession;
+        }
+        clearDemoSession();
+      }
+      return { isValid: false };
+    }
 
     const session = JSON.parse(raw);
     if (!session || !session.expiresAt) return { isValid: false };
@@ -655,6 +858,7 @@ export function consumeGenerateQuota(): {
 
 export function clearActiveTokenSession(): void {
   localStorage.removeItem(ACTIVE_SESSION_TOKEN_KEY);
+  clearDemoSession();
 }
 
 export function toggleTokenStatus(id: string): AccessToken[] {

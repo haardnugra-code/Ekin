@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 
 export async function generateDigitalSignatureQr(nama: string, nip: string, tanggal: string): Promise<string> {
-  const verificationText = `DOKUMEN DITANDATANGANI SECARA DIGITAL\nKementerian Sosial Republik Indonesia\nPusdiklatbangprof SRT 31 Palembang\n\nNama: ${nama || 'M Ardian Nugraha'}\nNIP: ${nip || '199202042026221001'}\nTanggal: ${tanggal || '30 Juli 2026'}\nStatus: VALID & TERVERIFIKASI SISTEM`;
+  const verificationText = `DOKUMEN DITANDATANGANI SECARA DIGITAL\nKementerian Sosial Republik Indonesia\nPusdiklatbangprof Sekolah Rakyat\n\nNama: ${nama || 'Wali Asuh'}\nNIP: ${nip || '-'}\nTanggal: ${tanggal || '-'}\nStatus: VALID & TERVERIFIKASI SISTEM`;
 
   try {
     const dataUrl = await QRCode.toDataURL(verificationText, {

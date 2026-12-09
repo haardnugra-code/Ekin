@@ -32,6 +32,7 @@ import {
   Trash2,
   Shuffle,
   Smile,
+  ShieldCheck,
 } from 'lucide-react';
 import { ReportInputs, LaporanKegiatanTambahanRow } from '../types';
 import { TRAINING_MODULES, PEKSOS_INTERVENTION_GUIDES, DAILY_PRESETS } from '../data/presets';
@@ -84,6 +85,7 @@ interface SettingsModalProps {
   landingPluginConfig: LandingPagePluginConfig;
   setLandingPluginConfig: React.Dispatch<React.SetStateAction<LandingPagePluginConfig>>;
   onOpenLandingPreview: () => void;
+  onOpenHakCipta?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -104,6 +106,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   landingPluginConfig,
   setLandingPluginConfig,
   onOpenLandingPreview,
+  onOpenHakCipta,
 }) => {
   const [activeKeluargaTab, setActiveKeluargaTab] = useState<'kunjungan' | 'konsultasi' | 'kesehatan' | 'intervensi'>(
     inputs.subTopikKeluargaKesehatan === 'kesehatan' || inputs.subTopikKeluargaKesehatan === 'kesehatan_anak'
@@ -2417,15 +2420,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {inputs.nama
                     ? inputs.nama
                         .split(' ')
+                        .filter(Boolean)
                         .map((n) => n[0])
                         .join('')
                         .slice(0, 2)
-                    : 'MN'}
+                        .toUpperCase()
+                    : 'WA'}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-blue-950">{inputs.nama || 'M Ardian Nugraha'}</p>
+                  <p className="text-xs font-bold text-blue-950">
+                    {inputs.nama || 'Wali Asuh (Belum Diisi)'}
+                  </p>
                   <p className="text-[10.5px] text-blue-800 font-medium">
-                    NIP: {inputs.nip || '19980101 202601 1 001'}
+                    NIP: {inputs.nip || '-'}
                   </p>
                   <p className="text-[10px] text-blue-600 font-semibold uppercase mt-0.5">
                     Wali Asuh / Pekerja Sosial
@@ -2529,6 +2536,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
             </div>
+
+            {/* 3B. Pusat Persiapan Hak Cipta DJKI Kemenkum RI */}
+            {onOpenHakCipta && (
+              <div className="p-3.5 bg-slate-900 text-white rounded-2xl flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span className="text-xs font-bold block">Pusat Persiapan Hak Cipta (DJKI Kemenkum RI)</span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    Pilihan nama resmi aplikasi, isian e-HakCipta, Surat Pernyataan &amp; Manual Book (.docx).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenHakCipta();
+                  }}
+                  className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl transition-all cursor-pointer shrink-0"
+                >
+                  Buka Kit Hak Cipta
+                </button>
+              </div>
+            )}
 
             {/* 4. Keluar dari Akun */}
             <div className="p-3.5 bg-red-50/50 border border-red-200/70 rounded-2xl flex items-center justify-between gap-3">

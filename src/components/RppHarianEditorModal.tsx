@@ -41,6 +41,14 @@ import {
   scaleRppDuration,
   buildMateriFromRpp,
 } from '../data/rppHarianPresets';
+import {
+  WaliAsuhProfile,
+  getSavedWaliProfiles,
+  upsertWaliProfile,
+  saveWaliAutoConfig,
+  findSavedProfileByName,
+  isValidWaliName,
+} from '../utils/waliAsuhProfiles';
 import { getSelectedProblemSubtitle } from '../utils/laporanKegiatanTambahan';
 
 interface RppHarianEditorModalProps {
@@ -72,6 +80,9 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
   );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pendekatanFilter, setPendekatanFilter] = useState<string>('all');
+  const [savedWaliProfiles, setSavedWaliProfiles] = useState<WaliAsuhProfile[]>(() =>
+    getSavedWaliProfiles()
+  );
 
   const rpp: RppHarianData = useMemo(
     () =>
@@ -1548,9 +1559,66 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                   </div>
 
                   <div className="p-3 rounded-lg border border-slate-200 bg-white space-y-2.5">
-                    <span className="block text-[11px] font-bold text-slate-800 uppercase tracking-wide">
-                      Persetujuan Pengusul (Wali Asuh)
-                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="block text-[11px] font-bold text-slate-800 uppercase tracking-wide">
+                        Persetujuan Pengusul (Wali Asuh)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isValidWaliName(inputs.nama)) {
+                            showToast?.('Isi Nama Pengusul terlebih dahulu.', 'info');
+                            return;
+                          }
+                          const { profiles, savedProfile } = upsertWaliProfile({
+                            nama: inputs.nama,
+                            nip: inputs.nip,
+                            tempat: inputs.tempat,
+                            kepsekNama: inputs.kepsekNama,
+                            kepsekNip: inputs.kepsekNip,
+                            kopUnitKerja: inputs.kopUnitKerja,
+                          });
+                          setSavedWaliProfiles(profiles);
+                          if (savedProfile) {
+                            showToast?.(`Profil "${savedProfile.nama}" tersimpan otomatis.`, 'success');
+                          }
+                        }}
+                        className="text-[10.5px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        Simpan ke Daftar Wali Asuh
+                      </button>
+                    </div>
+                    {savedWaliProfiles.length > 0 && (
+                      <div>
+                        <label className="block text-[10.5px] font-semibold text-slate-500 mb-1">
+                          Pilih Cepat Profil Wali Asuh Tersimpan (Otomatis)
+                        </label>
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            const found = savedWaliProfiles.find((p) => p.id === e.target.value);
+                            if (found) {
+                              saveWaliAutoConfig({ activeProfileId: found.id });
+                              setInputs((prev) => ({
+                                ...prev,
+                                nama: found.nama,
+                                nip: found.nip || prev.nip,
+                                tempat: found.tempat || prev.tempat,
+                              }));
+                              showToast?.(`Nama Pengusul otomatis diisi: ${found.nama}`, 'success');
+                            }
+                          }}
+                          className="w-full p-1.5 text-[11px] border border-slate-200 rounded-lg bg-slate-50 text-slate-800"
+                        >
+                          <option value="">-- Pilih untuk mengisi nama &amp; NIP otomatis --</option>
+                          {savedWaliProfiles.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.nama}{p.nip ? ` (${p.nip})` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Nama Pengusul
@@ -1558,9 +1626,15 @@ export const RppHarianEditorModal: React.FC<RppHarianEditorModalProps> = ({
                       <input
                         type="text"
                         value={inputs.nama}
-                        onChange={(e) =>
-                          setInputs((prev) => ({ ...prev, nama: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          const nextNama = e.target.value;
+                          const matched = findSavedProfileByName(nextNama);
+                          setInputs((prev) => ({
+                            ...prev,
+                            nama: nextNama,
+                            ...(matched?.nip ? { nip: matched.nip } : {}),
+                          }));
+                        }}
                         className="w-full p-2 text-xs border border-slate-300 rounded-lg"
                       />
                     </div>

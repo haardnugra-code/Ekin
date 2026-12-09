@@ -1,5 +1,5 @@
 import { ReportInputs, ReportOutputs, ArchiveItem } from '../types';
-import { ActiveTokenSession } from './tokenManager';
+import { ActiveTokenSession, DEMO_ACCOUNT_ID } from './tokenManager';
 
 export const ADMIN_ACCOUNT_ID = 'ADMIN-LICENSE92';
 const ACCOUNT_STORAGE_PREFIX = 'peksos_account_json_v1_';
@@ -17,7 +17,7 @@ export interface SchoolProfileSetup {
 
 export interface TokenAccountJsonData {
   accountId: string;
-  accountType: 'ADMIN' | 'PAID_USER';
+  accountType: 'ADMIN' | 'PAID_USER' | 'DEMO';
   invoiceId: string;
   buyerName: string;
   createdAt: string;
@@ -33,6 +33,9 @@ export interface TokenAccountJsonData {
 export function getActiveAccountId(session?: ActiveTokenSession | null): string {
   if (!session || !session.isValid) {
     return ADMIN_ACCOUNT_ID;
+  }
+  if (session.isDemo) {
+    return DEMO_ACCOUNT_ID;
   }
   if (session.isUnlimited || !session.code || session.code.toUpperCase() === ADMIN_ACCOUNT_ID) {
     return ADMIN_ACCOUNT_ID;
@@ -90,9 +93,9 @@ export function buildFreshOutputsForNewPaidAccount(
 ): ReportOutputs {
   return {
     ...baseOutputs,
-    tempat: freshInputs.tempat || '................',
-    nama: freshInputs.nama || '................................',
-    nip: freshInputs.nip || '................................',
+    tempat: freshInputs.tempat || '',
+    nama: freshInputs.nama || '',
+    nip: freshInputs.nip || '',
   };
 }
 
@@ -103,7 +106,7 @@ function syncRegistryIndex(accountData: TokenAccountJsonData): void {
       string,
       {
         accountId: string;
-        accountType: 'ADMIN' | 'PAID_USER';
+        accountType: 'ADMIN' | 'PAID_USER' | 'DEMO';
         invoiceId: string;
         buyerName: string;
         namaSekolah: string;
@@ -138,7 +141,7 @@ export function getAccountsRegistrySummary(): Record<
   string,
   {
     accountId: string;
-    accountType: 'ADMIN' | 'PAID_USER';
+    accountType: 'ADMIN' | 'PAID_USER' | 'DEMO';
     invoiceId: string;
     buyerName: string;
     namaSekolah: string;
@@ -227,11 +230,44 @@ export function loadAccountJson(
     const raw = localStorage.getItem(storageKey);
     if (raw) {
       const parsed: TokenAccountJsonData = JSON.parse(raw);
+      const cleanBuyer =
+        meta?.buyerName &&
+        meta.buyerName.trim() &&
+        meta.buyerName.trim() !== 'M Ardian Nugraha' &&
+        meta.buyerName.trim() !== 'Pengguna e-Kinerja'
+          ? meta.buyerName.trim()
+          : '';
+      const mergedInputs: ReportInputs = {
+        ...adminDefaultInputs,
+        ...parsed.inputs,
+        ...(parsed.accountType === 'PAID_USER' && !parsed.inputs?.nama && cleanBuyer
+          ? { nama: cleanBuyer }
+          : {}),
+      };
+      const rawOutNama = (parsed.outputs?.nama || '').trim();
+      const rawOutNip = (parsed.outputs?.nip || '').trim();
+      const rawOutTempat = (parsed.outputs?.tempat || '').trim();
+      const isDottedPlaceholder = (val: string) => /^\.+$/.test(val);
       return {
         ...parsed,
         accountId: cleanId,
-        inputs: { ...adminDefaultInputs, ...parsed.inputs },
-        outputs: { ...adminDefaultOutputs, ...parsed.outputs },
+        inputs: mergedInputs,
+        outputs: {
+          ...adminDefaultOutputs,
+          ...parsed.outputs,
+          nama:
+            !rawOutNama || isDottedPlaceholder(rawOutNama)
+              ? mergedInputs.nama
+              : rawOutNama,
+          nip:
+            !rawOutNip || isDottedPlaceholder(rawOutNip)
+              ? mergedInputs.nip
+              : rawOutNip,
+          tempat:
+            !rawOutTempat || isDottedPlaceholder(rawOutTempat)
+              ? mergedInputs.tempat
+              : rawOutTempat,
+        },
         archives: Array.isArray(parsed.archives) ? parsed.archives : [],
       };
     }
@@ -295,6 +331,41 @@ export function loadAccountJson(
     } catch {}
 
     return adminAccount;
+  }
+
+  if (cleanId === DEMO_ACCOUNT_ID) {
+    const demoInputs: ReportInputs = {
+      ...adminDefaultInputs,
+      nama: 'Pengguna Demo Wali Asuh',
+      nip: '199001012026011001',
+    };
+    const demoOutputs: ReportOutputs = {
+      ...adminDefaultOutputs,
+      nama: demoInputs.nama,
+      nip: demoInputs.nip,
+    };
+    return {
+      accountId: DEMO_ACCOUNT_ID,
+      accountType: 'DEMO',
+      invoiceId: meta?.invoiceId || 'DEMO-IP-1X',
+      buyerName: meta?.buyerName || 'Pengguna Demo',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      isFreshAccount: false,
+      tutorialCompleted: true,
+      schoolProfile: {
+        namaSekolah: demoInputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG',
+        alamatSekolah: demoInputs.kopAlamat,
+        kotaSekolah: demoInputs.tempat || 'Palembang',
+        namaWaliAsuh: demoInputs.nama,
+        nipWaliAsuh: demoInputs.nip,
+        kepalaSekolah: demoInputs.pemberiTugas || 'Direktur Sekolah Rakyat Terintegrasi 31',
+        nomorSuratFormat: demoInputs.nomorSurat,
+      },
+      inputs: demoInputs,
+      outputs: demoOutputs,
+      archives: [],
+    };
   }
 
   // Jika akun pengguna berbayar (Token baru): Buat akun JSON fresh tersendiri

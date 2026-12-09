@@ -7,13 +7,13 @@ export const DEFAULT_DASAR_HUKUM = `Keputusan Sekretaris Jenderal Nomor 1111/1/H
 
 export const DASAR_HUKUM_LIST = [
   "Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional.",
-  "Undang-Undang Nomor 35 Tahun 2014 tentang Perlindungan Anak.",
   "Undang-Undang Nomor 11 Tahun 2009 tentang Kesejahteraan Sosial.",
+  "Undang-Undang Nomor 35 Tahun 2014 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2002 tentang Perlindungan Anak.",
+  "Undang-Undang Nomor 20 Tahun 2023 tentang Aparatur Sipil Negara.",
+  "Instruksi Presiden Republik Indonesia Nomor 8 Tahun 2025 tentang Optimalisasi Pelaksanaan Pengentasan Kemiskinan dan Penghapusan Kemiskinan Ekstrem.",
   "Peraturan Menteri Sosial Republik Indonesia Nomor 8 Tahun 2022 tentang Tata Naskah Dinas di Lingkungan Kementerian Sosial.",
-  "Peraturan Presiden tentang Penyelenggaraan Sekolah Rakyat.",
-  "Pedoman Operasional Penyelenggaraan Sekolah Rakyat.",
-  "Tata Tertib Sekolah Rakyat.",
-  "Informasi Jabatan Penata Layanan Operasional (Wali Asuh)."
+  "Peraturan Menteri Sosial Republik Indonesia Nomor 7 Tahun 2025 tentang Organisasi dan Tata Kerja Sekolah Rakyat.",
+  "Keputusan Menteri Sosial Republik Indonesia Nomor 49/HUK/2025 tentang Tim Formatur Penyelenggaraan Sekolah Rakyat beserta Keputusan Menteri Sosial Nomor 110/HUK/2025."
 ];
 
 export const DASAR_PELAKSANAAN_LIST = [

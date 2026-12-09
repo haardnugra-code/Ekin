@@ -37,6 +37,8 @@ interface DashboardOverviewProps {
   onLoadArchive: (id: number) => void;
   onExportDocx: () => void;
   onPrint: () => void;
+  onDownloadManualBookDocx?: () => void;
+  onDownloadManualBookDoc?: () => void;
 }
 
 const RHK_CARDS = [
@@ -67,6 +69,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onLoadArchive,
   onExportDocx,
   onPrint,
+  onDownloadManualBookDocx,
+  onDownloadManualBookDoc,
 }) => {
   const totalTemplates =
     Object.values(RHK_DATA).reduce((acc, item) => acc + item.scenarios.length, 0) +
@@ -100,6 +104,28 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             >
               <Globe className="w-3.5 h-3.5 text-[#3B58A6]" />
               <span>Landing Page</span>
+            </button>
+          )}
+          {onDownloadManualBookDoc && (
+            <button
+              type="button"
+              onClick={onDownloadManualBookDoc}
+              className="px-3.5 py-2 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-900 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              title="Unduh Buku Panduan Penggunaan Aplikasi (.doc)"
+            >
+              <FileDown className="w-3.5 h-3.5 text-blue-700" />
+              <span>Panduan (.doc)</span>
+            </button>
+          )}
+          {onDownloadManualBookDocx && (
+            <button
+              type="button"
+              onClick={onDownloadManualBookDocx}
+              className="px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-xs font-semibold text-[#374151] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              title="Unduh Buku Panduan Penggunaan Aplikasi (.docx)"
+            >
+              <FileText className="w-3.5 h-3.5 text-blue-600" />
+              <span>Panduan (.docx)</span>
             </button>
           )}
           <button
@@ -199,10 +225,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
         <div className="bg-white rounded-xl border border-[#E5E7EB] p-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-[#6B7280]">Sisa Kuota Token</p>
+            <p className="text-xs font-medium text-[#6B7280]">
+              {tokenSession.isDemo ? 'Kuota Mode Demo (1x/IP)' : 'Sisa Kuota Token'}
+            </p>
             <p className="text-2xl font-bold text-[#111315] tabular-nums mt-0.5">
               {tokenSession.isUnlimited
                 ? 'Tanpa Batas'
+                : tokenSession.isDemo
+                ? `${tokenSession.quotaRemaining ?? 0}/1`
                 : `${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25}`}
             </p>
           </div>

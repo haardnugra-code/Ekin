@@ -135,6 +135,17 @@ export interface ReportInputs {
   kepsekJabatan?: string;
   kepsekNama?: string;
   kepsekNip?: string;
+  sertakanPengesahanKepsekUtama?: boolean;
+  // Data Sasaran & Capaian Terukur (Bukti Dukung SKP / e-Kinerja)
+  tampilkanTabelCapaian?: boolean;
+  sasaranKelompok?: string;
+  jumlahPeserta?: string;
+  waktuPelaksanaan?: string;
+  capaianSebelum?: string;
+  capaianSesudah?: string;
+  // Metadata Waktu/Lokasi Foto Dokumentasi
+  foto1Meta?: string;
+  foto2Meta?: string;
   // Fitur Tambahan: Ice Breaking & Penyegar Suasana
   aktifFiturIceBreaking?: boolean;
   iceBreakingData?: IceBreakingData;
@@ -232,6 +243,7 @@ export interface FotoDokumentasiItem {
   src: string;
   caption: string;
   scale?: number;
+  waktuLokasi?: string;
 }
 
 export interface LaporanKegiatanTambahanRow {

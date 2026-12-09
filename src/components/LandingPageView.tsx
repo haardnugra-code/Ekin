@@ -10,9 +10,15 @@ import {
   Loader2,
   Key,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { LandingPagePluginConfig } from '../utils/landingPlugin';
-import { WALI_CONFIRMATION_WA } from '../utils/tokenManager';
+import {
+  WALI_CONFIRMATION_WA,
+  fetchDemoStatus,
+  loginAsDemoByIp,
+  DemoStatusInfo,
+} from '../utils/tokenManager';
 import { compressImage } from '../utils/imageCompressor';
 import { LoginModal } from './LoginModal';
 import defaultHeroPortrait from '../assets/images/hero_edukator_portrait_1796027880798.jpg';
@@ -47,7 +53,20 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
   const [isUploadingPhoto, setIsUploadingPhoto] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
   const [showTokenPanelWhileLoggedIn, setShowTokenPanelWhileLoggedIn] = useState<boolean>(false);
+  const [demoStatus, setDemoStatus] = useState<DemoStatusInfo | null>(null);
+  const [isDemoLoading, setIsDemoLoading] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    if (isLoggedIn) return;
+    let active = true;
+    fetchDemoStatus().then((st) => {
+      if (active) setDemoStatus(st);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn]);
 
   const isInstitutional = config.themeStyle === 'institutional_clean';
   const pageBg = isInstitutional ? 'bg-white text-[#1E2025]' : 'bg-[#FCFBF9] text-[#1E2025]';
@@ -127,6 +146,29 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
       onEnterEditor();
     } else {
       scrollToSection('landing-login');
+    }
+  };
+
+  const handleHeroDemoLogin = async () => {
+    if (!onLoginSuccess) {
+      scrollToSection('landing-login');
+      return;
+    }
+    setIsDemoLoading(true);
+    try {
+      const res = await loginAsDemoByIp();
+      if (res.status) {
+        setDemoStatus(res.status);
+      }
+      if (res.valid) {
+        onShowToast?.(res.message, 'success');
+        onLoginSuccess();
+      } else {
+        onShowToast?.(res.message, 'error');
+        scrollToSection('landing-login');
+      }
+    } finally {
+      setIsDemoLoading(false);
     }
   };
 
@@ -248,6 +290,31 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 >
                   {config.ctaSecondaryText}
                 </button>
+
+                {!isLoggedIn && onLoginSuccess && (
+                  <button
+                    type="button"
+                    disabled={isDemoLoading}
+                    onClick={handleHeroDemoLogin}
+                    className={`px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border ${
+                      demoStatus?.exhausted
+                        ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                        : 'border-[#1E2025] bg-[#1E2025] text-white hover:bg-[#2E323B]'
+                    }`}
+                    title="Masuk Demo tanpa token untuk membuat 1 laporan per alamat IP"
+                  >
+                    {isDemoLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4" />
+                    )}
+                    <span>
+                      {demoStatus?.exhausted
+                        ? 'Kuota Demo IP Habis (0/1)'
+                        : 'Coba Demo Gratis (1x/IP)'}
+                    </span>
+                  </button>
+                )}
               </div>
 
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-[#5C6475]">

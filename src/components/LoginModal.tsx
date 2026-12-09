@@ -19,9 +19,13 @@ import {
   Receipt,
   Phone,
   MessageCircle,
+  Sparkles,
+  Loader2,
+  Globe,
 } from 'lucide-react';
 import {
   AccessToken,
+  DemoStatusInfo,
   getStoredTokens,
   validateAndUseToken,
   createUnpaidTokenOrder,
@@ -30,6 +34,8 @@ import {
   toggleTokenPaymentStatus,
   verifyAdminPassword,
   loginAsAdmin,
+  fetchDemoStatus,
+  loginAsDemoByIp,
   generateToken,
   toggleTokenStatus,
   deleteToken,
@@ -87,13 +93,49 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [newAdminTokenLabel, setNewAdminTokenLabel] = useState('');
   const [newAdminTokenQuota, setNewAdminTokenQuota] = useState(25);
 
+  // Demo Login (1x Laporan per IP Address)
+  const [demoStatus, setDemoStatus] = useState<DemoStatusInfo | null>(null);
+  const [isLoadingDemoStatus, setIsLoadingDemoStatus] = useState<boolean>(true);
+  const [isDemoLoggingIn, setIsDemoLoggingIn] = useState<boolean>(false);
+
   const refreshTokensList = () => {
     setAllTokens(getStoredTokens());
   };
 
   useEffect(() => {
     refreshTokensList();
+    let active = true;
+    setIsLoadingDemoStatus(true);
+    fetchDemoStatus()
+      .then((status) => {
+        if (active) setDemoStatus(status);
+      })
+      .finally(() => {
+        if (active) setIsLoadingDemoStatus(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const handleDemoLoginClick = async () => {
+    setIsDemoLoggingIn(true);
+    try {
+      const res = await loginAsDemoByIp();
+      if (res.status) {
+        setDemoStatus(res.status);
+      }
+      if (res.valid) {
+        showToast(res.message, 'success');
+        onLoginSuccess();
+      } else {
+        setActiveTab('buy_token');
+        showToast(res.message, 'error');
+      }
+    } finally {
+      setIsDemoLoggingIn(false);
+    }
+  };
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -321,6 +363,72 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             className="text-[11px] text-[#64748B] hover:text-[#1E2025] px-2.5 py-1 rounded-lg border border-[#E2E8F5] hover:border-[#CBD5EE] bg-[#F8FAFF] transition-colors cursor-pointer shrink-0"
           >
             {showHiddenAdmin ? 'Tutup Panel' : 'Admin'}
+          </button>
+        </div>
+
+        {/* Demo Login Banner (1x Generate Laporan per IP Address) */}
+        <div
+          className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            demoStatus?.exhausted
+              ? 'bg-slate-50 border-slate-200'
+              : 'bg-[#F4F7FE] border-[#C9D6F2]'
+          }`}
+        >
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#284083]">
+                <Sparkles className="w-3.5 h-3.5 text-[#3B58A6]" />
+                <span>Uji Coba Demo Gratis (1x Laporan / IP Address)</span>
+              </span>
+              {!isLoadingDemoStatus && demoStatus && (
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md tabular-nums ${
+                    demoStatus.exhausted
+                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                      : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  }`}
+                >
+                  {demoStatus.exhausted
+                    ? `Terpakai (0/${demoStatus.limit})`
+                    : `Tersedia (${demoStatus.remaining}/${demoStatus.limit})`}
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-[#5C6475] leading-relaxed">
+              {demoStatus?.exhausted
+                ? `Kuota uji coba untuk IP (${demoStatus.ipMasked}) sudah terpakai 1x. Aktifkan paket token Rp 25.000 di bawah untuk membuat hingga 25 laporan.`
+                : `Masuk langsung tanpa token untuk mencoba menyusun & mengunduh 1 laporan lengkap (dibatasi 1 kali per alamat IP${
+                    demoStatus?.ipMasked ? `: ${demoStatus.ipMasked}` : ''
+                  }).`}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={isLoadingDemoStatus || isDemoLoggingIn || Boolean(demoStatus?.exhausted)}
+            onClick={handleDemoLoginClick}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shrink-0 whitespace-nowrap ${
+              demoStatus?.exhausted
+                ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                : 'bg-[#1E2025] hover:bg-[#2F3542] text-white cursor-pointer shadow-xs disabled:opacity-60'
+            }`}
+          >
+            {isDemoLoggingIn ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Membuka Demo...</span>
+              </>
+            ) : demoStatus?.exhausted ? (
+              <>
+                <Globe className="w-3.5 h-3.5" />
+                <span>Kuota IP Habis</span>
+              </>
+            ) : (
+              <>
+                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Masuk Demo (1x/IP)</span>
+              </>
+            )}
           </button>
         </div>
 

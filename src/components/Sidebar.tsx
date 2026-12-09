@@ -63,6 +63,18 @@ import {
   cloneIceBreakingData,
   getRandomIceBreakingPreset
 } from '../data/iceBreakingData';
+import {
+  WaliAsuhProfile,
+  WaliAutoConfig,
+  getSavedWaliProfiles,
+  getWaliAutoConfig,
+  saveWaliAutoConfig,
+  upsertWaliProfile,
+  deleteWaliProfile,
+  getNextRotatedWaliProfile,
+  findSavedProfileByName,
+  isValidWaliName
+} from '../utils/waliAsuhProfiles';
 
 const SkpDiagnosisModal = React.lazy(() =>
   import('./SkpDiagnosisModal').then((m) => ({ default: m.SkpDiagnosisModal }))
@@ -110,6 +122,7 @@ interface SidebarProps {
   isOpen: boolean;
   onToggleSidebar?: () => void;
   showToast?: (message: string, type?: 'success' | 'error' | 'info') => void;
+  isDemoMode?: boolean;
 }
 
 type SidebarTab = 'isi' | 'foto' | 'identitas' | 'arsip';
@@ -170,7 +183,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
   isOpen,
   onToggleSidebar,
-  showToast
+  showToast,
+  isDemoMode = false
 }) => {
   const [activeTab, setActiveTab] = useState<SidebarTab>('isi');
   const [unifiedSearchQuery, setUnifiedSearchQuery] = useState<string>('');
@@ -243,6 +257,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
       return false;
     }
   });
+
+  const [showWaliAutoPanel, setShowWaliAutoPanel] = useState<boolean>(false);
+  const [waliAutoConfig, setWaliAutoConfig] = useState<WaliAutoConfig>(() => getWaliAutoConfig());
+  const [waliProfiles, setWaliProfiles] = useState<WaliAsuhProfile[]>(() => getSavedWaliProfiles());
+
+  const applyWaliProfile = (profile: WaliAsuhProfile) => {
+    saveWaliAutoConfig({ activeProfileId: profile.id });
+    setWaliAutoConfig(getWaliAutoConfig());
+    setInputs((prev) => ({
+      ...prev,
+      nama: profile.nama,
+      nip: profile.nip || prev.nip,
+      tempat: profile.tempat || prev.tempat,
+      ...(profile.kepsekNama ? { kepsekNama: profile.kepsekNama } : {}),
+      ...(profile.kepsekNip ? { kepsekNip: profile.kepsekNip } : {}),
+    }));
+    showToast?.(`Identitas Wali Asuh otomatis beralih ke ${profile.nama}.`, 'success');
+  };
+
+  const handleSaveCurrentWaliProfile = () => {
+    if (!isValidWaliName(inputs.nama)) {
+      showToast?.('Isi Nama Wali Asuh terlebih dahulu sebelum menyimpan profil.', 'warning');
+      return;
+    }
+    const { profiles, savedProfile } = upsertWaliProfile({
+      nama: inputs.nama,
+      nip: inputs.nip,
+      tempat: inputs.tempat,
+      kepsekNama: inputs.kepsekNama,
+      kepsekNip: inputs.kepsekNip,
+      kopUnitKerja: inputs.kopUnitKerja,
+    });
+    setWaliProfiles(profiles);
+    setWaliAutoConfig(getWaliAutoConfig());
+    if (savedProfile) {
+      showToast?.(`Profil "${savedProfile.nama}" tersimpan untuk pengisian otomatis.`, 'success');
+    }
+  };
 
   const getRomanMonth = (monthIndex: number): string => {
     const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -323,6 +375,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return Object.values(RHK_DATA).some((r) => r.scenarios.some((sc) => sc.p === clean));
   };
 
+  const triggerAutoGenerateIfNotDemo = (nextInputs?: ReportInputs) => {
+    if (isDemoMode) {
+      showToast?.(
+        'Data RHK/masalah dimuat ke formulir. Klik "Buat Laporan" saat siap memakai kuota Demo (1x/IP).',
+        'info'
+      );
+      return;
+    }
+    onGenerateReport(nextInputs);
+  };
+
   const handleRhkChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const rhkVal = e.target.value;
     setUnifiedSearchQuery('');
@@ -337,7 +400,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       };
       nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
       setInputs(nextInputs);
-      onGenerateReport(nextInputs);
+      triggerAutoGenerateIfNotDemo(nextInputs);
     } else if (RHK_DATA[rhkVal]) {
       const scenarios = RHK_DATA[rhkVal].scenarios || [];
       const shouldLoadDefaultScenario = isBuiltInProblemText(inputs.permasalahan) && scenarios.length > 0;
@@ -353,7 +416,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       };
       nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
       setInputs(nextInputs);
-      onGenerateReport(nextInputs);
+      triggerAutoGenerateIfNotDemo(nextInputs);
     }
   };
 
@@ -385,7 +448,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         };
         nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
         setInputs(nextInputs);
-        onGenerateReport(nextInputs);
+        triggerAutoGenerateIfNotDemo(nextInputs);
         return;
       }
     }
@@ -446,7 +509,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
     setInputs(nextInputs);
-    onGenerateReport(nextInputs);
+    triggerAutoGenerateIfNotDemo(nextInputs);
   };
 
   const handleApplyDiagnosis = (diag: SkpDiagnosisResult) => {
@@ -474,7 +537,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
 
     setTimeout(() => {
-      onGenerateReport();
+      triggerAutoGenerateIfNotDemo();
     }, 50);
   };
 
@@ -1224,7 +1287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             };
                             nextInputs.subJudulPermasalahan = getSelectedProblemSubtitle(nextInputs);
                             setInputs(nextInputs);
-                            onGenerateReport(nextInputs);
+                            triggerAutoGenerateIfNotDemo(nextInputs);
                           }
                         }}
                         className="w-full text-[11px] p-2 border border-slate-200 rounded-lg bg-white text-slate-800 cursor-pointer"
@@ -1371,6 +1434,95 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onChange={(e) => setInputs((prev) => ({ ...prev, solusi: e.target.value }))}
                     className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600"
                   />
+                </div>
+
+                {/* Data Sasaran & Capaian Terukur (SKP) */}
+                <div className="pt-2 border-t border-slate-100 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-slate-800">
+                      Data Sasaran &amp; Capaian Terukur (SKP)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          tampilkanTabelCapaian: prev.tampilkanTabelCapaian === false ? true : false
+                        }))
+                      }
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                        inputs.tampilkanTabelCapaian !== false
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {inputs.tampilkanTabelCapaian !== false ? 'Tampil di Laporan' : 'Disembunyikan'}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                        Kelompok / Sasaran
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.sasaranKelompok || ''}
+                        onChange={(e) => setInputs((prev) => ({ ...prev, sasaranKelompok: e.target.value }))}
+                        placeholder="Peserta Didik Asrama Binaan"
+                        className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                        Jumlah Peserta
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.jumlahPeserta || ''}
+                        onChange={(e) => setInputs((prev) => ({ ...prev, jumlahPeserta: e.target.value }))}
+                        placeholder="18 Anak"
+                        className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                      Waktu Pelaksanaan
+                    </label>
+                    <input
+                      type="text"
+                      value={inputs.waktuPelaksanaan || ''}
+                      onChange={(e) => setInputs((prev) => ({ ...prev, waktuPelaksanaan: e.target.value }))}
+                      placeholder="08.00 – 10.30 WIB"
+                      className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                        Kondisi Awal (Sebelum)
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.capaianSebelum || ''}
+                        onChange={(e) => setInputs((prev) => ({ ...prev, capaianSebelum: e.target.value }))}
+                        placeholder="Kondisi awal..."
+                        className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                        Capaian Akhir (Sesudah)
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.capaianSesudah || ''}
+                        onChange={(e) => setInputs((prev) => ({ ...prev, capaianSesudah: e.target.value }))}
+                        placeholder="Capaian akhir..."
+                        className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -2106,6 +2258,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
                   placeholder="Caption Foto 1"
                 />
+                <input
+                  type="text"
+                  value={inputs.foto1Meta || ''}
+                  onChange={(e) => setInputs((prev) => ({ ...prev, foto1Meta: e.target.value }))}
+                  className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-slate-50/70 text-slate-700"
+                  placeholder="Waktu & Lokasi Foto 1 (opsional, misal: 30 Juli 2026, 09.15 WIB · Aula Asrama)"
+                />
                 <div className="flex flex-wrap gap-1">
                   {getCaptionSuggestions(inputs.judul || inputs.customTitle || '', 1).map((sugg, idx) => (
                     <button
@@ -2198,6 +2357,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
                   placeholder="Caption Foto 2"
                 />
+                <input
+                  type="text"
+                  value={inputs.foto2Meta || ''}
+                  onChange={(e) => setInputs((prev) => ({ ...prev, foto2Meta: e.target.value }))}
+                  className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-slate-50/70 text-slate-700"
+                  placeholder="Waktu & Lokasi Foto 2 (opsional, misal: 30 Juli 2026, 10.00 WIB · Ruang Asrama)"
+                />
                 <div className="flex flex-wrap gap-1">
                   {getCaptionSuggestions(inputs.judul || inputs.customTitle || '', 2).map((sugg, idx) => (
                     <button
@@ -2281,6 +2447,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onChange={(e) => handleUpdateExtraDocPhoto(item.id, { caption: e.target.value })}
                       className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
                       placeholder={`Caption Foto ${photoNum}`}
+                    />
+                    <input
+                      type="text"
+                      value={item.waktuLokasi || ''}
+                      onChange={(e) => handleUpdateExtraDocPhoto(item.id, { waktuLokasi: e.target.value })}
+                      className="w-full text-[11px] p-1.5 border border-slate-200 rounded-lg bg-slate-50/70 text-slate-700"
+                      placeholder={`Waktu & Lokasi Foto ${photoNum} (opsional)`}
                     />
                   </div>
                 );
@@ -2564,55 +2737,206 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Nama Wali Asuh
-                    </label>
-                    <input
-                      type="text"
-                      value={inputs.nama}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, nama: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
-                    />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-slate-600">
+                      Identitas Penulis &amp; Pengesahan
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWaliProfiles(getSavedWaliProfiles());
+                        setWaliAutoConfig(getWaliAutoConfig());
+                        setShowWaliAutoPanel(!showWaliAutoPanel);
+                      }}
+                      className="text-[10.5px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                    >
+                      {showWaliAutoPanel ? 'Tutup Otomatis' : 'Nama Otomatis'}
+                    </button>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      NIP / NI PPPK
-                    </label>
-                    <input
-                      type="text"
-                      value={inputs.nip}
-                      onChange={(e) => setInputs((prev) => ({ ...prev, nip: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
-                    />
+
+                  {showWaliAutoPanel && (
+                    <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                      <label className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={waliAutoConfig.autoSyncEnabled && waliAutoConfig.autoRememberOnReset}
+                          onChange={(e) => {
+                            const nextCfg = saveWaliAutoConfig({
+                              autoSyncEnabled: e.target.checked,
+                              autoRememberOnReset: e.target.checked,
+                            });
+                            setWaliAutoConfig(nextCfg);
+                          }}
+                          className="rounded text-blue-600"
+                        />
+                        <span>Ingat &amp; sinkronkan Nama + NIP otomatis di semua dokumen</span>
+                      </label>
+
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={waliAutoConfig.activeProfileId || ''}
+                          onChange={(e) => {
+                            const selected = waliProfiles.find((p) => p.id === e.target.value);
+                            if (selected) applyWaliProfile(selected);
+                          }}
+                          className="flex-1 min-w-0 text-[11px] p-1.5 border border-slate-200 rounded bg-white text-slate-800"
+                        >
+                          <option value="">
+                            {waliProfiles.length > 0
+                              ? `-- Pilih Profil Wali Asuh (${waliProfiles.length}) --`
+                              : '-- Belum ada profil tersimpan --'}
+                          </option>
+                          {waliProfiles.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.nama}{p.nip ? ` (${p.nip})` : ''}
+                            </option>
+                          ))}
+                        </select>
+
+                        {waliProfiles.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = getNextRotatedWaliProfile(inputs.nama);
+                              if (next) applyWaliProfile(next);
+                            }}
+                            title="Ganti otomatis ke Wali Asuh berikutnya (rotasi sif)"
+                            className="px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[10.5px] font-semibold cursor-pointer flex items-center gap-1 shrink-0"
+                          >
+                            <Shuffle className="w-3 h-3" />
+                            <span>Rotasi</span>
+                          </button>
+                        )}
+
+                        {waliAutoConfig.activeProfileId && waliProfiles.some((p) => p.id === waliAutoConfig.activeProfileId) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!waliAutoConfig.activeProfileId) return;
+                              const nextList = deleteWaliProfile(waliAutoConfig.activeProfileId);
+                              setWaliProfiles(nextList);
+                              setWaliAutoConfig(getWaliAutoConfig());
+                              showToast?.('Profil Wali Asuh dihapus dari daftar.', 'info');
+                            }}
+                            title="Hapus profil terpilih"
+                            className="p-1.5 text-red-600 hover:bg-red-50 border border-slate-200 rounded bg-white cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSaveCurrentWaliProfile}
+                          className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[10.5px] font-semibold cursor-pointer flex items-center gap-1"
+                        >
+                          <Save className="w-3 h-3" />
+                          <span>Simpan Nama &amp; NIP Ini</span>
+                        </button>
+                        <span className="text-[10px] text-slate-500">
+                          {waliProfiles.length} profil tersimpan
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Nama Wali Asuh
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.nama}
+                        onChange={(e) => {
+                          const nextNama = e.target.value;
+                          const matched = findSavedProfileByName(nextNama);
+                          setInputs((prev) => ({
+                            ...prev,
+                            nama: nextNama,
+                            ...(matched?.nip ? { nip: matched.nip } : {}),
+                            ...(matched?.tempat && !prev.tempat ? { tempat: matched.tempat } : {}),
+                          }));
+                        }}
+                        placeholder="Isi nama lengkap & gelar..."
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        NIP / NI PPPK
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.nip}
+                        onChange={(e) => setInputs((prev) => ({ ...prev, nip: e.target.value }))}
+                        placeholder="NIP / NI PPPK..."
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-100">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Nama Kepala Sekolah
-                    </label>
-                    <input
-                      type="text"
-                      value={inputs.kepsekNama || ''}
-                      placeholder="Mengetahui Kepsek..."
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
-                    />
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Nama Kepala Sekolah
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.kepsekNama || ''}
+                        placeholder="Mengetahui Kepsek..."
+                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNama: e.target.value }))}
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        NIP Kepsek
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.kepsekNip || ''}
+                        placeholder="NIP Kepsek..."
+                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNip: e.target.value }))}
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      NIP Kepsek
-                    </label>
-                    <input
-                      type="text"
-                      value={inputs.kepsekNip || ''}
-                      placeholder="NIP Kepsek..."
-                      onChange={(e) => setInputs((prev) => ({ ...prev, kepsekNip: e.target.value }))}
-                      className="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white font-mono tabular-nums"
-                    />
+                  <div className="grid grid-cols-1 gap-1.5">
+                    <div>
+                      <label className="block text-[10.5px] font-semibold text-slate-600 mb-0.5">
+                        Jabatan Pengesah (Mengetahui)
+                      </label>
+                      <input
+                        type="text"
+                        value={inputs.kepsekJabatan || ''}
+                        placeholder="Kepala Sekolah"
+                        onChange={(e) => setInputs((prev) => ({ ...prev, kepsekJabatan: e.target.value }))}
+                        className="w-full text-xs p-1.5 border border-slate-200 rounded-lg bg-white"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          sertakanPengesahanKepsekUtama: !Boolean(prev.sertakanPengesahanKepsekUtama)
+                        }))
+                      }
+                      className={`w-full py-1.5 px-2.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between cursor-pointer transition-colors ${
+                        inputs.sertakanPengesahanKepsekUtama
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span>Tampilkan Pengesahan Kepsek di Laporan Utama</span>
+                      <span>{inputs.sertakanPengesahanKepsekUtama ? 'AKTIF' : 'OFF'}</span>
+                    </button>
                   </div>
                 </div>
               </div>

@@ -1240,7 +1240,11 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
         alignment: AlignmentType.CENTER,
         spacing: { after: 280 },
         children: [
-          new TextRun({ text: 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG', bold: true, size: 24 }),
+          new TextRun({
+            text: (inputs.kopUnitKerja || 'SEKOLAH RAKYAT TERINTEGRASI 31 PALEMBANG').toUpperCase(),
+            bold: true,
+            size: 24,
+          }),
         ],
       }),
       // I. Pendahuluan (Permensos RI Nomor 8 Tahun 2022)
@@ -1355,16 +1359,99 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       }),
       // III. Hasil yang Dicapai
       new Paragraph({
-        spacing: { before: 160, after: 120 },
+        spacing: { before: 160, after: 100 },
         alignment: AlignmentType.JUSTIFIED,
         children: [
           new TextRun({ text: 'III. Hasil yang Dicapai\n', bold: true, size: 24 }),
           ...parseHtmlToTextRuns(outputs.hasil),
         ],
-      }),
+      })
+    );
+
+    if (inputs.tampilkanTabelCapaian !== false) {
+      const skpBorder = {
+        top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+        bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+        left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+        right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+      };
+      bodyElements.push(
+        new Paragraph({
+          spacing: { before: 80, after: 60 },
+          keepNext: true,
+          indent: { left: 360 },
+          children: [
+            new TextRun({
+              text: 'Ringkasan Sasaran & Capaian Terukur (SKP):',
+              bold: true,
+              size: 21,
+            }),
+          ],
+        }),
+        new Table({
+          width: { size: 95, type: WidthType.PERCENTAGE },
+          alignment: AlignmentType.RIGHT,
+          layout: TableLayoutType.FIXED,
+          margins: { top: 70, bottom: 70, left: 90, right: 90, marginUnitType: WidthType.DXA },
+          rows: [
+            new TableRow({
+              tableHeader: true,
+              cantSplit: true,
+              children: [
+                { label: 'Sasaran / Kelompok', width: 26 },
+                { label: 'Peserta', width: 14 },
+                { label: 'Waktu Pelaksanaan', width: 20 },
+                { label: 'Kondisi Awal', width: 20 },
+                { label: 'Capaian Akhir', width: 20 },
+              ].map(
+                (col) =>
+                  new TableCell({
+                    width: { size: col.width, type: WidthType.PERCENTAGE },
+                    shading: { fill: 'F1F5F9' },
+                    verticalAlign: VerticalAlign.CENTER,
+                    borders: skpBorder,
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        children: [new TextRun({ text: col.label, bold: true, size: 19 })],
+                      }),
+                    ],
+                  })
+              ),
+            }),
+            new TableRow({
+              cantSplit: true,
+              children: [
+                { val: inputs.sasaranKelompok || 'Peserta Didik Asrama Binaan', w: 26, bold: false, align: AlignmentType.LEFT },
+                { val: inputs.jumlahPeserta || '18 Anak', w: 14, bold: true, align: AlignmentType.CENTER },
+                { val: inputs.waktuPelaksanaan || '08.00 – 10.30 WIB', w: 20, bold: false, align: AlignmentType.LEFT },
+                { val: inputs.capaianSebelum || 'Sebagian anak belum konsisten', w: 20, bold: false, align: AlignmentType.LEFT },
+                { val: inputs.capaianSesudah || 'Terlaksana 100% & perilaku membaik', w: 20, bold: true, align: AlignmentType.LEFT },
+              ].map(
+                (cell) =>
+                  new TableCell({
+                    width: { size: cell.w, type: WidthType.PERCENTAGE },
+                    verticalAlign: VerticalAlign.TOP,
+                    borders: skpBorder,
+                    children: [
+                      new Paragraph({
+                        alignment: cell.align,
+                        children: [new TextRun({ text: cell.val, bold: cell.bold, size: 19 })],
+                      }),
+                    ],
+                  })
+              ),
+            }),
+          ],
+        })
+      );
+    }
+
+    bodyElements.push(
       // IV. Simpulan dan Saran
       new Paragraph({
         spacing: { before: 160, after: 60 },
+        keepNext: true,
         children: [new TextRun({ text: 'IV. Simpulan dan Saran', bold: true, size: 24 })],
       }),
       new Paragraph({
@@ -1400,6 +1487,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       // V. Penutup
       new Paragraph({
         spacing: { before: 160, after: 200 },
+        keepNext: true,
         alignment: AlignmentType.JUSTIFIED,
         children: [
           new TextRun({ text: 'V. Penutup\n', bold: true, size: 24 }),
@@ -1482,6 +1570,47 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       })
     );
 
+    const showDualKepsek = Boolean(inputs.sertakanPengesahanKepsekUtama);
+    const leftKepsekChildren: (Paragraph | Table)[] = showDualKepsek
+      ? [
+          new Paragraph({
+            children: [new TextRun({ text: 'Mengetahui,', size: 24 })],
+          }),
+          new Paragraph({
+            spacing: { after: 80 },
+            children: [
+              new TextRun({
+                text: inputs.kepsekJabatan || 'Kepala Sekolah',
+                bold: true,
+                size: 24,
+              }),
+            ],
+          }),
+          new Paragraph({
+            spacing: { before: 420, after: 420 },
+            children: [new TextRun({ text: ' ', size: 24 })],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: inputs.kepsekNama || '(Nama Kepala Sekolah)',
+                bold: true,
+                underline: {},
+                size: 24,
+              }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `NIP. ${inputs.kepsekNip || '........................'}`,
+                size: 24,
+              }),
+            ],
+          }),
+        ]
+      : [];
+
     return new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       borders: {
@@ -1494,14 +1623,15 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       },
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
-              width: { size: 55, type: WidthType.PERCENTAGE },
+              width: { size: showDualKepsek ? 52 : 55, type: WidthType.PERCENTAGE },
               borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
-              children: [],
+              children: leftKepsekChildren,
             }),
             new TableCell({
-              width: { size: 45, type: WidthType.PERCENTAGE },
+              width: { size: showDualKepsek ? 48 : 45, type: WidthType.PERCENTAGE },
               borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
               children: sigChildren,
             }),
@@ -2586,21 +2716,28 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     ? inputs.fotoDokumentasiTambahan.filter((item) => Boolean(item.src))
     : [];
   const extraDocBuffers: {
-    buf: ArrayBuffer;
+    buf: Uint8Array;
     src: string;
     caption: string;
+    meta?: string;
     scale: number;
+    dims: { width: number; height: number };
   }[] = [];
 
   for (let i = 0; i < extraDocItems.length; i++) {
     const item = extraDocItems[i];
     const buf = await getImageBuffer(item.src);
     if (buf) {
+      const scaleVal = item.scale || inputs.skalaFotoDokumentasi || 100;
+      const factor = Math.max(0.4, Math.min(1.6, scaleVal / 100));
+      const dims = await getScaledImageDimensions(item.src, Math.round(340 * factor));
       extraDocBuffers.push({
         buf,
         src: item.src,
         caption: item.caption || `Foto ${i + 3}. Dokumentasi Kegiatan`,
-        scale: item.scale || inputs.skalaFotoDokumentasi || 100,
+        meta: item.waktuLokasi || '',
+        scale: scaleVal,
+        dims,
       });
     }
   }
@@ -2613,6 +2750,7 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { before: 240, after: 200 },
+        keepNext: true,
         children: [
           new TextRun({ text: 'LAMPIRAN DOKUMENTASI KEGIATAN', bold: true, size: 26 }),
         ],
@@ -2623,49 +2761,69 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     const baseDocScale = inputs.skalaFotoDokumentasi || 100;
 
     const pushDocPhotoRow = (
-      buf: ArrayBuffer,
+      buf: Uint8Array,
       src: string,
       captionText: string,
-      scalePct: number
+      scalePct: number,
+      metaText?: string,
+      precomputedDims?: { width: number; height: number }
     ) => {
       const factor = Math.max(0.4, Math.min(1.6, scalePct / 100));
-      const w = Math.round(340 * factor);
-      const h = Math.round(220 * factor);
+      const w = precomputedDims?.width || Math.round(340 * factor);
+      const h = precomputedDims?.height || Math.round(220 * factor);
+      const cellParagraphs: Paragraph[] = [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 120, after: 80 },
+          children: [
+            new ImageRun({
+              data: buf,
+              transformation: { width: w, height: h },
+              type: getImageType(src),
+            }),
+          ],
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: metaText ? 40 : 120 },
+          children: [
+            new TextRun({
+              text: captionText,
+              bold: true,
+              italics: true,
+              size: 21,
+            }),
+          ],
+        }),
+      ];
+      if (metaText) {
+        cellParagraphs.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 120 },
+            children: [
+              new TextRun({
+                text: metaText,
+                size: 18,
+                color: '555555',
+              }),
+            ],
+          })
+        );
+      }
       photoRows.push(
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
               width: { size: 100, type: WidthType.PERCENTAGE },
               borders: {
-                top: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-                bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-                left: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
-                right: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' },
+                top: { style: BorderStyle.SINGLE, size: 6, color: '94A3B8' },
+                bottom: { style: BorderStyle.SINGLE, size: 6, color: '94A3B8' },
+                left: { style: BorderStyle.SINGLE, size: 6, color: '94A3B8' },
+                right: { style: BorderStyle.SINGLE, size: 6, color: '94A3B8' },
               },
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  spacing: { before: 120, after: 80 },
-                  children: [
-                    new ImageRun({
-                      data: buf,
-                      transformation: { width: w, height: h },
-                      type: getImageType(src),
-                    }),
-                  ],
-                }),
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  spacing: { after: 120 },
-                  children: [
-                    new TextRun({
-                      text: captionText,
-                      italics: true,
-                      size: 22,
-                    }),
-                  ],
-                }),
-              ],
+              children: cellParagraphs,
             }),
           ],
         })
@@ -2673,25 +2831,46 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
     };
 
     if (foto1Buffer) {
+      const f1Scale = inputs.foto1Scale || baseDocScale;
+      const f1Dims = await getScaledImageDimensions(
+        inputs.foto1Src,
+        Math.round(340 * Math.max(0.4, Math.min(1.6, f1Scale / 100)))
+      );
       pushDocPhotoRow(
         foto1Buffer,
         inputs.foto1Src,
         inputs.foto1Caption || 'Foto 1. Pelaksanaan Kegiatan',
-        inputs.foto1Scale || baseDocScale
+        f1Scale,
+        inputs.foto1Meta || '',
+        f1Dims
       );
     }
 
     if (foto2Buffer) {
+      const f2Scale = inputs.foto2Scale || baseDocScale;
+      const f2Dims = await getScaledImageDimensions(
+        inputs.foto2Src,
+        Math.round(340 * Math.max(0.4, Math.min(1.6, f2Scale / 100)))
+      );
       pushDocPhotoRow(
         foto2Buffer,
         inputs.foto2Src,
         inputs.foto2Caption || 'Foto 2. Kondisi Lapangan',
-        inputs.foto2Scale || baseDocScale
+        f2Scale,
+        inputs.foto2Meta || '',
+        f2Dims
       );
     }
 
     for (const extraItem of extraDocBuffers) {
-      pushDocPhotoRow(extraItem.buf, extraItem.src, extraItem.caption, extraItem.scale);
+      pushDocPhotoRow(
+        extraItem.buf,
+        extraItem.src,
+        extraItem.caption,
+        extraItem.scale,
+        extraItem.meta,
+        extraItem.dims
+      );
     }
 
     docElements.push(
@@ -2728,22 +2907,61 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
   const marginLeftTwips = parseMarginToTwips(inputs.marginLeft, 3.0);
   const marginRightTwips = parseMarginToTwips(inputs.marginRight, 2.0);
 
+  // Parse custom page format (e.g. "- {n} -", "Hal {n} dari {total}")
+  const formatTemplate = (inputs.formatNomorHalaman || '- {n} -').trim() || '- {n} -';
+  const footerRuns: TextRun[] = [];
+  const tokenRegex = /(\{n\}|\{total\})/gi;
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+  while ((match = tokenRegex.exec(formatTemplate)) !== null) {
+    if (match.index > lastIdx) {
+      footerRuns.push(
+        new TextRun({
+          text: formatTemplate.slice(lastIdx, match.index),
+          size: 20,
+          font: docxFontName,
+        })
+      );
+    }
+    const token = match[0].toLowerCase();
+    footerRuns.push(
+      new TextRun({
+        children: [token === '{total}' ? PageNumber.TOTAL_PAGES : PageNumber.CURRENT],
+        size: 20,
+        font: docxFontName,
+      })
+    );
+    lastIdx = match.index + match[0].length;
+  }
+  if (lastIdx < formatTemplate.length) {
+    footerRuns.push(
+      new TextRun({
+        text: formatTemplate.slice(lastIdx),
+        size: 20,
+        font: docxFontName,
+      })
+    );
+  }
+  if (footerRuns.length === 0) {
+    footerRuns.push(new TextRun({ children: [PageNumber.CURRENT], size: 20, font: docxFontName }));
+  }
+
   const footer = new Footer({
     children: [
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [
-          new TextRun({ text: '- ', size: 20, font: docxFontName }),
-          new TextRun({
-            children: [PageNumber.CURRENT],
-            size: 20,
-            font: docxFontName,
-          }),
-          new TextRun({ text: ' -', size: 20, font: docxFontName }),
-        ],
+        children: footerRuns,
       }),
     ],
   });
+
+  // Exact Word page size dimensions in twips (1 mm = 56.6929 twips)
+  const paperDimensionsMap: Record<'A4' | 'F4' | 'Legal', { width: number; height: number }> = {
+    A4: { width: 11906, height: 16838 },    // 210mm x 297mm
+    F4: { width: 12189, height: 18709 },    // 215mm x 330mm
+    Legal: { width: 12240, height: 20160 }, // 8.5in x 14in
+  };
+  const selectedPaperDims = paperDimensionsMap[inputs.paperSize || 'A4'] || paperDimensionsMap.A4;
 
   // 7. Assemble Document (Sesuai Permensos RI Nomor 8 Tahun 2022)
   const doc = new Document({
@@ -2762,6 +2980,10 @@ export async function generateDocxBlob(inputs: ReportInputs, outputs: ReportOutp
       {
         properties: {
           page: {
+            size: {
+              width: selectedPaperDims.width,
+              height: selectedPaperDims.height,
+            },
             margin: {
               top: marginTopTwips,       // Default 2 cm (1134 twips)
               bottom: marginBottomTwips, // Default 2.5 cm (1418 twips)

@@ -1,10 +1,13 @@
-import express from "express";
+import express, { Request } from "express";
 import path from "path";
+import fs from "fs";
+import crypto from "crypto";
 import dotenv from "dotenv";
 
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", true);
 
 function getCliArg(flag: string): string | null {
   const idx = process.argv.indexOf(flag);
@@ -15,6 +18,239 @@ const PORT = parseInt(getCliArg("--port") || process.env.PORT || "3000", 10);
 const HOST = getCliArg("--host") || process.env.HOST || "0.0.0.0";
 
 app.use(express.json({ limit: "50mb" }));
+
+// ============================================================================
+// SERVER-SIDE IP DEMO QUOTA & HMAC BEARER SESSION (1 Laporan / IP Address)
+// ============================================================================
+const DEMO_REPORT_LIMIT = 1;
+const DEMO_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
+const DEMO_SESSION_SECRET =
+  process.env.DEMO_SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+
+const DATA_DIR = path.resolve(process.cwd(), ".data");
+const DEMO_QUOTA_FILE = path.resolve(DATA_DIR, "demo-ip-quota.json");
+
+interface DemoIpRecord {
+  ip: string;
+  usedCount: number;
+  limit: number;
+  firstLoginAt: string;
+  lastLoginAt: string;
+  lastGeneratedAt?: string;
+}
+
+const demoIpMap = new Map<string, DemoIpRecord>();
+let demoPersistChain: Promise<void> = Promise.resolve();
+
+function ensureSafeDataPath(targetPath: string): string {
+  const resolved = path.resolve(targetPath);
+  if (resolved !== DATA_DIR && !resolved.startsWith(DATA_DIR + path.sep)) {
+    throw new Error("Invalid storage path");
+  }
+  return resolved;
+}
+
+function hydrateDemoQuotaStore(): void {
+  try {
+    ensureSafeDataPath(DEMO_QUOTA_FILE);
+    if (!fs.existsSync(DEMO_QUOTA_FILE)) {
+      return;
+    }
+    const raw = fs.readFileSync(DEMO_QUOTA_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (const [ip, rec] of Object.entries(parsed)) {
+        if (rec && typeof rec === "object") {
+          const r = rec as Partial<DemoIpRecord>;
+          demoIpMap.set(ip, {
+            ip,
+            usedCount: typeof r.usedCount === "number" && r.usedCount >= 0 ? r.usedCount : 0,
+            limit: DEMO_REPORT_LIMIT,
+            firstLoginAt: typeof r.firstLoginAt === "string" ? r.firstLoginAt : new Date().toISOString(),
+            lastLoginAt: typeof r.lastLoginAt === "string" ? r.lastLoginAt : new Date().toISOString(),
+            lastGeneratedAt: typeof r.lastGeneratedAt === "string" ? r.lastGeneratedAt : undefined,
+          });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Gagal membaca data kuota demo IP, memulai store baru:", err);
+  }
+}
+
+function persistDemoQuotaStore(): Promise<void> {
+  demoPersistChain = demoPersistChain
+    .then(() => {
+      ensureSafeDataPath(DEMO_QUOTA_FILE);
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      const obj: Record<string, DemoIpRecord> = {};
+      for (const [k, v] of demoIpMap.entries()) {
+        obj[k] = v;
+      }
+      const tempFile = ensureSafeDataPath(
+        path.join(DATA_DIR, `demo-ip-quota.${process.pid}.${Date.now()}.tmp`)
+      );
+      fs.writeFileSync(tempFile, JSON.stringify(obj, null, 2), "utf8");
+      fs.renameSync(tempFile, DEMO_QUOTA_FILE);
+    })
+    .catch((err) => {
+      console.error("Gagal menyimpan kuota demo IP:", err);
+    });
+  return demoPersistChain;
+}
+
+hydrateDemoQuotaStore();
+
+function normalizeIpString(raw: string): string {
+  let clean = raw.trim();
+  if (!clean) return "127.0.0.1";
+  // Strip IPv6 brackets and port if present
+  if (clean.startsWith("[") && clean.includes("]")) {
+    clean = clean.slice(1, clean.indexOf("]"));
+  } else if (clean.includes(".") && clean.includes(":")) {
+    // Strip IPv4:port unless it's ::ffff:1.2.3.4
+    if (!clean.toLowerCase().startsWith("::ffff:")) {
+      clean = clean.split(":")[0];
+    }
+  }
+  if (clean.toLowerCase().startsWith("::ffff:")) {
+    clean = clean.slice(7);
+  }
+  if (clean === "::1") {
+    clean = "127.0.0.1";
+  }
+  const safe = clean.replace(/[^a-fA-F0-9.:]/g, "").slice(0, 64);
+  return safe || "127.0.0.1";
+}
+
+function getNormalizedClientIp(req: Request): string {
+  const xff = req.headers["x-forwarded-for"];
+  if (typeof xff === "string" && xff.trim()) {
+    const first = xff.split(",")[0];
+    if (first && first.trim()) {
+      return normalizeIpString(first);
+    }
+  } else if (Array.isArray(xff) && xff.length > 0 && xff[0]) {
+    const first = String(xff[0]).split(",")[0];
+    if (first && first.trim()) {
+      return normalizeIpString(first);
+    }
+  }
+  const fallback = req.ip || req.socket?.remoteAddress || "127.0.0.1";
+  return normalizeIpString(fallback);
+}
+
+function maskIpAddress(ip: string): string {
+  if (ip === "127.0.0.1" || ip === "::1") {
+    return "127.0.0.*";
+  }
+  if (ip.includes(".")) {
+    const parts = ip.split(".");
+    if (parts.length === 4) {
+      return `${parts[0]}.${parts[1]}.***.${parts[3]}`;
+    }
+  }
+  if (ip.includes(":")) {
+    const parts = ip.split(":").filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0]}:${parts[1]}:***:${parts[parts.length - 1]}`;
+    }
+  }
+  return `${ip.slice(0, 4)}***`;
+}
+
+function hashIpForToken(ip: string): string {
+  return crypto
+    .createHmac("sha256", DEMO_SESSION_SECRET)
+    .update(`demo-ip:${ip}`)
+    .digest("hex")
+    .slice(0, 32);
+}
+
+interface DemoTokenPayload {
+  mode: "DEMO";
+  ipHash: string;
+  iat: number;
+  exp: number;
+}
+
+function signDemoBearerToken(ip: string): { token: string; expiresAt: string } {
+  const now = Date.now();
+  const exp = now + DEMO_TOKEN_TTL_MS;
+  const payload: DemoTokenPayload = {
+    mode: "DEMO",
+    ipHash: hashIpForToken(ip),
+    iat: now,
+    exp,
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const signature = crypto
+    .createHmac("sha256", DEMO_SESSION_SECRET)
+    .update(encodedPayload)
+    .digest("base64url");
+  return {
+    token: `${encodedPayload}.${signature}`,
+    expiresAt: new Date(exp).toISOString(),
+  };
+}
+
+function verifyDemoBearerToken(
+  authHeader: string | undefined,
+  currentIp: string
+): { valid: boolean; reason?: string } {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return { valid: false, reason: "Token sesi demo tidak ditemukan." };
+  }
+  const rawToken = authHeader.slice(7).trim();
+  const parts = rawToken.split(".");
+  if (parts.length !== 2) {
+    return { valid: false, reason: "Format token demo tidak valid." };
+  }
+  const [encodedPayload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", DEMO_SESSION_SECRET)
+    .update(encodedPayload)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return { valid: false, reason: "Tanda tangan sesi demo tidak sah." };
+  }
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(encodedPayload, "base64url").toString("utf8")
+    ) as DemoTokenPayload;
+    if (parsed.mode !== "DEMO") {
+      return { valid: false, reason: "Jenis sesi tidak sesuai." };
+    }
+    if (typeof parsed.exp !== "number" || Date.now() > parsed.exp) {
+      return { valid: false, reason: "Sesi demo sudah kedaluwarsa. Silakan masuk ulang." };
+    }
+    if (parsed.ipHash !== hashIpForToken(currentIp)) {
+      return { valid: false, reason: "Alamat IP berubah. Silakan masuk demo ulang." };
+    }
+    return { valid: true };
+  } catch {
+    return { valid: false, reason: "Payload sesi demo tidak valid." };
+  }
+}
+
+function getDemoStatusForIp(ip: string) {
+  const existing = demoIpMap.get(ip);
+  const usedCount = existing ? existing.usedCount : 0;
+  const remaining = Math.max(0, DEMO_REPORT_LIMIT - usedCount);
+  return {
+    limit: DEMO_REPORT_LIMIT,
+    usedCount,
+    remaining,
+    exhausted: remaining <= 0,
+    ipMasked: maskIpAddress(ip),
+  };
+}
 
 // Lazy load heavy report utilities so cold startup of Express server on port 3000 is instantaneous
 let reportUtilsPromise: Promise<{
@@ -71,6 +307,90 @@ async function getGeminiClient() {
 // Health check route
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+// Demo Quota Status by Client IP
+app.get("/api/demo/status", (req, res) => {
+  const ip = getNormalizedClientIp(req);
+  return res.json(getDemoStatusForIp(ip));
+});
+
+// Demo Login by Client IP (1 laporan gratis per IP Address)
+app.post("/api/demo/login", async (req, res) => {
+  const ip = getNormalizedClientIp(req);
+  const status = getDemoStatusForIp(ip);
+
+  if (status.exhausted) {
+    return res.status(403).json({
+      success: false,
+      ...status,
+      message: `Kuota demo gratis (1x laporan per IP) untuk alamat IP ${status.ipMasked} sudah terpakai. Silakan pesan & aktivasi token akses (Rp 25.000 / 25 Laporan) untuk melanjutkan.`,
+    });
+  }
+
+  const nowIso = new Date().toISOString();
+  const prev = demoIpMap.get(ip);
+  demoIpMap.set(ip, {
+    ip,
+    usedCount: prev ? prev.usedCount : 0,
+    limit: DEMO_REPORT_LIMIT,
+    firstLoginAt: prev?.firstLoginAt || nowIso,
+    lastLoginAt: nowIso,
+    lastGeneratedAt: prev?.lastGeneratedAt,
+  });
+  await persistDemoQuotaStore();
+
+  const { token, expiresAt } = signDemoBearerToken(ip);
+  return res.json({
+    success: true,
+    token,
+    expiresAt,
+    ...getDemoStatusForIp(ip),
+    message: `Berhasil masuk Mode Demo (${status.ipMasked})! Anda memiliki 1 kuota gratis buat laporan.`,
+  });
+});
+
+// Demo Quota Consumption (Atomic 1x per IP Address)
+app.post("/api/demo/consume", async (req, res) => {
+  const ip = getNormalizedClientIp(req);
+  const verified = verifyDemoBearerToken(req.headers.authorization, ip);
+  if (!verified.valid) {
+    return res.status(401).json({
+      allowed: false,
+      ...getDemoStatusForIp(ip),
+      message: verified.reason || "Sesi demo tidak valid.",
+    });
+  }
+
+  const current = demoIpMap.get(ip);
+  const usedCount = current ? current.usedCount : 0;
+
+  if (usedCount >= DEMO_REPORT_LIMIT) {
+    const status = getDemoStatusForIp(ip);
+    return res.status(429).json({
+      allowed: false,
+      ...status,
+      message: `Kuota demo 1 laporan untuk IP ${status.ipMasked} sudah habis! Anda dapat meninjau/mengunduh laporan demo yang baru dibuat, atau aktivasi token Rp 25.000 (25 Laporan) untuk membuat laporan baru.`,
+    });
+  }
+
+  const nowIso = new Date().toISOString();
+  demoIpMap.set(ip, {
+    ip,
+    usedCount: DEMO_REPORT_LIMIT,
+    limit: DEMO_REPORT_LIMIT,
+    firstLoginAt: current?.firstLoginAt || nowIso,
+    lastLoginAt: current?.lastLoginAt || nowIso,
+    lastGeneratedAt: nowIso,
+  });
+  await persistDemoQuotaStore();
+
+  const nextStatus = getDemoStatusForIp(ip);
+  return res.json({
+    allowed: true,
+    ...nextStatus,
+    message: "Kuota demo 1/1 berhasil digunakan untuk menyusun laporan ini.",
+  });
 });
 
 // API endpoint: Perbaiki & Perkaya Referensi Ilmiah + Kajian Teori + Abstrak dengan AI

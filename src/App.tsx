@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, ChangeEvent, Suspense } from 'react';
-import { Menu, Printer, Loader2, Minimize2, FileDown, Settings, Sparkles, BellRing, Wand2, X, GraduationCap } from 'lucide-react';
+import { Menu, Printer, Loader2, Minimize2, FileDown, Settings, Sparkles, BellRing, Wand2, X, GraduationCap, ShieldCheck } from 'lucide-react';
 import { ReportInputs, ReportOutputs, ArchiveItem } from './types';
 import { DEFAULT_DASAR_HUKUM, RHK_DATA, DAILY_PRESETS } from './data/presets';
 import { getOfficialRhkTitle } from './data/thousandCasesMatrix';
@@ -17,6 +17,7 @@ import {
   clearActiveTokenSession,
   checkActiveTokenSession,
   consumeGenerateQuota,
+  consumeDemoGenerateQuota,
   ActiveTokenSession,
 } from './utils/tokenManager';
 import {
@@ -36,6 +37,13 @@ import {
   loadAccountJson,
   saveAccountJson,
 } from './utils/accountJsonStore';
+import {
+  getWaliAutoConfig,
+  isValidWaliName,
+  resolveAutomaticIdentityPatch,
+  saveLastActiveWaliIdentity,
+  syncActiveProfileFromInputs,
+} from './utils/waliAsuhProfiles';
 
 const EditArchiveModal = React.lazy(() => import('./components/EditArchiveModal').then((m) => ({ default: m.EditArchiveModal })));
 const PustakaRhkModal = React.lazy(() => import('./components/PustakaRhkModal').then((m) => ({ default: m.PustakaRhkModal })));
@@ -44,10 +52,12 @@ const OfflineStatusModal = React.lazy(() => import('./components/OfflineStatusMo
 const SpellCheckModal = React.lazy(() => import('./components/SpellCheckModal').then((m) => ({ default: m.SpellCheckModal })));
 const TokenManagerModal = React.lazy(() => import('./components/TokenManagerModal').then((m) => ({ default: m.TokenManagerModal })));
 const SettingsModal = React.lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const HakCiptaModal = React.lazy(() => import('./components/HakCiptaModal').then((m) => ({ default: m.HakCiptaModal })));
 
 export default function App() {
   const [tokenSession, setTokenSession] = useState<ActiveTokenSession>(() => checkActiveTokenSession());
   const [exhaustedMessage, setExhaustedMessage] = useState<string | null>(null);
+  const [hasGeneratedDemoReport, setHasGeneratedDemoReport] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
     const active = checkActiveTokenSession();
     return active.isValid && sessionStorage.getItem('peksos_logged_out') !== 'true';
@@ -79,6 +89,7 @@ export default function App() {
   const [isSpellCheckOpen, setIsSpellCheckOpen] = useState(false);
   const [isTokenManagerOpen, setIsTokenManagerOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isHakCiptaOpen, setIsHakCiptaOpen] = useState(false);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [isForceOffline, setIsForceOffline] = useState<boolean>(() => {
     return localStorage.getItem('peksos_force_offline') === 'true';
@@ -188,6 +199,15 @@ export default function App() {
     kepsekJabatan: "Kepala Sekolah Rakyat Terintegrasi 31 Palembang",
     kepsekNama: "",
     kepsekNip: "",
+    sertakanPengesahanKepsekUtama: false,
+    tampilkanTabelCapaian: true,
+    sasaranKelompok: "Siswa Asrama Kelompok Pendampingan",
+    jumlahPeserta: "12 Siswa",
+    waktuPelaksanaan: "07.00 - 08.30 WIB",
+    capaianSebelum: "Sebagian siswa masih memerlukan pengawasan langsung agar kegiatan harian berjalan tertib.",
+    capaianSesudah: "Siswa mampu mengikuti kegiatan dengan tertib, kooperatif, serta menunjukkan peningkatan kemandirian.",
+    foto1Meta: "",
+    foto2Meta: "",
     nomorSuratTugas: "ST-088/SRT.31/PLM/08/2026",
     tanggalSuratTugas: "10 Agustus 2026",
     pemberiTugas: "Direktur Sekolah Rakyat Terintegrasi 31",
@@ -359,14 +379,26 @@ export default function App() {
     return acc.accountType === 'PAID_USER' && (!acc.tutorialCompleted || acc.isFreshAccount);
   });
 
-  // Form Inputs State (Restored from the active account's JSON)
+  // Form Inputs State (Restored from the active account's JSON + automatic Wali Asuh identity resolution)
   const [inputs, setInputs] = useState<ReportInputs>(() => {
-    return applyPermensos8Migration(currentAccountJson.inputs);
+    const migrated = applyPermensos8Migration(currentAccountJson.inputs);
+    const autoPatch = resolveAutomaticIdentityPatch(migrated, currentAccountJson.buyerName);
+    return { ...migrated, ...autoPatch };
   });
 
-  // Report Text Outputs State (Restored from the active account's JSON)
+  // Report Text Outputs State (Restored from the active account's JSON & synced to active identity)
   const [outputs, setOutputs] = useState<ReportOutputs>(() => {
-    return { ...DEFAULT_OUTPUTS, ...currentAccountJson.outputs };
+    const migrated = applyPermensos8Migration(currentAccountJson.inputs);
+    const autoPatch = resolveAutomaticIdentityPatch(migrated, currentAccountJson.buyerName);
+    const resolvedInputs = { ...migrated, ...autoPatch };
+    return {
+      ...DEFAULT_OUTPUTS,
+      ...currentAccountJson.outputs,
+      nama: resolvedInputs.nama,
+      nip: resolvedInputs.nip,
+      tempat: resolvedInputs.tempat,
+      tanggal: resolvedInputs.tanggal,
+    };
   });
 
   // Archives State (Restored from the active account's JSON)
@@ -392,8 +424,24 @@ export default function App() {
     loadAutoDraft()
       .then((draft) => {
         if (isMounted && draft && draft.inputs && draft.outputs) {
-          setInputs((prev) => applyPermensos8Migration({ ...prev, ...draft.inputs }));
-          setOutputs((prev) => ({ ...prev, ...draft.outputs }));
+          setInputs((prev) => {
+            const migrated = applyPermensos8Migration({ ...prev, ...draft.inputs });
+            const autoPatch = resolveAutomaticIdentityPatch(migrated, currentAccountJson.buyerName);
+            return { ...migrated, ...autoPatch };
+          });
+          setOutputs((prev) => {
+            const resolvedNama =
+              (draft.inputs.nama && isValidWaliName(draft.inputs.nama) ? draft.inputs.nama : '') ||
+              prev.nama;
+            return {
+              ...prev,
+              ...draft.outputs,
+              nama: resolvedNama,
+              nip: draft.inputs.nip || prev.nip,
+              tempat: draft.inputs.tempat || prev.tempat,
+              tanggal: draft.inputs.tanggal || prev.tanggal,
+            };
+          });
           const timeFormatted = new Date(draft.updatedAt).toLocaleTimeString('id-ID', {
             hour: '2-digit',
             minute: '2-digit',
@@ -409,6 +457,44 @@ export default function App() {
       isMounted = false;
     };
   }, []);
+
+  // Sinkronisasi otomatis Identitas Wali Asuh (Nama, NIP, Tempat, Tanggal) ke seluruh output laporan secara real-time
+  useEffect(() => {
+    setOutputs((prev) => {
+      if (
+        prev.nama === inputs.nama &&
+        prev.nip === inputs.nip &&
+        prev.tempat === inputs.tempat &&
+        prev.tanggal === inputs.tanggal
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        nama: inputs.nama,
+        nip: inputs.nip,
+        tempat: inputs.tempat,
+        tanggal: inputs.tanggal,
+      };
+    });
+  }, [inputs.nama, inputs.nip, inputs.tempat, inputs.tanggal]);
+
+  // Simpan otomatis identitas Wali Asuh aktif ke penyimpanan lokal agar tetap otomatis saat buka ulang/reset
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      saveLastActiveWaliIdentity(inputs);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [
+    inputs.nama,
+    inputs.nip,
+    inputs.tempat,
+    inputs.kepsekJabatan,
+    inputs.kepsekNama,
+    inputs.kepsekNip,
+    inputs.kopUnitKerja,
+    inputs.kopAlamat,
+  ]);
 
   // Real-time Debounced Auto-Save to the Active Token's Isolated JSON Account
   useEffect(() => {
@@ -490,12 +576,40 @@ export default function App() {
         } catch {}
         clearAutoDraft();
       }
-      setInputs(DEFAULT_INPUTS);
-      setOutputs(DEFAULT_OUTPUTS);
+      const autoCfg = getWaliAutoConfig();
+      const preservedIdentity = autoCfg.autoRememberOnReset
+        ? {
+            nama: inputs.nama,
+            nip: inputs.nip,
+            tempat: inputs.tempat,
+            kepsekNama: inputs.kepsekNama,
+            kepsekNip: inputs.kepsekNip,
+            kepsekJabatan: inputs.kepsekJabatan,
+            kopUnitKerja: inputs.kopUnitKerja,
+            kopAlamat: inputs.kopAlamat,
+            ttdSrc: inputs.ttdSrc,
+            logoSrc: inputs.logoSrc,
+            logo2Src: inputs.logo2Src,
+          }
+        : {};
+      const nextInputs: ReportInputs = { ...DEFAULT_INPUTS, ...preservedIdentity };
+      setInputs(nextInputs);
+      setOutputs({
+        ...DEFAULT_OUTPUTS,
+        nama: nextInputs.nama,
+        nip: nextInputs.nip,
+        tempat: nextInputs.tempat,
+        tanggal: nextInputs.tanggal,
+      });
       setLastAutosaveTime(null);
-      showToast('Formulir berhasil direset ke pengaturan awal.', 'info');
+      showToast(
+        autoCfg.autoRememberOnReset
+          ? 'Formulir direset; identitas Wali Asuh & sekolah tetap dipertahankan otomatis.'
+          : 'Formulir berhasil direset ke pengaturan awal.',
+        'info'
+      );
     }
-  }, [showToast, tokenSession]);
+  }, [showToast, tokenSession, inputs]);
 
   const [editingArchive, setEditingArchive] = useState<ArchiveItem | null>(null);
 
@@ -675,8 +789,20 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [isLoggedIn, needsRegenerate, currentFingerprint, showToast]);
 
+  const consumeActiveGenerateQuota = useCallback(async () => {
+    const active = checkActiveTokenSession();
+    if (active.isDemo) {
+      const demoRes = await consumeDemoGenerateQuota();
+      setTokenSession(checkActiveTokenSession());
+      return demoRes;
+    }
+    const localRes = consumeGenerateQuota();
+    setTokenSession(checkActiveTokenSession());
+    return { ...localRes, isDemo: false };
+  }, []);
+
   // Sync Outputs whenever basic inputs change if user hasn't customized outputs manually
-  const generateReportText = useCallback((overrideInputs?: ReportInputs) => {
+  const generateReportText = useCallback(async (overrideInputs?: ReportInputs) => {
     const hasValidOverride =
       overrideInputs &&
       typeof overrideInputs === 'object' &&
@@ -689,17 +815,19 @@ export default function App() {
       return;
     }
 
-    // 0. Periksa dan potong 1 kuota generate laporan dari token (Rp 25.000 = 25 Generate)
-    const quotaCheck = consumeGenerateQuota();
-    setTokenSession(checkActiveTokenSession());
+    // 0. Periksa dan potong 1 kuota generate laporan (Server Demo IP 1x/IP atau Token 25x)
+    const quotaCheck = await consumeActiveGenerateQuota();
     if (!quotaCheck.allowed) {
       const msg =
         quotaCheck.message ||
-        "Kuota 25 laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
+        "Kuota laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
       setExhaustedMessage(msg);
       setIsLoggedIn(false);
       showToast(msg, "error");
       return;
+    }
+    if (quotaCheck.isDemo) {
+      setHasGeneratedDemoReport(true);
     }
 
     // 1. Otomatis ganti / naikkan Nomor Surat setiap Generate
@@ -771,17 +899,20 @@ export default function App() {
     };
 
     setOutputs(finalOutputs);
+    syncActiveProfileFromInputs(updatedInputs);
     commitAutoJsonOnGenerate(updatedInputs, finalOutputs);
     markReportGenerated(updatedInputs);
 
     const quotaInfo = quotaCheck.isUnlimited
       ? "Kuota: Tanpa Batas (Admin)"
+      : quotaCheck.isDemo
+      ? "Mode Demo (1/1 IP Terpakai — Silakan unduh Word/PDF laporan ini)"
       : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
     showToast(
       `Laporan RHK ${updatedInputs.rhk === 'custom' ? 'Khusus' : updatedInputs.rhk} berhasil disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
       "success"
     );
-  }, [inputs, showToast, commitAutoJsonOnGenerate, markReportGenerated]);
+  }, [inputs, showToast, commitAutoJsonOnGenerate, markReportGenerated, consumeActiveGenerateQuota]);
 
   // Penyusunan Otomatis via Endpoint Server (/api/generate-ai)
   const generateAI = useCallback(async () => {
@@ -790,22 +921,24 @@ export default function App() {
       return;
     }
 
-    if (isActuallyOffline) {
+    if (isActuallyOffline && !checkActiveTokenSession().isDemo) {
       showToast("⚡ Mode Offline Aktif: Menyusun narasi menggunakan penyusun lokal.", "info");
       generateReportText();
       return;
     }
 
-    const quotaCheck = consumeGenerateQuota();
-    setTokenSession(checkActiveTokenSession());
+    const quotaCheck = await consumeActiveGenerateQuota();
     if (!quotaCheck.allowed) {
       const msg =
         quotaCheck.message ||
-        "Kuota 25 laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
+        "Kuota laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
       setExhaustedMessage(msg);
       setIsLoggedIn(false);
       showToast(msg, "error");
       return;
+    }
+    if (quotaCheck.isDemo) {
+      setHasGeneratedDemoReport(true);
     }
 
     setIsAiGenerating(true);
@@ -885,11 +1018,14 @@ export default function App() {
       };
 
       setOutputs(finalOutputs);
+      syncActiveProfileFromInputs(updatedInputs);
       commitAutoJsonOnGenerate(updatedInputs, finalOutputs);
       markReportGenerated(updatedInputs);
 
       const quotaInfo = quotaCheck.isUnlimited
         ? "Kuota: Tanpa Batas (Admin)"
+        : quotaCheck.isDemo
+        ? "Mode Demo (1/1 IP Terpakai — Silakan unduh Word/PDF laporan ini)"
         : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
       showToast(
         `Bahasa laporan berhasil diperhalus! No. Surat: ${nextNomorSurat} · ${quotaInfo} · Data tersimpan.`,
@@ -901,7 +1037,7 @@ export default function App() {
     } finally {
       setIsAiGenerating(false);
     }
-  }, [inputs, outputs, showToast, generateReportText, isActuallyOffline, commitAutoJsonOnGenerate, markReportGenerated]);
+  }, [inputs, outputs, showToast, generateReportText, isActuallyOffline, commitAutoJsonOnGenerate, markReportGenerated, consumeActiveGenerateQuota]);
 
   // Fitur Tulis Masalah -> Susun Laporan Sesuai Masalah & Penyelesaian (Seluruh RHK)
   const generateFromProblem = useCallback(
@@ -912,17 +1048,19 @@ export default function App() {
         return;
       }
 
-      // 0. Periksa dan potong 1 kuota laporan dari token (Rp 25.000 = 25 Laporan)
-      const quotaCheck = consumeGenerateQuota();
-      setTokenSession(checkActiveTokenSession());
+      // 0. Periksa dan potong 1 kuota laporan (Server Demo IP 1x/IP atau Token 25x)
+      const quotaCheck = await consumeActiveGenerateQuota();
       if (!quotaCheck.allowed) {
         const msg =
           quotaCheck.message ||
-          "Kuota 25 laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
+          "Kuota laporan Anda telah habis! Silakan bayar Rp 25.000 untuk mendapat 25 kuota laporan lagi.";
         setExhaustedMessage(msg);
         setIsLoggedIn(false);
         showToast(msg, "error");
         return;
+      }
+      if (quotaCheck.isDemo) {
+        setHasGeneratedDemoReport(true);
       }
 
       // 1. Otomatis naikkan Nomor Surat setiap Generate
@@ -1081,11 +1219,14 @@ export default function App() {
 
         setInputs(finalInputs);
         setOutputs(finalOutputs);
+        syncActiveProfileFromInputs(finalInputs);
         commitAutoJsonOnGenerate(finalInputs, finalOutputs);
         markReportGenerated(finalInputs);
 
         const quotaInfo = quotaCheck.isUnlimited
           ? "Kuota: Tanpa Batas (Admin)"
+          : quotaCheck.isDemo
+          ? "Mode Demo (1/1 IP Terpakai)"
           : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
         showToast(
           `Laporan RHK ${resolvedRhk} berhasil disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
@@ -1096,6 +1237,8 @@ export default function App() {
         markReportGenerated(baselineInputs);
         const quotaInfo = quotaCheck.isUnlimited
           ? "Kuota: Tanpa Batas (Admin)"
+          : quotaCheck.isDemo
+          ? "Mode Demo (1/1 IP Terpakai)"
           : `Sisa Kuota: ${quotaCheck.remaining}/${quotaCheck.total} Laporan`;
         showToast(
           `Laporan RHK ${localSpecial.recommendedRhk} berhasil disusun! No. Surat: ${nextNomorSurat} · ${quotaInfo}`,
@@ -1105,7 +1248,7 @@ export default function App() {
         setIsAiGenerating(false);
       }
     },
-    [inputs, outputs, isActuallyOffline, showToast, commitAutoJsonOnGenerate, markReportGenerated]
+    [inputs, outputs, isActuallyOffline, showToast, commitAutoJsonOnGenerate, markReportGenerated, consumeActiveGenerateQuota]
   );
 
   // Archives Persistence (safe fallback if unlimited photos exceed localStorage quota)
@@ -1205,33 +1348,74 @@ export default function App() {
         subJudulPermasalahan: item.subJudulPermasalahan || getSelectedProblemSubtitle(item),
         permasalahan: item.permasalahan || "",
         solusi: item.solusi || "",
-        fontJudul: item.fontJudul || "'Times New Roman', Times, serif",
-        sizeJudul: item.sizeJudul || "18pt",
-        fontIsi: item.fontIsi || "'Times New Roman', Times, serif",
-        sizeIsi: item.sizeIsi || "12pt",
-        lineHeight: item.lineHeight || "1.5",
-        paragraphSpacing: item.paragraphSpacing || "0.5rem",
-        tempat: item.tempat || "Palembang",
-        tanggal: item.tanggal || "",
-        tanggalPicker: item.tanggalPicker || "",
-        nama: item.nama || "",
-        nip: item.nip || "",
+        fontJudul: item.fontJudul || prev.fontJudul || "Arial, sans-serif",
+        sizeJudul: item.sizeJudul || prev.sizeJudul || "12pt",
+        fontIsi: item.fontIsi || prev.fontIsi || "Arial, sans-serif",
+        sizeIsi: item.sizeIsi || prev.sizeIsi || "12pt",
+        lineHeight: item.lineHeight || prev.lineHeight || "1.5",
+        paragraphSpacing: item.paragraphSpacing || prev.paragraphSpacing || "0.5rem",
+        standarTnd: item.standarTnd || prev.standarTnd || "permensos_8_2022",
+        paperSize: item.paperSize || prev.paperSize || "A4",
+        marginTop: item.marginTop || prev.marginTop || "2cm",
+        marginBottom: item.marginBottom || prev.marginBottom || "2.5cm",
+        marginLeft: item.marginLeft || prev.marginLeft || "3cm",
+        marginRight: item.marginRight || prev.marginRight || "2cm",
+        tempat: item.tempat || prev.tempat || "Palembang",
+        tanggal: item.tanggal || prev.tanggal || "",
+        tanggalPicker: item.tanggalPicker || prev.tanggalPicker || "",
+        nama: item.nama && isValidWaliName(item.nama) ? item.nama : prev.nama,
+        nip: item.nip || prev.nip || "",
+        nomorSurat: item.nomorSurat || prev.nomorSurat || "",
+        nomorSuratTugas: item.nomorSuratTugas || prev.nomorSuratTugas || "",
+        tanggalSuratTugas: item.tanggalSuratTugas || prev.tanggalSuratTugas || "",
+        pemberiTugas: item.pemberiTugas || prev.pemberiTugas || "",
+        sertakanDetailSuratTugas: Boolean(item.sertakanDetailSuratTugas),
+        aktifFiturUpacara: Boolean(item.aktifFiturUpacara),
+        aktifFiturKunjungan: Boolean(item.aktifFiturKunjungan),
+        aktifFiturPelatihan: Boolean(item.aktifFiturPelatihan),
         modeLaporanKhusus: Boolean(item.modeLaporanKhusus),
+        tampilkanCoverPenelitian: Boolean(item.tampilkanCoverPenelitian),
+        gayaCoverPenelitian: item.gayaCoverPenelitian || prev.gayaCoverPenelitian,
+        aktifFiturJurnalIlmiah: Boolean(item.aktifFiturJurnalIlmiah),
         aktifFiturLaporanKegiatanTambahan: Boolean(item.aktifFiturLaporanKegiatanTambahan),
         laporanKegiatanTambahanRows: Array.isArray(item.laporanKegiatanTambahanRows)
           ? item.laporanKegiatanTambahanRows
           : [],
         aktifFiturRppHarian: Boolean(item.aktifFiturRppHarian),
         rppHarianData: item.rppHarianData || prev.rppHarianData,
+        aktifFiturIceBreaking: Boolean(item.aktifFiturIceBreaking),
+        iceBreakingData: item.iceBreakingData || prev.iceBreakingData,
         kepsekJabatan: item.kepsekJabatan || prev.kepsekJabatan,
         kepsekNama: item.kepsekNama || prev.kepsekNama,
         kepsekNip: item.kepsekNip || prev.kepsekNip,
+        sertakanPengesahanKepsekUtama:
+          item.sertakanPengesahanKepsekUtama !== undefined
+            ? Boolean(item.sertakanPengesahanKepsekUtama)
+            : prev.sertakanPengesahanKepsekUtama,
+        tampilkanTabelCapaian:
+          item.tampilkanTabelCapaian !== undefined
+            ? Boolean(item.tampilkanTabelCapaian)
+            : prev.tampilkanTabelCapaian,
+        sasaranKelompok: item.sasaranKelompok || prev.sasaranKelompok,
+        jumlahPeserta: item.jumlahPeserta || prev.jumlahPeserta,
+        waktuPelaksanaan: item.waktuPelaksanaan || prev.waktuPelaksanaan,
+        capaianSebelum: item.capaianSebelum || prev.capaianSebelum,
+        capaianSesudah: item.capaianSesudah || prev.capaianSesudah,
+        kopInstansiUtama: item.kopInstansiUtama || prev.kopInstansiUtama,
+        kopEselon1: item.kopEselon1 || prev.kopEselon1,
+        kopEselon2: item.kopEselon2 !== undefined ? item.kopEselon2 : prev.kopEselon2,
+        kopUnitKerja: item.kopUnitKerja || prev.kopUnitKerja,
+        kopAlamat: item.kopAlamat || prev.kopAlamat,
         logoSrc: item.logoSrc || prev.logoSrc || "",
-        ttdSrc: item.ttdSrc || "",
+        logo2Src: item.logo2Src || prev.logo2Src || "",
+        showLogo2: item.showLogo2 !== undefined ? item.showLogo2 : prev.showLogo2,
+        ttdSrc: item.ttdSrc || prev.ttdSrc || "",
         foto1Src: item.foto1Src || "",
         foto2Src: item.foto2Src || "",
         foto1Caption: item.foto1Caption || "Foto 1. Pelaksanaan Kegiatan",
         foto2Caption: item.foto2Caption || "Foto 2. Kondisi Lapangan",
+        foto1Meta: item.foto1Meta || "",
+        foto2Meta: item.foto2Meta || "",
         skalaFotoLaporan: item.skalaFotoLaporan || 100,
         skalaFotoDokumentasi: item.skalaFotoDokumentasi || 100,
         foto1Scale: item.foto1Scale,
@@ -1262,10 +1446,16 @@ export default function App() {
       saran: item.saran || "",
       rekomendasi: item.rekomendasi || "1. Merekomendasikan pendampingan individual secara terprogram oleh Wali Asuh.\n2. Evaluasi rutin perkembangan perilaku peserta didik.",
       penutup: item.penutup || "",
-      tempat: item.tempat || "",
-      tanggal: item.tanggal || "",
-      nama: item.nama || "",
-      nip: item.nip || "",
+      tempat: item.tempat || inputs.tempat || "",
+      tanggal: item.tanggal || inputs.tanggal || "",
+      nama: item.nama && isValidWaliName(item.nama) ? item.nama : inputs.nama,
+      nip: item.nip || inputs.nip || "",
+      khususAbstrak: item.khususAbstrak || fallbackSpecial.khususAbstrak,
+      khususKataKunci: item.khususKataKunci || fallbackSpecial.khususKataKunci,
+      khususKajianTeori: item.khususKajianTeori || fallbackSpecial.khususKajianTeori,
+      khususMetodologiIlmiah: item.khususMetodologiIlmiah || fallbackSpecial.khususMetodologiIlmiah,
+      khususPembahasanIlmiah: item.khususPembahasanIlmiah || fallbackSpecial.khususPembahasanIlmiah,
+      khususReferensi: item.khususReferensi || fallbackSpecial.khususReferensi,
       khususLatarBelakang: item.khususLatarBelakang || fallbackSpecial.khususLatarBelakang,
       khususDasarPelaksanaan: item.khususDasarPelaksanaan || fallbackSpecial.khususDasarPelaksanaan,
       khususTujuan: item.khususTujuan || fallbackSpecial.khususTujuan,
@@ -1281,8 +1471,8 @@ export default function App() {
           : fallbackSpecial.tabelKegiatan
     });
 
-    showToast("Arsip laporan berhasil dimuat!", "success");
-  }, [archives, showToast, computeGenerateFingerprint]);
+    showToast("Arsip laporan beserta seluruh pengaturannya berhasil dimuat!", "success");
+  }, [archives, showToast, computeGenerateFingerprint, inputs.nama, inputs.nip, inputs.tempat, inputs.tanggal]);
 
   const openEditArchive = (id: number) => {
     const item = archives.find((a) => a.id === id);
@@ -1320,7 +1510,7 @@ export default function App() {
 
   const getPdfFileName = useCallback(() => {
     // Bersihkan Nama Pegawai
-    const cleanNama = (inputs.nama || 'M_Ardian_Nugraha')
+    const cleanNama = (inputs.nama || outputs.nama || 'Wali_Asuh')
       .trim()
       .replace(/[,.]/g, '')
       .replace(/[^a-zA-Z0-9_\-\s]/g, '')
@@ -1360,6 +1550,13 @@ export default function App() {
   }, [inputs.nama, inputs.tanggal, inputs.tanggalPicker, inputs.rhk, inputs.customTitle, inputs.judul, outputs.judul]);
 
   const handlePrint = useCallback(() => {
+    if (tokenSession.isDemo && !hasGeneratedDemoReport) {
+      showToast(
+        'Mode Demo: Silakan klik "Buat Laporan" terlebih dahulu untuk menyusun laporan Demo (1x/IP) Anda sebelum mencetak PDF.',
+        'info'
+      );
+      return;
+    }
     if (needsRegenerate) {
       showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum diterapkan. Klik Buat Laporan agar isi terbaru ikut tercetak!', 'info');
     }
@@ -1382,9 +1579,16 @@ export default function App() {
     } else {
       triggerPrint();
     }
-  }, [getPdfFileName, activeView, needsRegenerate, showToast]);
+  }, [getPdfFileName, activeView, needsRegenerate, showToast, tokenSession.isDemo, hasGeneratedDemoReport]);
 
   const handleExportDocx = useCallback(async () => {
+    if (tokenSession.isDemo && !hasGeneratedDemoReport) {
+      showToast(
+        'Mode Demo: Silakan klik "Buat Laporan" terlebih dahulu untuk menyusun laporan Demo (1x/IP) Anda sebelum mengunduh Word.',
+        'info'
+      );
+      return;
+    }
     if (needsRegenerate) {
       showToast('⏰ Pengingat: Ada perubahan data/RHK yang belum diterapkan. Klik Buat Laporan agar Word berisi pembaruan terbaru!', 'info');
     }
@@ -1399,7 +1603,37 @@ export default function App() {
     } finally {
       setIsExportingDocx(false);
     }
-  }, [inputs, outputs, showToast, needsRegenerate]);
+  }, [inputs, outputs, showToast, needsRegenerate, tokenSession.isDemo, hasGeneratedDemoReport]);
+
+  const handleDownloadManualBookDocx = useCallback(async () => {
+    try {
+      const {
+        buildDefaultHakCiptaMetaFromInputs,
+        exportManualBookHakCiptaDocx,
+      } = await import('./utils/hakCiptaExport');
+      const meta = buildDefaultHakCiptaMetaFromInputs(inputs);
+      await exportManualBookHakCiptaDocx(meta);
+      showToast('Buku Panduan Aplikasi (.docx) berhasil diunduh!', 'success');
+    } catch (err) {
+      console.error('Gagal mengunduh Buku Panduan (.docx):', err);
+      showToast('Gagal mengunduh Buku Panduan Aplikasi.', 'error');
+    }
+  }, [inputs, showToast]);
+
+  const handleDownloadManualBookDoc = useCallback(async () => {
+    try {
+      const {
+        buildDefaultHakCiptaMetaFromInputs,
+        exportManualBookAplikasiDoc,
+      } = await import('./utils/hakCiptaExport');
+      const meta = buildDefaultHakCiptaMetaFromInputs(inputs);
+      exportManualBookAplikasiDoc(meta);
+      showToast('Buku Panduan Aplikasi (.doc) berhasil diunduh!', 'success');
+    } catch (err) {
+      console.error('Gagal mengunduh Buku Panduan (.doc):', err);
+      showToast('Gagal mengunduh Buku Panduan Aplikasi.', 'error');
+    }
+  }, [inputs, showToast]);
 
   const handleSaveGoogleSheet = useCallback(async () => {
     if (isActuallyOffline) {
@@ -1497,8 +1731,12 @@ export default function App() {
     };
     baseNext.subJudulPermasalahan = getSelectedProblemSubtitle(baseNext);
     setInputs(baseNext);
-    generateReportText(baseNext);
-  }, [inputs, generateReportText]);
+    if (tokenSession.isDemo) {
+      showToast('Template Pustaka RHK dimuat. Klik "Buat Laporan" untuk memakai kuota Demo (1x/IP).', 'info');
+    } else {
+      generateReportText(baseNext);
+    }
+  }, [inputs, generateReportText, tokenSession.isDemo, showToast]);
 
   const handleGenerateQr = useCallback(async () => {
     const qrDataUrl = await generateDigitalSignatureQr(inputs.nama, inputs.nip, inputs.tanggal);
@@ -1508,15 +1746,27 @@ export default function App() {
     }
   }, [inputs.nama, inputs.nip, inputs.tanggal, showToast]);
 
-  // Auto-generate QR code if empty on mount or when name/NIP changes
+  const lastQrKeyRef = useRef<string>('');
+
+  // Auto-generate / refresh QR code automatically when Wali Asuh Name, NIP, or Date changes
   useEffect(() => {
-    if (!inputs.qrCodeSrc) {
+    const qrKey = `${inputs.nama || ''}|${inputs.nip || ''}|${inputs.tanggal || ''}`;
+    if (inputs.qrCodeSrc && lastQrKeyRef.current === qrKey) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      let active = true;
       generateDigitalSignatureQr(inputs.nama, inputs.nip, inputs.tanggal).then((qr) => {
-        if (qr) {
-          setInputs((prev) => ({ ...prev, qrCodeSrc: qr }));
+        if (active && qr) {
+          lastQrKeyRef.current = qrKey;
+          setInputs((prev) => (prev.qrCodeSrc === qr ? prev : { ...prev, qrCodeSrc: qr }));
         }
       });
-    }
+      return () => {
+        active = false;
+      };
+    }, 350);
+    return () => clearTimeout(timer);
   }, [inputs.nama, inputs.nip, inputs.tanggal, inputs.qrCodeSrc]);
 
   const handleLogout = useCallback(() => {
@@ -1524,9 +1774,10 @@ export default function App() {
     sessionStorage.setItem('peksos_logged_out', 'true');
     clearActiveTokenSession();
     setTokenSession({ isValid: false });
+    setHasGeneratedDemoReport(false);
     setExhaustedMessage(null);
     setIsLoggedIn(false);
-    showToast('Berhasil keluar. Silakan masukkan token akses atau pesan paket 25 laporan.', 'info');
+    showToast('Berhasil keluar. Silakan gunakan Mode Demo (1x/IP) atau masuk memakai token akses.', 'info');
   }, [showToast]);
 
   return (
@@ -1566,18 +1817,33 @@ export default function App() {
               buyerName: nextSession.buyerName,
             });
             const migratedInputs = applyPermensos8Migration(loadedAcc.inputs);
+            const autoPatch = resolveAutomaticIdentityPatch(migratedInputs, nextSession.buyerName);
+            const resolvedInputs: ReportInputs = { ...migratedInputs, ...autoPatch };
             setCurrentAccountJson(loadedAcc);
-            setInputs(migratedInputs);
-            setOutputs({ ...DEFAULT_OUTPUTS, ...loadedAcc.outputs });
+            setInputs(resolvedInputs);
+            setOutputs({
+              ...DEFAULT_OUTPUTS,
+              ...loadedAcc.outputs,
+              nama: resolvedInputs.nama,
+              nip: resolvedInputs.nip,
+              tempat: resolvedInputs.tempat,
+              tanggal: resolvedInputs.tanggal,
+            });
             setArchives(Array.isArray(loadedAcc.archives) ? loadedAcc.archives : []);
             setTokenSession(nextSession);
+            setHasGeneratedDemoReport(Boolean(nextSession.isDemo && (nextSession.quotaUsed ?? 0) >= 1));
             setExhaustedMessage(null);
             setIsLoggedIn(true);
             setIsLandingOpen(false);
             sessionStorage.removeItem('peksos_logged_out');
             sessionStorage.setItem('isLoggedIn', 'true');
 
-            if (
+            if (nextSession.isDemo) {
+              setActiveView('editor');
+              if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+                setIsSidebarOpen(true);
+              }
+            } else if (
               loadedAcc.accountType === 'PAID_USER' &&
               (!loadedAcc.tutorialCompleted || loadedAcc.isFreshAccount)
             ) {
@@ -1613,6 +1879,7 @@ export default function App() {
             };
             setInputs(finalInputs);
             setOutputs(nextOutputs);
+            syncActiveProfileFromInputs(finalInputs);
             const accId = getActiveAccountId(tokenSession);
             setCurrentAccountJson((prevAcc) =>
               saveAccountJson(accId, prevAcc, {
@@ -1733,6 +2000,15 @@ export default function App() {
               <GraduationCap className="w-3.5 h-3.5" />
               <span>Tutorial Sekolah</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setIsHakCiptaOpen(true)}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
+              title="Persiapan Pendaftaran Hak Cipta DJKI Kemenkum RI"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Hak Cipta</span>
+            </button>
           </nav>
 
           {/* Zone 3: Right Actions */}
@@ -1807,11 +2083,14 @@ export default function App() {
               title={
                 tokenSession.isUnlimited
                   ? `${inputs.nama || 'Admin'} · Kuota Unlimited`
+                  : tokenSession.isDemo
+                  ? `Mode Demo (${tokenSession.ipMasked || 'IP'}) · Sisa ${tokenSession.quotaRemaining ?? 0}/1 Laporan`
                   : `${inputs.nama || 'Pengguna'} · Sisa Kuota ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25}`
               }
             >
-              {(inputs.nama || 'MN')
+              {(inputs.nama || 'WA')
                 .split(' ')
+                .filter(Boolean)
                 .map((n) => n[0])
                 .join('')
                 .slice(0, 2)
@@ -1868,6 +2147,13 @@ export default function App() {
           >
             Cek KBBI
           </button>
+          <button
+            type="button"
+            onClick={() => setIsHakCiptaOpen(true)}
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Hak Cipta
+          </button>
         </div>
       </header>
 
@@ -1901,7 +2187,11 @@ export default function App() {
                 };
                 baseNext.subJudulPermasalahan = getSelectedProblemSubtitle(baseNext);
                 setInputs(baseNext);
-                generateReportText(baseNext);
+                if (tokenSession.isDemo) {
+                  showToast(`RHK ${rhk} dimuat ke editor. Klik "Buat Laporan" saat siap memakai kuota Demo (1x/IP).`, 'info');
+                } else {
+                  generateReportText(baseNext);
+                }
               }
               setActiveView('editor');
               if (typeof window !== 'undefined' && window.innerWidth >= 768) {
@@ -1921,6 +2211,8 @@ export default function App() {
             onLoadArchive={loadArchive}
             onExportDocx={handleExportDocx}
             onPrint={handlePrint}
+            onDownloadManualBookDocx={handleDownloadManualBookDocx}
+            onDownloadManualBookDoc={handleDownloadManualBookDoc}
           />
         </main>
       ) : (
@@ -1973,6 +2265,7 @@ export default function App() {
             isOpen={isFocusMode ? false : isSidebarOpen}
             onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
             showToast={showToast}
+            isDemoMode={Boolean(tokenSession.isDemo)}
           />
 
           {/* Main Document Preview Container */}
@@ -1990,17 +2283,25 @@ export default function App() {
                   <span aria-hidden="true">·</span>
                   <span>{inputs.tempat || 'Palembang'}, {inputs.tanggal || '30 Juli 2026'}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{inputs.nama || 'M Ardian Nugraha'}</span>
+                  <span className="tabular-nums">{inputs.nama || outputs.nama || 'Wali Asuh'}</span>
                 </div>
                 <div className="flex items-center gap-2 tabular-nums">
                   <button
                     type="button"
-                    onClick={() => setIsTokenManagerOpen(true)}
-                    className="font-mono font-semibold text-slate-800 hover:text-blue-600 underline-offset-2 hover:underline cursor-pointer"
-                    title="Lihat Sisa Kuota Token atau Buka Panel Administrator (License92)"
+                    onClick={() => (tokenSession.isDemo ? setIsLoggedIn(false) : setIsTokenManagerOpen(true))}
+                    className={`font-mono font-semibold underline-offset-2 hover:underline cursor-pointer ${
+                      tokenSession.isDemo ? 'text-amber-700' : 'text-slate-800 hover:text-blue-600'
+                    }`}
+                    title={
+                      tokenSession.isDemo
+                        ? `Mode Demo per IP (${tokenSession.ipMasked || 'IP'}) — Klik untuk aktivasi token penuh`
+                        : 'Lihat Sisa Kuota Token atau Buka Panel Administrator (License92)'
+                    }
                   >
                     {tokenSession.isUnlimited
                       ? 'Kuota: Tanpa Batas (Admin)'
+                      : tokenSession.isDemo
+                      ? `Mode Demo (1x/IP): Sisa ${tokenSession.quotaRemaining ?? 0}/1 Laporan`
                       : `Kuota Token: ${tokenSession.quotaRemaining ?? 25}/${tokenSession.quotaTotal ?? 25} Laporan`}
                   </button>
                   <span aria-hidden="true">·</span>
@@ -2010,7 +2311,7 @@ export default function App() {
                     className="text-blue-700 font-semibold hover:underline underline-offset-2 cursor-pointer"
                     title="Buka Panel Login & Beli Token Otomatis Rp 25.000"
                   >
-                    Top-Up / Panel Login
+                    {tokenSession.isDemo ? 'Aktivasi Token Penuh' : 'Top-Up / Panel Login'}
                   </button>
                   <span aria-hidden="true">·</span>
                   <button
@@ -2148,6 +2449,16 @@ export default function App() {
             landingPluginConfig={landingPluginConfig}
             setLandingPluginConfig={setLandingPluginConfig}
             onOpenLandingPreview={() => setIsLandingOpen(true)}
+            onOpenHakCipta={() => setIsHakCiptaOpen(true)}
+          />
+        )}
+
+        {isHakCiptaOpen && (
+          <HakCiptaModal
+            isOpen={isHakCiptaOpen}
+            onClose={() => setIsHakCiptaOpen(false)}
+            inputs={inputs}
+            onShowToast={showToast}
           />
         )}
 

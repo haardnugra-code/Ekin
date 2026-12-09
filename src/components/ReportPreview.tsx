@@ -69,6 +69,7 @@ import {
   buildDefaultLaporanKegiatanRows
 } from '../utils/laporanKegiatanTambahan';
 import { RppHarianEditorModal } from './RppHarianEditorModal';
+import { stripHtmlPlain } from '../utils/waliAsuhProfiles';
 
 interface ReportPreviewProps {
   inputs: ReportInputs;
@@ -733,6 +734,10 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       ...prev,
       [field]: value,
     }));
+    if (field === 'nama' || field === 'nip' || field === 'tempat' || field === 'tanggal') {
+      const plain = stripHtmlPlain(value);
+      setInputs((prev) => (prev[field] === plain ? prev : { ...prev, [field]: plain }));
+    }
   };
 
   const applyFormat = (command: 'bold' | 'italic' | 'underline' | 'removeFormat') => {
@@ -903,90 +908,125 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
     </div>
   );
 
-  const renderSignatureSection = () => (
-    <div
-      className="signature-section avoid-break mt-4 flex justify-start sm:justify-end sm:pr-2 shrink-0 font-normal"
-      style={{ fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
-    >
-      <div className="flex flex-col items-start w-full sm:w-auto sm:min-w-[14rem]">
-        <table className="font-normal mb-0.5 w-auto border-collapse" style={{ fontSize: activeSizeIsi }}>
-          <tbody>
-            <tr>
-              <td className="pr-2 py-0.5 whitespace-nowrap align-top">Dibuat di</td>
-              <td className="pr-1.5 py-0.5 align-top">:</td>
-              <td className="py-0.5 align-top">
-                <Editable
-                  html={outputs.tempat || inputs.tempat}
-                  onChange={(v) => handleContentEdit('tempat', v)}
-                  className="px-1"
-                />
-              </td>
-            </tr>
-            <tr>
-              <td className="pr-2 py-0.5 whitespace-nowrap align-top">Pada Tanggal</td>
-              <td className="pr-1.5 py-0.5 align-top">:</td>
-              <td className="py-0.5 align-top">
-                <Editable
-                  html={outputs.tanggal || inputs.tanggal}
-                  onChange={(v) => handleContentEdit('tanggal', v)}
-                  className="px-1"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div className="min-h-14 my-2 flex flex-wrap items-center gap-2.5 overflow-visible">
-          {inputs.qrCodeSrc && (
-            <div className="flex items-center gap-2 p-1 bg-blue-50/40 rounded-lg border border-blue-100 shrink-0">
-              <img
-                src={inputs.qrCodeSrc}
-                alt="QR Code Tanda Tangan Digital"
-                referrerPolicy="no-referrer"
-                className="w-14 h-14 object-contain border border-blue-200 p-0.5 rounded bg-white shadow-2xs"
+  const renderSignatureSection = () => {
+    const showDualKepsek = Boolean(inputs.sertakanPengesahanKepsekUtama);
+    return (
+      <div
+        className={`signature-section avoid-break mt-4 shrink-0 font-normal ${
+          showDualKepsek
+            ? 'flex flex-col-reverse sm:flex-row justify-between items-start gap-6 w-full'
+            : 'flex justify-start sm:justify-end sm:pr-2'
+        }`}
+        style={{ fontFamily: activeFontIsi, fontSize: activeSizeIsi }}
+      >
+        {showDualKepsek && (
+          <div className="flex flex-col items-start w-full sm:w-[46%]">
+            <p className="m-0 leading-snug">Mengetahui,</p>
+            <div className="font-semibold leading-snug">
+              <Editable
+                html={inputs.kepsekJabatan || 'Kepala Sekolah'}
+                onChange={(v) => setInputs((prev) => ({ ...prev, kepsekJabatan: v }))}
               />
-              <div className="flex flex-col text-left font-sans pr-1">
-                <span className="text-[7.5pt] font-bold text-blue-950 uppercase tracking-tight">Ditandatangani Digital</span>
-                <span className="text-[6.5pt] text-blue-800 font-bold">{inputs.nama || 'M Ardian Nugraha'}</span>
-                <span className="text-[6.5pt] text-gray-500 italic">Sah Secara Elektronik</span>
+            </div>
+            <div className="h-16 my-1 flex items-center text-gray-400 italic text-xs print:text-transparent">
+              &nbsp;
+            </div>
+            <div className="font-bold underline uppercase text-left">
+              <Editable
+                html={inputs.kepsekNama || '(Nama Kepala Sekolah)'}
+                onChange={(v) => setInputs((prev) => ({ ...prev, kepsekNama: v }))}
+              />
+            </div>
+            <div className="text-left">
+              NIP.{' '}
+              <Editable
+                html={inputs.kepsekNip || '........................'}
+                onChange={(v) => setInputs((prev) => ({ ...prev, kepsekNip: v }))}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className={`flex flex-col items-start w-full ${showDualKepsek ? 'sm:w-[46%]' : 'sm:w-auto sm:min-w-[14rem]'}`}>
+          <table className="font-normal mb-0.5 w-auto border-collapse" style={{ fontSize: activeSizeIsi }}>
+            <tbody>
+              <tr>
+                <td className="pr-2 py-0.5 whitespace-nowrap align-top">Dibuat di</td>
+                <td className="pr-1.5 py-0.5 align-top">:</td>
+                <td className="py-0.5 align-top">
+                  <Editable
+                    html={outputs.tempat || inputs.tempat}
+                    onChange={(v) => handleContentEdit('tempat', v)}
+                    className="px-1"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td className="pr-2 py-0.5 whitespace-nowrap align-top">Pada Tanggal</td>
+                <td className="pr-1.5 py-0.5 align-top">:</td>
+                <td className="py-0.5 align-top">
+                  <Editable
+                    html={outputs.tanggal || inputs.tanggal}
+                    onChange={(v) => handleContentEdit('tanggal', v)}
+                    className="px-1"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div className="min-h-14 my-2 flex flex-wrap items-center gap-2.5 overflow-visible">
+            {inputs.qrCodeSrc && (
+              <div className="flex items-center gap-2 p-1 bg-blue-50/40 rounded-lg border border-blue-100 shrink-0">
+                <img
+                  src={inputs.qrCodeSrc}
+                  alt="QR Code Tanda Tangan Digital"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 object-contain border border-blue-200 p-0.5 rounded bg-white shadow-2xs"
+                />
+                <div className="flex flex-col text-left font-sans pr-1">
+                  <span className="text-[7.5pt] font-bold text-blue-950 uppercase tracking-tight">Ditandatangani Digital</span>
+                  <span className="text-[6.5pt] text-blue-800 font-bold">{inputs.nama || outputs.nama || 'Wali Asuh'}</span>
+                  <span className="text-[6.5pt] text-gray-500 italic">Sah Secara Elektronik</span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {inputs.ttdSrc && (
-            <div className="h-14 flex items-center justify-start overflow-hidden shrink-0">
-              <img
-                src={inputs.ttdSrc}
-                alt="Tanda Tangan Basah"
-                referrerPolicy="no-referrer"
-                className="max-h-14 max-w-[9rem] mix-blend-multiply object-contain"
-              />
-            </div>
-          )}
+            {inputs.ttdSrc && (
+              <div className="h-14 flex items-center justify-start overflow-hidden shrink-0">
+                <img
+                  src={inputs.ttdSrc}
+                  alt="Tanda Tangan Basah"
+                  referrerPolicy="no-referrer"
+                  className="max-h-14 max-w-[9rem] mix-blend-multiply object-contain"
+                />
+              </div>
+            )}
 
-          {!inputs.qrCodeSrc && !inputs.ttdSrc && !focusActive && (
-            <div className="h-14 flex items-center text-gray-400 italic text-xs">
-              (Unggah Tanda Tangan / Gunakan QR Digital)
-            </div>
-          )}
-        </div>
+            {!inputs.qrCodeSrc && !inputs.ttdSrc && !focusActive && (
+              <div className="h-14 flex items-center text-gray-400 italic text-xs">
+                (Unggah Tanda Tangan / Gunakan QR Digital)
+              </div>
+            )}
+          </div>
 
-        <div className="font-bold underline uppercase text-left">
-          <Editable
-            html={outputs.nama || inputs.nama}
-            onChange={(v) => handleContentEdit('nama', v)}
-          />
-        </div>
-        <div className="text-left">
-          NIP.{' '}
-          <Editable
-            html={outputs.nip || inputs.nip}
-            onChange={(v) => handleContentEdit('nip', v)}
-          />
+          <div className="font-bold underline uppercase text-left">
+            <Editable
+              html={outputs.nama || inputs.nama}
+              onChange={(v) => handleContentEdit('nama', v)}
+            />
+          </div>
+          <div className="text-left">
+            NIP.{' '}
+            <Editable
+              html={outputs.nip || inputs.nip}
+              onChange={(v) => handleContentEdit('nip', v)}
+            />
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div
@@ -2443,7 +2483,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               </li>
 
               {/* III. Hasil yang Dicapai */}
-              <li className="avoid-break" style={{ marginBottom: inputs.paragraphSpacing }}>
+              <li style={{ marginBottom: inputs.paragraphSpacing }}>
                 <Editable
                   html={outputs.headerHasil || 'Hasil yang Dicapai'}
                   onChange={(v) => handleContentEdit('headerHasil', v)}
@@ -2454,6 +2494,81 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                   onChange={(v) => handleContentEdit('hasil', v)}
                   className="font-normal block mt-0.5 text-justify"
                 />
+                {inputs.tampilkanTabelCapaian !== false && (
+                  <div className="mt-2.5 mb-1 avoid-break font-normal">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[9.5pt] font-bold uppercase tracking-tight text-black">
+                        Ringkasan Sasaran &amp; Capaian Terukur (SKP)
+                      </span>
+                      {!focusActive && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              tampilkanTabelCapaian: false
+                            }))
+                          }
+                          className="no-print text-[10px] font-semibold text-slate-500 hover:text-red-600 cursor-pointer"
+                        >
+                          Sembunyikan Tabel
+                        </button>
+                      )}
+                    </div>
+                    <table className="report-data-table w-full border-collapse border border-black text-[9.5pt]">
+                      <colgroup>
+                        <col className="w-[26%]" />
+                        <col className="w-[14%]" />
+                        <col className="w-[20%]" />
+                        <col className="w-[20%]" />
+                        <col className="w-[20%]" />
+                      </colgroup>
+                      <thead>
+                        <tr className="bg-slate-100 text-center font-bold">
+                          <th className="border border-black">Sasaran / Kelompok</th>
+                          <th className="border border-black">Peserta</th>
+                          <th className="border border-black">Waktu Pelaksanaan</th>
+                          <th className="border border-black">Kondisi Awal</th>
+                          <th className="border border-black">Capaian Akhir</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="align-top">
+                          <td data-label="Sasaran / Kelompok" className="border border-black text-left">
+                            <Editable
+                              html={inputs.sasaranKelompok || 'Peserta Didik Asrama Binaan'}
+                              onChange={(v) => setInputs((prev) => ({ ...prev, sasaranKelompok: v }))}
+                            />
+                          </td>
+                          <td data-label="Peserta" className="border border-black text-center font-semibold tabular-nums">
+                            <Editable
+                              html={inputs.jumlahPeserta || '18 Anak'}
+                              onChange={(v) => setInputs((prev) => ({ ...prev, jumlahPeserta: v }))}
+                            />
+                          </td>
+                          <td data-label="Waktu Pelaksanaan" className="border border-black text-left">
+                            <Editable
+                              html={inputs.waktuPelaksanaan || '08.00 – 10.30 WIB'}
+                              onChange={(v) => setInputs((prev) => ({ ...prev, waktuPelaksanaan: v }))}
+                            />
+                          </td>
+                          <td data-label="Kondisi Awal" className="border border-black text-left">
+                            <Editable
+                              html={inputs.capaianSebelum || 'Sebagian anak belum konsisten'}
+                              onChange={(v) => setInputs((prev) => ({ ...prev, capaianSebelum: v }))}
+                            />
+                          </td>
+                          <td data-label="Capaian Akhir" className="border border-black text-left font-semibold">
+                            <Editable
+                              html={inputs.capaianSesudah || 'Terlaksana 100% & perilaku membaik'}
+                              onChange={(v) => setInputs((prev) => ({ ...prev, capaianSesudah: v }))}
+                            />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 {isJournalActive && (
                   <div className="mt-1 font-normal text-justify">
                     <strong>Pembahasan Ilmiah: </strong>
@@ -3841,7 +3956,11 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     Pemandu / Wali Asuh
                   </td>
                   <td className="border border-black px-2.5 py-1.5 align-top font-semibold">
-                    {outputs.nama || inputs.nama}
+                    <Editable
+                      html={outputs.nama || inputs.nama}
+                      onChange={(v) => handleContentEdit('nama', v)}
+                      className="block"
+                    />
                   </td>
                   <td className="border border-black px-2.5 py-1.5 font-bold bg-slate-50 align-top">
                     Durasi Sesi
@@ -4143,15 +4262,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           </div>
         )}
 
-        <div className="space-y-8 flex flex-col items-center justify-center w-full flex-grow">
+        <div className="space-y-6 flex flex-col items-center justify-center w-full flex-grow">
           {inputs.foto1Src && (() => {
             const scale1 = (inputs.foto1Scale || docPhotoScale) / 100;
-            const maxH1 = Math.round(320 * scale1);
-            const widthPct1 = Math.min(100, Math.round(85 * scale1));
+            const maxH1 = Math.round(300 * scale1);
+            const widthPct1 = Math.min(100, Math.round(84 * scale1));
             return (
               <div className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group">
                 <div
-                  className="relative flex flex-col items-center justify-center w-full"
+                  style={{ width: `${widthPct1}%`, height: `${maxH1}px` }}
+                  className="relative flex items-center justify-center border border-gray-500 p-1.5 shadow-2xs bg-white overflow-hidden"
                 >
                   <img
                     src={inputs.foto1Src}
@@ -4159,139 +4279,150 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                     referrerPolicy="no-referrer"
                     onClick={() => foto1InputRef.current?.click()}
                     title="Klik untuk mengganti Foto 1"
-                    style={{
-                      maxHeight: `${maxH1}px`,
-                      width: `${widthPct1}%`,
-                    }}
-                    className="object-contain max-w-full border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
+                    className="w-full h-full object-contain cursor-pointer"
                   />
-                  {!focusActive && (
-                    <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                        Skala: {inputs.foto1Scale || docPhotoScale}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setInputs((prev) => ({
-                            ...prev,
-                            foto1Scale: Math.max(40, (prev.foto1Scale || docPhotoScale) - 10)
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setInputs((prev) => ({
-                            ...prev,
-                            foto1Scale: Math.min(160, (prev.foto1Scale || docPhotoScale) + 10)
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => foto1InputRef.current?.click()}
-                        className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer"
-                      >
-                        <Upload className="w-3 h-3" /> Ganti Foto 1
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setInputs((prev) => ({ ...prev, foto1Src: '' }))}
-                        className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                  )}
                 </div>
-                <p className="text-sm mt-2.5 italic text-gray-800 font-bold cursor-text text-center">
+                {!focusActive && (
+                  <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                      Skala: {inputs.foto1Scale || docPhotoScale}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          foto1Scale: Math.max(40, (prev.foto1Scale || docPhotoScale) - 10)
+                        }))
+                      }
+                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          foto1Scale: Math.min(160, (prev.foto1Scale || docPhotoScale) + 10)
+                        }))
+                      }
+                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => foto1InputRef.current?.click()}
+                      className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Upload className="w-3 h-3" /> Ganti Foto 1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInputs((prev) => ({ ...prev, foto1Src: '' }))}
+                      className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                )}
+                <p className="text-sm mt-2 italic text-gray-900 font-bold cursor-text text-center m-0">
                   <Editable
                     html={inputs.foto1Caption || 'Foto 1. Pelaksanaan Kegiatan'}
                     onChange={(v) => setInputs((prev) => ({ ...prev, foto1Caption: v }))}
                   />
                 </p>
+                {(inputs.foto1Meta || !focusActive) && (
+                  <p className={`text-[10.5px] mt-0.5 text-gray-600 text-center m-0 ${!inputs.foto1Meta ? 'no-print opacity-75' : ''}`}>
+                    <Editable
+                      html={inputs.foto1Meta || `${inputs.tanggal || 'Hari Pelaksanaan'} · ${inputs.kopUnitKerja || 'Asrama Sekolah Rakyat'}`}
+                      onChange={(v) => setInputs((prev) => ({ ...prev, foto1Meta: v }))}
+                    />
+                  </p>
+                )}
               </div>
             );
           })()}
 
           {inputs.foto2Src && (() => {
             const scale2 = (inputs.foto2Scale || docPhotoScale) / 100;
-            const maxH2 = Math.round(320 * scale2);
-            const widthPct2 = Math.min(100, Math.round(85 * scale2));
+            const maxH2 = Math.round(300 * scale2);
+            const widthPct2 = Math.min(100, Math.round(84 * scale2));
             return (
               <div className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group">
-                <div className="relative flex flex-col items-center justify-center w-full">
+                <div
+                  style={{ width: `${widthPct2}%`, height: `${maxH2}px` }}
+                  className="relative flex items-center justify-center border border-gray-500 p-1.5 shadow-2xs bg-white overflow-hidden"
+                >
                   <img
                     src={inputs.foto2Src}
                     alt="Dokumentasi 2"
                     referrerPolicy="no-referrer"
                     onClick={() => foto2InputRef.current?.click()}
                     title="Klik untuk mengganti Foto 2"
-                    style={{
-                      maxHeight: `${maxH2}px`,
-                      width: `${widthPct2}%`,
-                    }}
-                    className="object-contain max-w-full border border-gray-400 p-1 shadow-xs cursor-pointer bg-white"
+                    className="w-full h-full object-contain cursor-pointer"
                   />
-                  {!focusActive && (
-                    <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                        Skala: {inputs.foto2Scale || docPhotoScale}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setInputs((prev) => ({
-                            ...prev,
-                            foto2Scale: Math.max(40, (prev.foto2Scale || docPhotoScale) - 10)
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setInputs((prev) => ({
-                            ...prev,
-                            foto2Scale: Math.min(160, (prev.foto2Scale || docPhotoScale) + 10)
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => foto2InputRef.current?.click()}
-                        className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer"
-                      >
-                        <Upload className="w-3 h-3" /> Ganti Foto 2
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setInputs((prev) => ({ ...prev, foto2Src: '' }))}
-                        className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                  )}
                 </div>
-                <p className="text-sm mt-2.5 italic text-gray-800 font-bold cursor-text text-center">
+                {!focusActive && (
+                  <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                      Skala: {inputs.foto2Scale || docPhotoScale}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          foto2Scale: Math.max(40, (prev.foto2Scale || docPhotoScale) - 10)
+                        }))
+                      }
+                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInputs((prev) => ({
+                          ...prev,
+                          foto2Scale: Math.min(160, (prev.foto2Scale || docPhotoScale) + 10)
+                        }))
+                      }
+                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => foto2InputRef.current?.click()}
+                      className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Upload className="w-3 h-3" /> Ganti Foto 2
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInputs((prev) => ({ ...prev, foto2Src: '' }))}
+                      className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                )}
+                <p className="text-sm mt-2 italic text-gray-900 font-bold cursor-text text-center m-0">
                   <Editable
                     html={inputs.foto2Caption || 'Foto 2. Kondisi Lapangan'}
                     onChange={(v) => setInputs((prev) => ({ ...prev, foto2Caption: v }))}
                   />
                 </p>
+                {(inputs.foto2Meta || !focusActive) && (
+                  <p className={`text-[10.5px] mt-0.5 text-gray-600 text-center m-0 ${!inputs.foto2Meta ? 'no-print opacity-75' : ''}`}>
+                    <Editable
+                      html={inputs.foto2Meta || `${inputs.tanggal || 'Hari Pelaksanaan'} · ${inputs.kopUnitKerja || 'Asrama Sekolah Rakyat'}`}
+                      onChange={(v) => setInputs((prev) => ({ ...prev, foto2Meta: v }))}
+                    />
+                  </p>
+                )}
               </div>
             );
           })()}
@@ -4302,77 +4433,84 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
             const photoNum = idx + 3;
             const itemScalePct = item.scale || docPhotoScale;
             const scaleFactor = itemScalePct / 100;
-            const maxH = Math.round(320 * scaleFactor);
-            const widthPct = Math.min(100, Math.round(85 * scaleFactor));
+            const maxH = Math.round(300 * scaleFactor);
+            const widthPct = Math.min(100, Math.round(84 * scaleFactor));
             return (
               <div
                 key={item.id}
                 className="w-full max-w-2xl flex flex-col items-center justify-center avoid-break relative group"
               >
-                <div className="relative flex flex-col items-center justify-center w-full">
+                <div
+                  style={{ width: `${widthPct}%`, height: `${maxH}px` }}
+                  className="relative flex items-center justify-center border border-gray-500 p-1.5 shadow-2xs bg-white overflow-hidden"
+                >
                   <img
                     src={item.src}
                     alt={`Dokumentasi ${photoNum}`}
                     referrerPolicy="no-referrer"
-                    style={{
-                      maxHeight: `${maxH}px`,
-                      width: `${widthPct}%`,
-                    }}
-                    className="object-contain max-w-full border border-gray-400 p-1 shadow-xs bg-white"
+                    className="w-full h-full object-contain"
                   />
-                  {!focusActive && (
-                    <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                        Skala: {itemScalePct}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateExtraDocPhoto(item.id, {
-                            scale: Math.max(40, itemScalePct - 10)
-                          })
-                        }
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateExtraDocPhoto(item.id, {
-                            scale: Math.min(160, itemScalePct + 10)
-                          })
-                        }
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
-                      >
-                        +
-                      </button>
-                      <label className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer">
-                        <Upload className="w-3 h-3" />
-                        <span>Ganti Foto {photoNum}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleReplaceExtraDocPhoto(item.id, e)}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveExtraDocPhoto(item.id)}
-                        className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                  )}
                 </div>
-                <p className="text-sm mt-2.5 italic text-gray-800 font-bold cursor-text text-center">
+                {!focusActive && (
+                  <div className="no-print mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-sans">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                      Skala: {itemScalePct}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateExtraDocPhoto(item.id, {
+                          scale: Math.max(40, itemScalePct - 10)
+                        })
+                      }
+                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateExtraDocPhoto(item.id, {
+                          scale: Math.min(160, itemScalePct + 10)
+                        })
+                      }
+                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 cursor-pointer"
+                    >
+                      +
+                    </button>
+                    <label className="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold flex items-center gap-1 cursor-pointer">
+                      <Upload className="w-3 h-3" />
+                      <span>Ganti Foto {photoNum}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleReplaceExtraDocPhoto(item.id, e)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExtraDocPhoto(item.id)}
+                      className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                )}
+                <p className="text-sm mt-2 italic text-gray-900 font-bold cursor-text text-center m-0">
                   <Editable
                     html={item.caption || `Foto ${photoNum}. Dokumentasi Kegiatan`}
                     onChange={(v) => handleUpdateExtraDocPhoto(item.id, { caption: v })}
                   />
                 </p>
+                {(item.waktuLokasi || !focusActive) && (
+                  <p className={`text-[10.5px] mt-0.5 text-gray-600 text-center m-0 ${!item.waktuLokasi ? 'no-print opacity-75' : ''}`}>
+                    <Editable
+                      html={item.waktuLokasi || `${inputs.tanggal || 'Hari Pelaksanaan'} · ${inputs.kopUnitKerja || 'Asrama Sekolah Rakyat'}`}
+                      onChange={(v) => handleUpdateExtraDocPhoto(item.id, { waktuLokasi: v })}
+                    />
+                  </p>
+                )}
               </div>
             );
           })}
